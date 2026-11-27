@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>元素亂鬥</title>
-<script>window.__EB_VER='20261122-1';/* 上載前一定要改版本號 */</script>
+<script>window.__EB_VER='20261127-1';/* 上載前一定要改版本號 */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="四元素即時對戰動作遊戲：大亂鬥、隊伍戰、足球、生存。由 Bill Chiu 開發。">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -333,6 +333,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const randi = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const hyp = Math.hypot;
+const easeIn = t => t * t, easeOut = t => 1 - (1 - t) * (1 - t);
 function angDiff(a, b) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const $ = s => document.querySelector(s);
@@ -365,7 +366,7 @@ function elemMul(a, t) { if (!a || !t) return 1; if (BEATS[a] === t) return 1.25
 const MEL0 = { dmg: 11, range: 50, arc: 1.7, cd: 0.4, kb: 200 };
 const CH = [
   { id: 'blaze', name: '烈仔', el: 'fire', role: '近戰', hp: 135, spd: 198,
-    mel: { dmg: 17, range: 56, arc: 1.9, cd: 0.36, kb: 260 },
+    mel: { dmg: 16, range: 56, arc: 1.9, cd: 0.36, kb: 260 },
     shot: { k: 'fireball', dmg: 10, spd: 540, cd: 0.6, r: 9, life: 0.85 },
     sk: { id: 'spin', name: '炎龍捲', desc: '原地轉圈噴火，燒傷身邊所有敵人，轉嘅時候仲可以郁' },
     look: { skin: '#ffd9b8', hair: '#e2401f', body: '#b8321c', acc: 'spiky', wpn: 'sword' }, price: 0 },
@@ -386,11 +387,11 @@ const CH = [
     shot: { k: 'blade', dmg: 9, spd: 620, cd: 0.36, r: 9, life: 0.6 },
     sk: { id: 'dash', name: '疾風斬', desc: '化成一陣風向前突進，斬中沿路所有敵人' },
     look: { skin: '#ffdcc0', hair: '#3fe08f', body: '#1f9c64', acc: 'feather', wpn: 'dagger' }, price: 0 },
-  { id: 'swirl', name: '小颯', el: 'wind', role: '控場', hp: 104, spd: 206,
-    shot: { k: 'whirl', dmg: 11, spd: 520, cd: 0.42, r: 10, life: 0.9 },
+  { id: 'swirl', name: '小颯', el: 'wind', role: '控場', hp: 112, spd: 206,
+    shot: { k: 'whirl', dmg: 12, spd: 520, cd: 0.42, r: 10, life: 0.9 },
     sk: { id: 'tornado', name: '龍捲風', desc: '放出龍捲風慢慢向前吹，將敵人捲入中心' },
     look: { skin: '#ffe2c8', hair: '#a6f5cf', body: '#2fae84', acc: 'band', wpn: 'fan' }, price: 300 },
-  { id: 'rock', name: '岩爺', el: 'earth', role: '坦克', hp: 150, spd: 160,
+  { id: 'rock', name: '岩爺', el: 'earth', role: '坦克', hp: 158, spd: 160,
     mel: { dmg: 19, range: 58, arc: 1.9, cd: 0.52, kb: 320 },
     shot: { k: 'rock', dmg: 14, spd: 430, cd: 0.8, r: 12, life: 0.95, kb: 240 },
     sk: { id: 'quake', name: '大地震', desc: '跳起踩地，震暈身邊敵人，之後兩秒減傷' },
@@ -505,6 +506,13 @@ function tone(f0, f1, dur, type, vol, delay = 0, dest) {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(dest || AU.sfxG); o.start(t); o.stop(t + dur + 0.02);
 }
+function sweep(dur, vol, f0, f1, q = 1.2) {
+  const c = AU.ctx; if (!c) return;
+  const t = c.currentTime, s = c.createBufferSource(); s.buffer = AU.noiseBuf;
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(AU.sfxG); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
 function noise(dur, vol, ftype, freq, delay = 0, q = 1, dest) {
   const c = AU.ctx; if (!c) return;
   const t = c.currentTime + delay;
@@ -522,11 +530,14 @@ function sfx(n, k) {
   AU.last[n] = tnow;
   switch (n) {
     case 'shoot': { const s = SHOT_SND[k] || SHOT_SND.fireball; tone(s[0], s[1], 0.09, s[2], 0.09); break; }
-    case 'swing': noise(0.09, 0.18, 'highpass', 2500); break;
-    case 'hit': noise(0.07, 0.35, 'bandpass', 1300, 0, 1.2); tone(200, 90, 0.07, 'square', 0.1); break;
+    case 'swing': sweep(0.16, 0.4, 700, 3400); break;
+    case 'swingFin': sweep(0.28, 0.5, 300, 2600, 0.9); tone(160, 90, 0.2, 'triangle', 0.08); break;
+    case 'hit': tone(190, 55, 0.12, 'sine', 0.6); noise(0.05, 0.45, 'bandpass', 2600, 0, 0.9); noise(0.09, 0.28, 'lowpass', 900); break;
+    case 'fin': tone(150, 38, 0.26, 'sine', 0.8); noise(0.12, 0.55, 'bandpass', 1800, 0, 0.7); noise(0.3, 0.35, 'lowpass', 600); tone(1100, 300, 0.12, 'square', 0.06); break;
+    case 'land': tone(95, 40, 0.14, 'sine', 0.45); noise(0.12, 0.22, 'lowpass', 420); break;
     case 'hit2': noise(0.05, 0.22, 'bandpass', 2200, 0, 1.5); break;
-    case 'crit': tone(900, 1400, 0.08, 'square', 0.08); noise(0.08, 0.3, 'bandpass', 1600); break;
-    case 'ko': tone(420, 70, 0.45, 'sawtooth', 0.14); noise(0.35, 0.3, 'lowpass', 900); break;
+    case 'crit': tone(170, 50, 0.12, 'sine', 0.6); tone(900, 1400, 0.08, 'square', 0.08); noise(0.08, 0.35, 'bandpass', 1600); break;
+    case 'ko': tone(420, 70, 0.45, 'sawtooth', 0.14); tone(70, 28, 0.6, 'sine', 0.8); noise(0.45, 0.4, 'lowpass', 900); break;
     case 'skill': tone(220, 880, 0.28, 'sawtooth', 0.09); tone(330, 1320, 0.28, 'triangle', 0.07, 0.03); noise(0.3, 0.18, 'bandpass', 1800); break;
     case 'boom': noise(0.4, 0.5, 'lowpass', 500); tone(120, 40, 0.3, 'sine', 0.3); break;
     case 'kick': tone(140, 60, 0.09, 'sine', 0.4); noise(0.04, 0.25, 'highpass', 1500); break;
@@ -621,7 +632,7 @@ function newMatch(mode, opts = {}) {
   G = { mode, opts, diff, t: 0, rt: 0, time: MODES[mode].time, fighters: [], projs: [], zones: [], parts: [], texts: [], pickups: [], feed: [],
     score: [0, 0], over: false, endT: 0, cd: opts.headless ? 0 : (mode === 'tut' ? 0.6 : 3.4), pickT: 6, shake: 0, headless: !!opts.headless, uid: 1,
     q: S.set.lite ? 0.5 : 1, player: null, ball: null, goalT: 0, coinsGot: 0, monKills: 0, wave: 0, waveState: 'none', waveT: 0, spawnQ: [],
-    healAcc: {}, lastCount: 4 };
+    healAcc: {}, lastCount: 4, fx: [], ghosts: [], hs: 0, slowT: 0, flashT: 0, zoomP: 0, ckx: 0, cky: 0, cutin: null };
   G.map = buildMap(mode);
   if (!G.headless) G.ground = renderGround(G.map);
   const pch = CHM[opts.ch || S.ch] || CH[0];
@@ -680,7 +691,7 @@ function addFighter(def, team, x, y, o = {}) {
   const hpMax = Math.round((def.hp || 100) * mods.hp * (o.player || isMon ? 1 : G.diff.hp) * (o.hpMul || 1));
   const f = { id: G.uid++, def, team, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: def.r || 18, face: o.face || 0, aim: o.face || 0,
     hp: hpMax, maxHp: hpMax, sp: o.sp || 0, cdM: 0, cdS: 0, cdD: 0, dashT: 0, dax: 0, day: 0, atkT: 0,
-    inv: 0, stun: 0, slow: 0, frz: 0, flash: 0, swing: 0, combo: 0, comboT: 0, walk: Math.random() * 6, moving: false, armor: 0,
+    inv: 0, stun: 0, slow: 0, frz: 0, flash: 0, swing: 0, swMax: 0.24, mstep: 1, pendHit: 0, combo: 0, comboT: 0, z: 0, vz: 0, downT: 0, hs: 0, hurt: 0, hurtA: 0, recoil: 0, ghostT: 0, dieT: 0, walk: Math.random() * 6, moving: false, armor: 0,
     kills: 0, deaths: 0, dead: false, resp: 0, gone: 0, lastHit: null, lastHitT: -99, player: !!o.player, name: o.name || def.name,
     wantX: 0, wantY: 0, mods, sk: null, skSpd: 1, lives: o.lives || 0, goals: 0, dmgDone: 0, slot: o.slot || 0, spawnT: 0,
     ai: o.player ? null : { think: Math.random() * 0.3, target: null, strafe: Math.random() < 0.5 ? 1 : -1, err: 0, pref: aiPref(def), role: o.role || 'att',
@@ -694,7 +705,7 @@ function aiPref(def) {
   return clamp(shotRange(def) * 0.6, 170, 300);
 }
 const enemy = (a, b) => b !== a && !b.dead && b.team !== a.team;
-const locked = f => f.stun > 0 || f.frz > 0;
+const locked = f => f.stun > 0 || f.frz > 0 || f.z > 0 || f.downT > 0;
 
 /* ---------- 每格更新 ---------- */
 function update(dt) {
@@ -729,7 +740,7 @@ function update(dt) {
     else if (G.mode === 'soccer') aiSoccer(f, dt);
     else aiFighter(f, dt);
   }
-  for (const f of G.fighters) updateFighter(f, dt);
+  for (const f of order) updateFighter(f, dt); // 輪流次序：同一格互斬唔好永遠排前嗰個先中
   collideFighters();
   for (const f of G.fighters) if (!f.dead) resolveStatic(f); // 牆優先（GAME-01）
   updateProjs(dt);
@@ -746,10 +757,27 @@ function update(dt) {
 function updateFighter(f, dt) {
   if (f.dead) {
     if (f.def.mon) { f.gone -= dt; return; }
+    if (f.dieT > 0) f.dieT -= dt;
     if (f.resp > 0) { f.resp -= dt; if (f.resp <= 0) respawn(f); }
     return;
   }
-  f.cdM -= dt; f.cdS -= dt; f.cdD -= dt; f.inv -= dt; f.flash -= dt; f.swing -= dt; f.comboT -= dt; f.armor -= dt; f.atkT -= dt; f.spawnT -= dt;
+  if (f.hs > 0) { f.hs -= dt; return; } // 頓幀：打中嗰一刻兩個人停一停
+  f.cdM -= dt; f.cdS -= dt; f.cdD -= dt; f.inv -= dt; f.flash -= dt; f.swing -= dt; f.comboT -= dt; f.armor -= dt; f.atkT -= dt; f.spawnT -= dt; f.hurt -= dt; f.recoil -= dt;
+  // 浮空、倒地
+  if (f.z > 0 || f.vz > 0) {
+    f.vz -= 1500 * dt; f.z += f.vz * dt;
+    if (f.z <= 0) {
+      f.z = 0;
+      if (f.vz < -260) { f.vz = -f.vz * 0.28; landFx(f, 0.6); }
+      else { f.vz = 0; f.downT = 0.42; landFx(f, 1); }
+    }
+  } else if (f.downT > 0) { f.downT -= dt; if (f.downT <= 0) f.inv = Math.max(f.inv, 0.22); }
+  if (locked(f)) f.pendHit = 0;
+  if (f.pendHit > 0) { f.pendHit -= dt; if (f.pendHit <= 0) meleeStrike(f); }
+  if (!G.headless && (f.dashT > 0 || (f.sk && f.sk.id === 'dash'))) {
+    f.ghostT -= dt;
+    if (f.ghostT <= 0) { f.ghostT = 0.035; G.ghosts.push({ o: Object.assign({}, f, { flash: 0, swing: 0, sk: null }), life: 0.22 }); }
+  }
   if (f.stun > 0) f.stun -= dt;
   if (f.slow > 0) f.slow -= dt;
   if (f.frz > 0) f.frz -= dt;
@@ -768,7 +796,7 @@ function updateFighter(f, dt) {
   }
   const acc = f.dashT > 0 ? 1 : 1 - Math.exp(-dt * 14);
   f.vx += (tvx - f.vx) * acc; f.vy += (tvy - f.vy) * acc;
-  const kd = Math.exp(-dt * 6.5); f.kx *= kd; f.ky *= kd;
+  const kd = Math.exp(-dt * (f.z > 0 ? 3.6 : 6.5)); f.kx *= kd; f.ky *= kd;
   moveWithWalls(f, (f.vx + f.kx) * dt, (f.vy + f.ky) * dt);
   const sp2 = f.vx * f.vx + f.vy * f.vy;
   f.moving = sp2 > 500;
@@ -874,31 +902,52 @@ function assistAim(f, base) {
 
 /* ---------- 攻擊 ---------- */
 function tryMelee(f) {
-  if (f.cdM > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0) return false;
+  if (f.cdM > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || f.pendHit > 0) return false;
   const m = melOf(f.def);
-  f.cdM = m.cd; f.swing = 0.2; f.atkT = 0.35; f.face = f.aim;
   if (f.comboT > 0) f.combo++; else f.combo = 1;
-  f.comboT = 0.8;
+  f.comboT = 0.85;
   const fin = f.combo >= 3; if (fin) f.combo = 0;
-  f.fin = fin;
-  sfx('swing');
+  f.fin = fin; f.mstep = fin ? 3 : f.combo;
+  f.cdM = m.cd * (fin ? 1.25 : 1);
+  f.swMax = fin ? 0.34 : 0.24; f.swing = f.swMax; f.atkT = f.swMax + 0.12; f.face = f.aim;
+  f.pendHit = fin ? 0.15 : 0.085; // 拉刀之後先打中（同刀光對準）
+  sfx(fin ? 'swingFin' : 'swing');
+  return true;
+}
+function meleeStrike(f) {
+  const m = melOf(f.def), fin = f.fin;
+  const lunge = (fin ? 300 : 150) * (f.def.heavy ? 0.5 : 1); // 踏前一步
+  f.kx += Math.cos(f.aim) * lunge; f.ky += Math.sin(f.aim) * lunge;
+  let hit = 0;
   for (const t of G.fighters) {
     if (!enemy(f, t)) continue;
     const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy);
-    if (d > m.range + t.r) continue;
-    if (d > 10 && Math.abs(angDiff(f.aim, Math.atan2(dy, dx))) > m.arc / 2) continue;
-    damage(t, m.dmg * (fin ? 1.6 : 1), f, f.def.el, { kb: m.kb * (fin ? 1.8 : 1), ka: Math.atan2(dy, dx), melee: true, fin });
+    if (d > m.range + t.r + 6) continue;
+    if (d > 10 && Math.abs(angDiff(f.aim, Math.atan2(dy, dx))) > m.arc / 2 + 0.1) continue;
+    damage(t, m.dmg * (fin ? 1.6 : 1), f, f.def.el, { kb: m.kb * (fin ? 1.8 : 1), ka: Math.atan2(dy, dx), melee: true, fin, launch: fin ? 400 : 0 });
+    hit++;
   }
   if (G.ball) kickBall(f, m);
-  // 揮刀小粒子
-  if (!G.headless) for (let i = 0; i < 5 * G.q; i++) { const a = f.aim + rand(-m.arc / 2, m.arc / 2), rr = m.range * rand(0.6, 1); part(f.x + Math.cos(a) * rr, f.y + Math.sin(a) * rr, 16, Math.cos(a) * 60, Math.sin(a) * 60, 30, 0.25, 7, EL[f.def.el].c2, true); }
-  return true;
+  if (!G.headless && !hit) for (let i = 0; i < 5 * G.q; i++) { const a = f.aim + rand(-m.arc / 2, m.arc / 2), rr = m.range * rand(0.6, 1); part(f.x + Math.cos(a) * rr, f.y + Math.sin(a) * rr, 16, Math.cos(a) * 60, Math.sin(a) * 60, 30, 0.25, 7, EL[f.def.el].c2, true); }
+  if (!G.headless && fin && f.player) { G.zoomP = Math.max(G.zoomP, 0.035); }
+}
+function landFx(f, k) {
+  if (G.headless) return;
+  for (let i = 0; i < 10 * k * G.q; i++) { const a = rand(0, TAU); part(f.x + Math.cos(a) * 10, f.y + Math.sin(a) * 5, 2, Math.cos(a) * rand(60, 160), Math.sin(a) * rand(30, 80), rand(30, 90), rand(0.3, 0.55), rand(5, 9), pick(['#c9b8a0', '#a89880', '#e8dcc8']), false, 0.6); }
+  sfx('land');
+  if (f.player) G.shake = Math.max(G.shake, 5 * k);
+}
+function addFx(k, x, y, z, a, size, col, life) {
+  if (!G || G.headless || G.fx.length > 60) return;
+  const rays = []; for (let i = 0; i < 8; i++) rays.push([i * TAU / 8 + rand(-0.25, 0.25), rand(0.6, 1.15)]);
+  G.fx.push({ k, x, y, z, a, size, col, life, max: life, rays });
 }
 function tryShoot(f) {
   if (f.cdS > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || !f.def.shot) return false;
   const s = f.def.shot;
-  f.cdS = s.cd; f.atkT = 0.3; f.face = f.aim;
-  spawnProj(f, s, f.aim);
+  f.cdS = s.cd; f.atkT = 0.3; f.face = f.aim; f.recoil = 0.1;
+  const pr = spawnProj(f, s, f.aim);
+  addFx('muzzle', pr.x, pr.y, pr.h, f.aim, 22 + s.r * 1.6, EL[f.def.el].c2, 0.1);
   sfx('shoot', s.k);
   return true;
 }
@@ -920,7 +969,7 @@ function tryDash(f, dx, dy) {
 }
 
 function damage(t, amt, src, el, o = {}) {
-  if (t.dead || t.inv > 0) return 0;
+  if (t.dead || t.inv > 0 || t.downT > 0) return 0;
   const em = elemMul(el, t.def.el);
   let d = amt * em;
   if (src) {
@@ -942,13 +991,29 @@ function damage(t, amt, src, el, o = {}) {
   if (o.slow) t.slow = Math.max(t.slow, o.slow);
   if (o.stun && !t.def.boss) t.stun = Math.max(t.stun, o.stun);
   if (o.frz && !t.def.boss) { if (t.frz <= 0) sfx('freeze'); t.frz = Math.max(t.frz, o.frz); }
+  // 打擊感：頓幀、彈開、浮空
+  const ka = o.ka !== undefined ? o.ka : (src ? Math.atan2(t.y - src.y, t.x - src.x) : 0);
+  const hsT = o.melee ? (o.fin ? 0.12 : 0.065) : o.skill ? 0.035 : 0.03;
+  t.hs = Math.max(t.hs, hsT); if (o.melee && src) src.hs = Math.max(src.hs, hsT);
+  t.hurt = 0.24; t.hurtA = ka;
+  if (o.launch && t.z <= 0 && !t.def.heavy && !t.def.fly && t.frz <= 0) { t.vz = o.launch; t.z = 0.01; t.pendHit = 0; t.sk = t.sk && t.sk.id === 'spin' ? null : t.sk; t.skSpd = t.sk ? t.skSpd : 1; }
   if (!G.headless) {
-    addText(t.x + rand(-8, 8), t.y - 46 * (t.r / 18), String(d), em > 1 ? '#ffb020' : em < 1 ? '#a9b8d8' : '#ffffff', em > 1 || o.fin ? 1.35 : em < 1 ? 0.85 : 1);
+    const s = t.r / 18, hx = t.x - Math.cos(ka) * t.r * 0.5, hy = t.y - Math.sin(ka) * t.r * 0.3, hz = (24 + (t.z || 0)) * s;
+    addText(t.x + rand(-8, 8), t.y - 46 * s - (t.z || 0), String(d) + (o.fin ? '!' : ''), em > 1 ? '#ffb020' : em < 1 ? '#a9b8d8' : '#ffffff', o.fin ? 1.6 : em > 1 ? 1.35 : em < 1 ? 0.85 : 1);
     const c = el ? EL[el].c2 : '#ffffff';
-    for (let i = 0; i < (o.melee ? 7 : 5) * G.q; i++) part(t.x, t.y, rand(10, 26), rand(-160, 160), rand(-160, 160), rand(40, 160), rand(0.2, 0.45), rand(4, 8), c, true);
-    sfx(em > 1 || o.fin ? 'crit' : o.melee ? 'hit' : 'hit2');
-    if (t.player) G.shake = Math.max(G.shake, o.fin ? 9 : 6);
-    else if (src && src.player) G.shake = Math.max(G.shake, o.fin ? 5 : 2.5);
+    addFx('spark', hx, hy, hz, ka, o.fin ? 74 : o.melee ? 46 : 32, c, o.fin ? 0.3 : 0.2);
+    if (o.melee) addFx('slash', t.x, t.y, hz, ka + Math.PI / 2 + rand(-0.5, 0.5), o.fin ? 70 : 48, c, 0.16);
+    if (o.fin) addFx('ring2', t.x, t.y, 4, ka, 90, c, 0.35);
+    for (let i = 0; i < (o.melee ? 9 : 5) * G.q; i++) { const a = ka + rand(-0.9, 0.9), v = rand(120, 320); part(hx, hy, hz, Math.cos(a) * v, Math.sin(a) * v * 0.7, rand(40, 200), rand(0.2, 0.45), rand(4, 8), c, true); }
+    sfx(o.fin ? 'fin' : em > 1 ? 'crit' : o.melee ? 'hit' : 'hit2');
+    const me = t.player || (src && src.player);
+    if (me) {
+      const k = o.fin ? 9 : o.melee ? 5 : 2.5;
+      G.ckx += Math.cos(ka) * k; G.cky += Math.sin(ka) * k;
+      G.shake = Math.max(G.shake, t.player ? (o.fin ? 10 : 6) : (o.fin ? 6 : 2.5));
+      if (o.fin) { G.hs = Math.max(G.hs, 0.06); G.flashT = Math.max(G.flashT, 0.1); G.zoomP = Math.max(G.zoomP, 0.06); }
+      if (t.player) try { if (navigator.vibrate) navigator.vibrate(o.fin ? 40 : 15); } catch (e) {}
+    }
   }
   if (t.def.mon === 'dummy') { t.hp = t.maxHp; if (G.mode === 'tut') tutEvent(o.melee ? 'mhit' : o.skill ? 'shit' : 'phit', t); return d; }
   if (t.hp <= 0) ko(t, src);
@@ -966,14 +1031,20 @@ function heal(f, amt, show) {
 
 function ko(t, src) {
   t.hp = 0; t.dead = true; t.deaths++; t.sk = null; t.skSpd = 1; t.dashT = 0; t.vx = t.vy = t.kx = t.ky = 0; t.stun = t.frz = t.slow = 0;
+  t.dieA = src && src !== t ? Math.atan2(t.y - src.y, t.x - src.x) : rand(0, TAU); t.dieX = t.x; t.dieY = t.y; t.dieZ = t.z || 0; t.dieT = 0.8;
+  t.z = t.vz = t.downT = t.hs = t.pendHit = 0;
   let killer = (src && src !== t && src.team !== t.team) ? src : null;
   if (!killer && t.lastHit && G.t - t.lastHitT < 5 && t.lastHit.team !== t.team) killer = t.lastHit;
   if (killer) { killer.kills++; killer.sp = Math.min(100, killer.sp + 25); }
   if (!G.headless) {
     for (let i = 0; i < 22 * G.q; i++) part(t.x, t.y, rand(10, 30), rand(-260, 260), rand(-260, 260), rand(100, 300), rand(0.4, 0.9), rand(5, 11), pick([EL[t.def.el || 'fire'].c, EL[t.def.el || 'fire'].c2, '#ffffff']), true);
     sfx('ko');
+    addFx('ring2', t.x, t.y, 4, 0, t.def.boss ? 260 : 130, '#ffffff', 0.45);
+    addFx('spark', t.x, t.y, 26, t.dieA, 110, EL[t.def.el || 'fire'].c2, 0.4);
     if (killer && killer.player && !t.def.mon) banner('KO！');
     if (t.player) G.shake = 12;
+    if (!t.def.mon && (t.player || (killer && killer.player))) { G.slowT = Math.max(G.slowT, 0.5); G.hs = Math.max(G.hs, 0.1); G.flashT = 0.14; G.zoomP = Math.max(G.zoomP, 0.09); }
+    if (t.def.boss) { G.slowT = 0.8; G.flashT = 0.2; G.shake = 14; }
   }
   if (t.def.mon) {
     t.gone = 0.5;
@@ -1010,7 +1081,7 @@ function respawn(f) {
     p = al ? { x: al.x + rand(-40, 40), y: al.y + rand(-40, 40) } : { x: G.map.w / 2, y: G.map.h / 2 };
   }
   f.x = p.x; f.y = p.y; resolveStatic(f);
-  f.dead = false; f.hp = f.maxHp; f.inv = 1.6; f.sp = f.sp * 0.5; f.spawnT = 0.5; f.lastHit = null;
+  f.dead = false; f.hp = f.maxHp; f.inv = 1.6; f.sp = f.sp * 0.5; f.spawnT = 0.5; f.lastHit = null; f.z = f.vz = f.downT = f.hs = f.pendHit = f.dieT = 0;
   if (!G.headless) for (let i = 0; i < 14 * G.q; i++) part(f.x + rand(-16, 16), f.y + rand(-8, 8), rand(0, 10), 0, 0, rand(80, 200), rand(0.5, 0.9), rand(4, 8), EL[f.def.el].c2, true, 0);
 }
 function addFeed(k, t) {
@@ -1027,7 +1098,8 @@ function trySkill(f) {
   f.sp = 0; f.atkT = 0.45; f.face = f.aim;
   sfx('skill');
   const id = f.def.sk.id, a = f.aim, ca = Math.cos(a), sa = Math.sin(a);
-  if (!G.headless) { addText(f.x, f.y - 70, f.def.sk.name, EL[f.def.el].c2, 1.1, 1.2); for (let i = 0; i < 16 * G.q; i++) { const aa = rand(0, TAU); part(f.x + Math.cos(aa) * 26, f.y + Math.sin(aa) * 14, rand(0, 30), Math.cos(aa) * 80, Math.sin(aa) * 50, rand(60, 160), 0.6, rand(5, 9), EL[f.def.el].c2, true, 0); } }
+  if (f.player && !G.headless) { G.cutin = { t: 0.8, max: 0.8, f, name: f.def.sk.name }; G.slowT = Math.max(G.slowT, 0.32); }
+  if (!G.headless) { if (!f.player) addText(f.x, f.y - 70, f.def.sk.name, EL[f.def.el].c2, 1.1, 1.2); for (let i = 0; i < 16 * G.q; i++) { const aa = rand(0, TAU); part(f.x + Math.cos(aa) * 26, f.y + Math.sin(aa) * 14, rand(0, 30), Math.cos(aa) * 80, Math.sin(aa) * 50, rand(60, 160), 0.6, rand(5, 9), EL[f.def.el].c2, true, 0); } }
   switch (id) {
     case 'spin': f.sk = { id, t: 1.5, tick: 0 }; f.skSpd = 1.15; break;
     case 'meteor': {
@@ -1050,7 +1122,7 @@ function trySkill(f) {
       for (let i = 1; i <= 9; i++) {
         const px = f.x + ca * i * 42, py = f.y + sa * i * 42;
         if (pointBlocked(px, py, 6)) break;
-        addZone({ k: 'spike', x: px, y: py, r: 40, delay: 0.05 * i, max: 0.05 * i, owner: f, dmg: 19, stun: 0.7 });
+        addZone({ k: 'spike', x: px, y: py, r: 40, delay: 0.05 * i, max: 0.05 * i, owner: f, dmg: 19, launch: 430 });
       }
       break;
   }
@@ -1186,13 +1258,13 @@ function zoneFire(z) {
   const o = z.owner;
   switch (z.k) {
     case 'meteor':
-      for (const f of G.fighters) if (o && enemy(o, f) && hyp(f.x - z.x, f.y - z.y) < z.r + f.r) damage(f, z.dmg, o, 'fire', { kb: 220, ka: Math.atan2(f.y - z.y, f.x - z.x), skill: true });
+      for (const f of G.fighters) if (o && enemy(o, f) && hyp(f.x - z.x, f.y - z.y) < z.r + f.r) damage(f, z.dmg, o, 'fire', { kb: 220, ka: Math.atan2(f.y - z.y, f.x - z.x), launch: 240, skill: true });
       if (G.ball && hyp(G.ball.x - z.x, G.ball.y - z.y) < z.r + 10) { const a = Math.atan2(G.ball.y - z.y, G.ball.x - z.x); G.ball.vx += Math.cos(a) * 420; G.ball.vy += Math.sin(a) * 420; }
       addZone({ k: 'boom', x: z.x, y: z.y, r: z.r, t: 0.45, max: 0.45, col: '#ff7a3a' });
       if (!G.headless) { sfx('boom'); G.shake = Math.max(G.shake, 4); for (let i = 0; i < 14 * G.q; i++) part(z.x, z.y, rand(0, 20), rand(-200, 200), rand(-160, 160), rand(80, 260), rand(0.3, 0.7), rand(6, 12), pick(['#ff5a36', '#ffc04a', '#ffe9a0', '#7a2a10']), true); }
       break;
     case 'spike':
-      for (const f of G.fighters) if (o && enemy(o, f) && hyp(f.x - z.x, f.y - z.y) < z.r + f.r) damage(f, z.dmg, o, 'earth', { kb: 60, ka: Math.atan2(f.y - z.y, f.x - z.x), stun: z.stun, skill: true });
+      for (const f of G.fighters) if (o && enemy(o, f) && hyp(f.x - z.x, f.y - z.y) < z.r + f.r) damage(f, z.dmg, o, 'earth', { kb: 60, ka: Math.atan2(f.y - z.y, f.x - z.x), launch: z.launch, skill: true });
       if (G.ball && hyp(G.ball.x - z.x, G.ball.y - z.y) < z.r + 10) { G.ball.vx += rand(-300, 300); G.ball.vy += rand(-300, 300); }
       addZone({ k: 'spikefx', x: z.x, y: z.y, r: z.r, t: 0.7, max: 0.7 });
       if (!G.headless) { sfx('hit2'); for (let i = 0; i < 5 * G.q; i++) part(z.x, z.y, 0, rand(-80, 80), rand(-60, 60), rand(120, 260), rand(0.3, 0.6), rand(4, 8), pick(['#8a5a2b', '#d0943f']), false, 1); }
@@ -1353,7 +1425,7 @@ function soccerReset(first) {
   for (const f of G.fighters) {
     const p = soccerHome(f); f.x = p.x; f.y = p.y; f.vx = f.vy = f.kx = f.ky = 0; f.face = f.aim = f.team === 0 ? 0 : Math.PI;
     if (f.dead) { f.dead = false; f.hp = f.maxHp; f.resp = 0; }
-    f.inv = 1; f.sk = null; f.skSpd = 1; f.stun = f.frz = 0;
+    f.inv = 1; f.sk = null; f.skSpd = 1; f.stun = f.frz = 0; f.z = f.vz = f.downT = f.hs = f.pendHit = f.dieT = 0;
   }
   G.projs.length = 0; G.zones.length = 0;
   if (!first && !G.headless) { G.cd = 1.4; G.lastCount = 1; }
@@ -1635,6 +1707,10 @@ function updateFX(dt) {
   G.parts = G.parts.filter(p => p.life > 0);
   for (const t of G.texts) t.life -= dt;
   G.texts = G.texts.filter(t => t.life > 0);
+  for (const e of G.fx) e.life -= dt;
+  if (G.fx.length) G.fx = G.fx.filter(e => e.life > 0);
+  for (const g of G.ghosts) g.life -= dt;
+  if (G.ghosts.length) G.ghosts = G.ghosts.filter(g => g.life > 0);
   for (const f of G.feed) f.t -= dt;
   if (G.feed.length && G.feed[G.feed.length - 1].t <= 0) { G.feed = G.feed.filter(f => f.t > 0); HUD.feedDirty = true; }
 }
@@ -1783,29 +1859,47 @@ function drawChar(c, f, alpha = 1) {
   const mv = f.moving && !locked(f);
   const wk = mv ? Math.sin(f.walk) : 0;
   const bob = mv ? Math.abs(Math.sin(f.walk)) * 2.4 : Math.sin(NOW * 3 + f.id) * 0.8;
-  const jump = f.sk && f.sk.id === 'quake' ? Math.sin((1 - f.sk.t / 0.34) * Math.PI) * 26 : f.spawnT > 0 ? f.spawnT * 30 : 0;
+  const jump = (f.sk && f.sk.id === 'quake' ? Math.sin((1 - f.sk.t / 0.34) * Math.PI) * 26 : f.spawnT > 0 ? f.spawnT * 30 : 0) + (f.z || 0);
   c.save(); c.translate(f.x, f.y); c.scale(s, s);
   if (alpha < 1) c.globalAlpha = alpha;
-  c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, 0, 2, 16 - jump * 0.2, 6.5 - jump * 0.08);
+  c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, 0, 2, Math.max(7, 16 - jump * 0.12), Math.max(3, 6.5 - jump * 0.05));
   c.translate(0, -jump);
   if (f.sk && f.sk.id === 'spin') c.rotate(Math.sin(NOW * 30) * 0.15);
+  // 姿勢：倒地／浮空打側、受傷後仰、出招前傾、射擊後座
+  const side = Math.cos(f.hurtA || 0) >= 0 ? 1 : -1;
+  const lay = f.rot !== undefined ? f.rot : f.downT > 0 ? 1.35 * side : f.z > 0 ? clamp(f.z / 45, 0.25, 1.2) * side : 0;
+  if (lay) { c.translate(0, -2); c.rotate(lay); c.translate(0, 2); }
+  else if (f.hurt > 0) { const k = f.hurt / 0.24; c.rotate(side * 0.28 * k); c.scale(1 + 0.08 * k, 1 - 0.08 * k); }
+  else if (f.swing > 0) { const p = 1 - f.swing / (f.swMax || 0.24), k = p < 0.3 ? -p / 0.3 * 0.4 : Math.sin(Math.min(1, (p - 0.3) / 0.4) * Math.PI); c.rotate(Math.cos(f.aim) * 0.16 * k); if (f.mstep === 3 && p > 0.35 && p < 0.7) c.scale(1.08, 0.92); }
+  if (f.recoil > 0) c.translate(-Math.cos(f.aim) * 3 * f.recoil / 0.1, -Math.sin(f.aim) * 2 * f.recoil / 0.1);
+  const OUT = 'rgba(22,12,34,.85)'; c.lineWidth = 1.6; c.strokeStyle = OUT; c.lineJoin = 'round';
   // 腳
   c.fillStyle = col(L.shoe || '#3a2a30');
-  ell(c, -6, -3 + wk * 3, 5, 4); ell(c, 6, -3 - wk * 3, 5, 4);
+  for (const [x0, y0] of [[-6, -3 + wk * 3], [6, -3 - wk * 3]]) { c.beginPath(); c.ellipse(x0, y0, 5, 4, 0, 0, TAU); c.fill(); c.stroke(); }
   const wa = weaponAngle(f);
   const wBehind = Math.sin(wa) < -0.25;
   if (wBehind) drawWeapon(c, f, wa, bob, col);
   // 身
   c.fillStyle = col(L.body); rrect(c, -11, -27 - bob, 22, 23, 8); c.fill();
+  c.save(); c.clip(); c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(3, -30 - bob, 10, 28); c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(-11, -27 - bob, 5, 14); c.restore();
+  c.strokeStyle = OUT; c.lineWidth = 1.6; rrect(c, -11, -27 - bob, 22, 23, 8); c.stroke();
   c.fillStyle = col(mix(L.body, '#000000', 0.25)); rrect(c, -11, -12 - bob, 22, 8, 4); c.fill();
   c.fillStyle = el.c2; c.fillRect(-11, -13 - bob, 22, 3);
   c.fillStyle = col(el.c); circ(c, 0, -20 - bob, 3.2);
   // 頭
   const hy = -39 - bob;
   if (L.acc === 'hood') { c.fillStyle = col(L.body); circ(c, 0, hy, 16.5); }
-  c.fillStyle = col(L.skin); circ(c, 0, hy, 14);
+  c.fillStyle = col(L.skin); c.beginPath(); c.arc(0, hy, 14, 0, TAU); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke();
+  c.save(); c.beginPath(); c.arc(0, hy, 14, 0, TAU); c.clip(); c.fillStyle = 'rgba(160,70,60,.13)'; ell(c, 6, hy + 8, 13, 9); c.restore();
   drawHair(c, L, hy, fx, back, col);
-  if (!back) {
+  const ouch = f.hurt > 0 || f.z > 0 || f.downT > 0;
+  if (!back && ouch) {
+    const ex = fx * 5.2, ey = hy + 2;
+    c.strokeStyle = '#1b1530'; c.lineWidth = 1.8; c.beginPath();
+    c.moveTo(ex - 7, ey - 2.5); c.lineTo(ex - 3.5, ey); c.lineTo(ex - 7, ey + 2.5);
+    c.moveTo(ex + 7, ey - 2.5); c.lineTo(ex + 3.5, ey); c.lineTo(ex + 7, ey + 2.5); c.stroke();
+    c.fillStyle = '#7a2a3a'; ell(c, ex, ey + 6.5, 2.6, 2.2);
+  } else if (!back) {
     const ex = fx * 5.2, ey = hy + 2 + Math.max(0, fy) * 1.5;
     const blink = (NOW * 0.7 + f.id * 0.37) % 4 < 0.08;
     c.fillStyle = '#1b1530';
@@ -1824,16 +1918,30 @@ function drawChar(c, f, alpha = 1) {
   if (f.stun > 0) for (let i = 0; i < 3; i++) { const a = NOW * 5 + i * TAU / 3; drawStar(c, Math.cos(a) * 13, hy - 18 + Math.sin(a) * 4, 4, '#ffe36b'); }
   c.restore();
 }
+// 每段連招嘅刀路：[開始角, 完角, 出手開始, 出手完]（角度相對瞄準方向）
+function swingPath(f) {
+  const m = melOf(f.def), h = m.arc / 2;
+  if (f.mstep === 3) return [-Math.PI * 0.95, 0.4, 0.35, 0.6]; // 第三下：舉高再大力劈
+  if (f.mstep === 2) return [h * 1.15, -h, 0.25, 0.55];        // 第二下：反手斬返轉頭
+  return [-h * 1.15, h, 0.25, 0.55];                            // 第一下：橫斬
+}
 function weaponAngle(f) {
-  if (f.swing > 0) { const m = melOf(f.def), t = 1 - f.swing / 0.2; return f.aim - m.arc / 2 + t * m.arc; }
-  if (f.atkT > 0) return f.aim;
+  if (f.swing > 0) {
+    const [a0, a1, s0, s1] = swingPath(f), p = 1 - f.swing / (f.swMax || 0.24);
+    if (p < s0) return f.aim + lerp(0, a0 - (a1 - a0) * 0.12, easeOut(p / s0)); // 拉刀
+    if (p < s1) return f.aim + lerp(a0 - (a1 - a0) * 0.12, a1, easeIn((p - s0) / (s1 - s0)));
+    return f.aim + a1;
+  }
+  if (f.atkT > 0 || f.recoil > 0) return f.aim;
   return f.face + 0.6;
 }
 function drawHair(c, L, hy, fx, back, col) {
   c.fillStyle = col(L.hair);
-  if (back) { circ(c, 0, hy - 0.5, 14.8); c.fillRect(-12, hy, 24, 9); return; }
+  if (back) { c.beginPath(); c.arc(0, hy - 0.5, 14.8, 0, TAU); c.fill(); c.stroke(); c.fillRect(-12, hy, 24, 9); return; }
   c.beginPath(); c.arc(0, hy, 15, Math.PI * 0.98, Math.PI * 2.02); c.lineTo(14.5, hy - 1);
-  c.quadraticCurveTo(fx * 6 + 6, hy - 7, fx * 5, hy - 3); c.quadraticCurveTo(fx * 4 - 6, hy - 8, -14.5, hy - 1); c.closePath(); c.fill();
+  c.quadraticCurveTo(fx * 6 + 6, hy - 7, fx * 5, hy - 3); c.quadraticCurveTo(fx * 4 - 6, hy - 8, -14.5, hy - 1); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.22)'; ell(c, -5, hy - 10, 5, 2);
+  c.fillStyle = col(L.hair);
   c.fillRect(-15, hy - 2, 3.5, 9); c.fillRect(11.5, hy - 2, 3.5, 9);
 }
 function drawAcc(c, L, hy, fx, back, col, el) {
@@ -2061,12 +2169,75 @@ function drawOverhead(f) {
 }
 function drawSwing(f) {
   if (f.swing <= 0 || f.dead) return;
-  const m = melOf(f.def), t = 1 - f.swing / 0.2, el = EL[f.def.el];
-  ctx.save(); ctx.translate(f.x, f.y - 16); ctx.scale(1, 0.78);
+  const m = melOf(f.def), el = EL[f.def.el], [a0, a1, s0, s1] = swingPath(f), p = 1 - f.swing / (f.swMax || 0.24);
+  if (p < s0) return;
+  const k = easeIn(clamp((p - s0) / (s1 - s0), 0, 1)), fade = p > s1 ? 1 - (p - s1) / (1 - s1) : 1;
+  const head = f.aim + lerp(a0, a1, k), tail = f.aim + lerp(a0, a1, Math.max(0, k - (p > s1 ? 0.9 * (p - s1) / (1 - s1) + 0.1 : 0.75)));
+  const fin = f.mstep === 3, R = m.range + (fin ? 22 : 10), r0 = R * (fin ? 0.3 : 0.48), ccw = a1 < a0;
+  ctx.save(); ctx.translate(f.x, f.y - 18 - (f.z || 0)); ctx.scale(1, 0.75);
   ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = rgba(f.fin ? '#ffe36b' : el.c2, 0.45 * (1 - t));
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, m.range + 6, f.aim - m.arc / 2, f.aim - m.arc / 2 + m.arc * Math.min(1, t * 1.4)); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = rgba('#ffffff', 0.8 * (1 - t)); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, m.range + 4, f.aim - m.arc / 2, f.aim - m.arc / 2 + m.arc * Math.min(1, t * 1.4)); ctx.stroke();
+  if (fin) glow(ctx, Math.cos(head) * R * 0.7, Math.sin(head) * R * 0.7, R * 1.6, el.c, 0.55 * fade);
+  ctx.beginPath(); ctx.arc(0, 0, R, tail, head, ccw); ctx.arc(0, 0, r0, head, tail, !ccw); ctx.closePath();
+  ctx.fillStyle = rgba(fin ? el.c : el.c2, 0.5 * fade); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.98, tail, head, ccw); ctx.arc(0, 0, R * 0.82, head, tail, !ccw); ctx.closePath();
+  ctx.fillStyle = rgba('#ffffff', 0.7 * fade); ctx.fill();
+  ctx.restore();
+}
+// 擊中火花、斬痕、衝擊圈、槍口火光
+function drawFx(e) {
+  const q = 1 - e.life / e.max, y = e.y - e.z;
+  ctx.globalCompositeOperation = 'lighter';
+  if (e.k === 'spark') {
+    glow(ctx, e.x, y, e.size * (1.2 + q), e.col, 1 - q);
+    ctx.strokeStyle = rgba('#ffffff', 1 - q); ctx.lineCap = 'round';
+    for (const [a, l] of e.rays) {
+      const L = e.size * l * (0.35 + 0.65 * easeOut(q)), r0 = L * Math.min(0.85, q * 1.4);
+      ctx.lineWidth = 3.5 * (1 - q) + 0.8;
+      ctx.beginPath(); ctx.moveTo(e.x + Math.cos(a) * r0, y + Math.sin(a) * r0 * 0.8); ctx.lineTo(e.x + Math.cos(a) * L, y + Math.sin(a) * L * 0.8); ctx.stroke();
+    }
+    if (q < 0.35) { ctx.fillStyle = rgba('#ffffff', 1 - q / 0.35); circ(ctx, e.x, y, e.size * 0.22 * (1 - q)); }
+  } else if (e.k === 'slash') {
+    const L = e.size * easeOut(Math.min(1, q * 2.5)), ca = Math.cos(e.a), sa = Math.sin(e.a) * 0.8;
+    glow(ctx, e.x, y, e.size * 1.2, e.col, 0.6 * (1 - q));
+    ctx.strokeStyle = rgba('#ffffff', 1 - q); ctx.lineWidth = 5 * (1 - q) + 1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(e.x - ca * L * 0.5, y - sa * L * 0.5); ctx.lineTo(e.x + ca * L * 0.5, y + sa * L * 0.5); ctx.stroke();
+  } else if (e.k === 'ring2') {
+    const r = e.size * (0.25 + 0.85 * easeOut(q));
+    ctx.strokeStyle = rgba(e.col, 0.9 * (1 - q)); ctx.lineWidth = 9 * (1 - q) + 1;
+    ctx.beginPath(); ctx.ellipse(e.x, y, r, r * 0.72, 0, 0, TAU); ctx.stroke();
+  } else if (e.k === 'muzzle') {
+    glow(ctx, e.x, y, e.size * 1.6, e.col, 1 - q);
+    ctx.fillStyle = rgba('#ffffff', 1 - q); circ(ctx, e.x, y, e.size * 0.25 * (1 - q));
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'butt';
+}
+// 被 KO：飛出去、轉圈、淡出
+function drawDying(f) {
+  const p = 1 - f.dieT / 0.8, side = Math.cos(f.dieA) >= 0 ? 1 : -1;
+  const o = Object.assign({}, f, { x: f.dieX + Math.cos(f.dieA) * 130 * easeOut(p), y: f.dieY + Math.sin(f.dieA) * 80 * easeOut(p),
+    z: f.dieZ + Math.sin(Math.min(1, p * 1.3) * Math.PI) * 70, rot: side * p * Math.PI * 1.6, flash: p < 0.15 ? 1 : 0, hurt: 0.2, swing: 0, sk: null, stun: 0, frz: 0, armor: 0 });
+  drawChar(ctx, o, Math.max(0, 1 - p * p));
+}
+// 玩家放技能：橫額特寫
+function drawCutin(ci) {
+  const t = 1 - ci.t / ci.max, f = ci.f, el = EL[f.def.el];
+  const slide = t < 0.18 ? easeOut(t / 0.18) : t > 0.82 ? 1 - easeIn((t - 0.82) / 0.18) : 1;
+  const bh = Math.min(120, H * 0.24), by = H * 0.34, a = slide;
+  ctx.fillStyle = `rgba(0,0,0,${0.3 * a})`; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate((1 - slide) * -W, 0);
+  ctx.beginPath(); ctx.moveTo(0, by + 14); ctx.lineTo(W, by); ctx.lineTo(W, by + bh - 14); ctx.lineTo(0, by + bh); ctx.closePath();
+  const gr = ctx.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, rgba(el.dk, 0.95)); gr.addColorStop(0.55, rgba(el.c, 0.92)); gr.addColorStop(1, rgba(el.c2, 0.85));
+  ctx.fillStyle = gr; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 14; i++) { const yy = by + ((i * 37) % bh), xx = ((NOW * 1600 + i * 211) % (W + 300)) - 150; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 120, yy - 4); ctx.stroke(); }
+  const sc = bh / 74, o = Object.assign({}, f, { x: 0, y: 0, face: Math.PI / 2 - 0.35, aim: Math.PI / 2 - 0.35, swing: 0, atkT: 0, z: 0, downT: 0, hurt: 0, flash: 0, frz: 0, stun: 0, sk: null, armor: 0, recoil: 0, moving: false, rot: 0 });
+  ctx.save(); ctx.translate(Math.min(W * 0.22, 150) + t * 18, by + bh * 0.93); ctx.scale(sc, sc); drawChar(ctx, o, 1); ctx.restore();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(0, by + bh - 3, W, 3); ctx.fillRect(0, by + 10, W, 3);
+  const tx = Math.min(W * 0.62, W - 150) - t * 20;
+  outlineText(ctx, f.def.name, tx, by + bh * 0.3, Math.round(bh * 0.17), '#ffffff');
+  outlineText(ctx, ci.name, tx, by + bh * 0.62, Math.round(bh * 0.32), '#fff6c8');
   ctx.restore();
 }
 function drawSpinFx(f) {
@@ -2084,13 +2255,14 @@ function render() {
   ctx.fillStyle = '#07080f'; ctx.fillRect(0, 0, cv.width, cv.height);
   if (!G || G.headless) return;
   const z = cam.z * DPR, sh = G.shake;
-  const ox = sh ? rand(-sh, sh) : 0, oy = sh ? rand(-sh, sh) : 0;
+  const ox = (sh ? rand(-sh, sh) : 0) - G.ckx, oy = (sh ? rand(-sh, sh) : 0) - G.cky;
   ctx.setTransform(z, 0, 0, z, W * DPR / 2 - (cam.x + ox) * z, H * DPR / 2 - (cam.y + oy) * z);
   drawGround();
   for (const zz of G.zones) drawZoneFloor(zz);
+  for (const g of G.ghosts) drawChar(ctx, g.o, 0.4 * g.life / 0.22);
   // 排次序
   ENT.length = 0;
-  for (const f of G.fighters) if (!f.dead || (f.def.mon && f.gone > 0)) ENT.push({ y: f.y, t: 0, o: f });
+  for (const f of G.fighters) if (!f.dead || (f.def.mon && f.gone > 0)) ENT.push({ y: f.y, t: 0, o: f }); else if (f.dieT > 0 && !f.def.mon) ENT.push({ y: f.dieY, t: 4, o: f });
   for (const o of G.map.obs) ENT.push({ y: o.y, t: 1, o });
   for (const p of G.pickups) ENT.push({ y: p.y, t: 2, o: p });
   if (G.ball) ENT.push({ y: G.ball.y, t: 3, o: G.ball });
@@ -2102,12 +2274,14 @@ function render() {
       else { const a = f.inv > 0 && f.spawnT <= 0 ? (Math.sin(NOW * 30) > 0 ? 0.45 : 0.9) : 1; drawSwing(f); drawChar(ctx, f, a); }
     } else if (e.t === 1) drawObs(e.o);
     else if (e.t === 2) drawPickup(e.o);
+    else if (e.t === 4) drawDying(e.o);
     else drawBall(e.o);
   }
   if (G.map.theme === 'pitch') drawGoals(true);
   for (const f of G.fighters) if (!f.dead && !f.def.mon) drawSpinFx(f);
   for (const p of G.projs) drawProj(p);
   for (const zz of G.zones) drawZoneTop(zz);
+  for (const e of G.fx) drawFx(e);
   // 粒子
   ctx.globalCompositeOperation = 'lighter';
   for (const p of G.parts) if (p.glow) glow(ctx, p.x, p.y - p.z, p.size * 2.6, p.color, Math.min(1, p.life / p.max * 1.5));
@@ -2124,6 +2298,8 @@ function render() {
   ctx.globalAlpha = 1;
   // 螢幕座標
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (G.flashT > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.32, G.flashT * 2.4)})`; ctx.fillRect(0, 0, W, H); }
+  if (G.cutin) drawCutin(G.cutin);
   drawIndicators();
   const p = G.player;
   if (p && !p.dead && p.hp < p.maxHp * 0.3) {
@@ -2174,6 +2350,10 @@ function camUpdate(dt, snap) {
   const base = G.mode === 'soccer' ? 560 : 500;
   cam.z = clamp(Math.min(W, H) / base, 0.5, 1.5);
   if (Math.max(W, H) / cam.z < 760) cam.z = Math.max(W, H) / 760;
+  cam.z *= 1 + (G.zoomP || 0);
+  const kd = Math.exp(-dt * 10); G.zoomP *= Math.exp(-dt * 7); G.ckx *= kd; G.cky *= kd;
+  if (G.flashT > 0) G.flashT -= dt;
+  if (G.cutin) { G.cutin.t -= dt; if (G.cutin.t <= 0) G.cutin = null; }
   const vw = W / cam.z, vh = H / cam.z, M = G.map, mg = 70;
   tx = vw >= M.w + mg * 2 ? M.w / 2 : clamp(tx, vw / 2 - mg, M.w - vw / 2 + mg);
   ty = vh >= M.h + mg * 2 ? M.h / 2 : clamp(ty, vh / 2 - mg - 30, M.h - vh / 2 + mg);
@@ -2706,7 +2886,11 @@ function frame(t) {
   const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t; NOW = t / 1000;
   const t0 = performance.now();
   if (inMatch && G) {
-    if (dt > 1 / 45) { update(dt / 2); update(dt / 2); } else update(dt);
+    let gdt = dt;
+    if (G.hs > 0) { G.hs -= dt; gdt = 0; }
+    else if (G.slowT > 0) { G.slowT -= dt; gdt = dt * 0.3; }
+    if (gdt > 1 / 45) { update(gdt / 2); update(gdt / 2); } else if (gdt > 0) update(gdt);
+    if (!G) return;
     camUpdate(dt);
     HUD.update(dt);
     // 開咗全畫面框 0.45 秒後唔再畫（GAME-21）
