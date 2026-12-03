@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>元素亂鬥</title>
-<script>window.__EB_VER='20261203-1';/* 上載前一定要改版本號 */</script>
+<script>window.__EB_VER='20261203-2';/* 上載前一定要改版本號 */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="四元素即時對戰動作遊戲：大亂鬥、隊伍戰、足球、生存。由 Bill Chiu 開發。">
@@ -137,7 +137,7 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 .bk .pips{position:relative;display:flex;gap:1px;z-index:1}
 .bk .pips i{width:5px;height:5px;border-radius:50%;background:#ffffff30}
 .bk .pips i.f{background:#ffd34d;box-shadow:0 0 3px #ffd34d}
-.bk .sb{position:relative;font-size:11px;background:#000a;border:1px solid #ffffff30;border-radius:6px;padding:0 5px;z-index:1;white-space:nowrap}
+.bk .sb{position:relative;font-size:10px;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:#000a;border:1px solid #ffffff30;border-radius:6px;padding:0 5px;z-index:1;white-space:nowrap}
 .bk.sel{outline:3px solid #fff;outline-offset:1px}
 .bk .eqm{position:absolute;right:3px;top:24px;font-size:10px;background:#ffd34d;color:#3a2200;border-radius:5px;padding:0 3px;font-weight:700;z-index:2}
 .bk.off{filter:grayscale(1) brightness(.55)}
@@ -458,71 +458,152 @@ const MON = {
   dummy:  { name: '木人', hp: 9999, spd: 0, r: 18, dmg: 0, heavy: true },
 };
 
-/* ---------- 裝備卡（武器、防具、魔法各裝一張） ---------- */
+/* ---------- 裝備卡（武器、防具、魔法各裝一張）----------
+   卡片數值、等級比例、發動率、技能表參考「彩虹冒險 Survival Project 玩家資料庫」
+   https://lucienwooo.github.io/Survival-Project-Data/ （2026-12-03 讀取）；只用數字同機制，圖同卡面係原創 */
 const CATS = ['wpn', 'arm', 'mag'];
 const CAT_N = { wpn: '武器', arm: '防具', mag: '魔法' };
 const KIND = {
-  axe:    { cat: 'wpn', name: '戰斧', icon: '🪓', per: 4,   fmt: v => `近戰傷害 +${v}%` },
-  sword:  { cat: 'wpn', name: '長劍', icon: '🗡️', per: 3,   fmt: v => `近戰速度 +${v}%` },
-  staff:  { cat: 'wpn', name: '法杖', icon: '🪄', per: 4,   fmt: v => `射擊傷害 +${v}%` },
-  bow:    { cat: 'wpn', name: '長弓', icon: '🏹', per: 3,   fmt: v => `射擊速度 +${v}%` },
-  shield: { cat: 'arm', name: '盾牌', icon: '🛡️', per: 3.5, fmt: v => `近戰受傷 −${v}%` },
-  mail:   { cat: 'arm', name: '鎧甲', icon: '🥋', per: 3.5, fmt: v => `遠程受傷 −${v}%` },
-  boots:  { cat: 'arm', name: '靴子', icon: '👢', per: 2.5, fmt: v => `跑速 +${v}%` },
-  heal:   { cat: 'mag', name: '回復', icon: '💚', per: 0.5, fmt: v => `每秒回血 ${v}` },
-  spirit: { cat: 'mag', name: '靈氣', icon: '🌀', per: 7,   fmt: v => `技能能量 +${v}%` },
-  power:  { cat: 'mag', name: '魔力', icon: '🔮', per: 5,   fmt: v => `技能傷害 +${v}%` },
+  axe:     { cat: 'wpn', name: '斧', icon: '🪓', type: 'mel' },
+  sword:   { cat: 'wpn', name: '劍', icon: '🗡️', type: 'mel' },
+  wand:    { cat: 'wpn', name: '杖', icon: '🪄', type: 'rng' },
+  bow:     { cat: 'wpn', name: '弓', icon: '🏹', type: 'rng' },
+  shield:  { cat: 'arm', name: '盾', icon: '🛡️' },
+  pendant: { cat: 'arm', name: '墜飾', icon: '📿' },
+  armor:   { cat: 'arm', name: '甲', icon: '🥋' },
+  boots:   { cat: 'arm', name: '靴', icon: '👢' },
+  magic:   { cat: 'mag', name: '魔法', icon: '🔮' },
 };
 const KINDS = Object.keys(KIND);
-const SUB = {
-  crit:   { cat: 'wpn', name: '暴擊', desc: '8% 機會傷害加倍' },
-  steal:  { cat: 'wpn', name: '吸血', desc: '打中回復傷害嘅 6%' },
-  chill:  { cat: 'wpn', name: '冰封', desc: '6% 機會令敵人結冰' },
-  tough:  { cat: 'arm', name: '堅韌', desc: '暈、結冰時間減 30%' },
-  thorns: { cat: 'arm', name: '反彈', desc: '近戰受傷嘅 15% 反彈' },
-  swift:  { cat: 'arm', name: '疾行', desc: '衝刺冷卻減 25%' },
-  charge: { cat: 'mag', name: '聚氣', desc: '開場技能能量 40' },
-  revive: { cat: 'mag', name: '速生', desc: '倒下之後快 1 秒復活' },
-  vigor:  { cat: 'mag', name: '回春', desc: 'KO 敵人回 20 HP' },
+// 36 張卡 Lv9 嘅數值（%）：at 攻擊時間、ad 攻擊傷害、dl 攻擊延遲、mc MP消耗、ws 武器速度、vr 震動率、ms 最大速度、dt 防禦時間、
+// et 閃避時間、hr HP恢復、br BP恢復、mr MP恢復、bc BP消耗、as 攻擊速度、ac 加速度、aw 攻擊等待
+const CARD_DB = {'water:axe':{at:9,ad:81,dl:54,mc:-45}, 'water:wand':{at:-18,ad:54,dl:45,mc:-27,ws:9}, 'water:sword':{at:-36,dl:-18,mc:-45}, 'water:bow':{at:-36,ad:-9,mc:-18,ws:45}, 'fire:axe':{at:36,ad:117,dl:72,mc:-27}, 'fire:wand':{at:-27,ad:99,dl:72,mc:36,ws:-18}, 'fire:sword':{at:-18,ad:27,dl:18,mc:18}, 'fire:bow':{at:-27,ad:27,dl:18,mc:-9,ws:36}, 'earth:axe':{at:18,ad:99,dl:81,mc:9}, 'earth:wand':{at:-18,ad:81,dl:81,mc:18,ws:-9}, 'earth:sword':{at:-27,ad:18,dl:27}, 'earth:bow':{at:-36,ad:9,dl:27,ws:45}, 'wind:axe':{at:-9,ad:-63,dl:63,mc:54}, 'wind:wand':{at:-36,ad:45,dl:54,mc:72,ws:18}, 'wind:sword':{at:-54,ad:-9,dl:-9,mc:63}, 'wind:bow':{at:-45,ad:-18,dl:-9,mc:63,ws:54}, 'water:shield':{dt:27,et:-27,ad:-180,vr:-63}, 'water:pendant':{hr:99,br:27,mr:27}, 'water:armor':{ad:-45,dl:72}, 'water:boots':{ms:54,ac:9,bc:-36}, 'fire:shield':{dt:18,et:-36,ad:-162,vr:-90}, 'fire:pendant':{hr:27,br:36,mr:108}, 'fire:armor':{dl:-63,ad:-36,vr:63}, 'fire:boots':{ms:27,as:90,bc:-9}, 'earth:shield':{dt:36,et:-18,ad:-90,vr:-180}, 'earth:pendant':{hr:63,br:45,mr:72}, 'earth:armor':{ad:-27,vr:-90}, 'earth:boots':{ms:45,as:54,bc:-18}, 'wind:shield':{dt:45,et:-9,ad:-126,vr:-153}, 'wind:pendant':{hr:45,br:63,mr:63}, 'wind:armor':{ms:90,ad:9,mc:18}, 'wind:boots':{ms:90,ac:-9,bc:18}, 'water:magic':{aw:-9,ad:18,dl:27,mc:36}, 'fire:magic':{as:9,ad:117,dl:27}, 'earth:magic':{ad:36,dl:72,mc:54}, 'wind:magic':{aw:-18,ad:36,dl:27,mc:18,ws:99}};
+const STAT_N = { at: ['增加攻擊時間', '減少攻擊時間'], ad: ['攻擊傷害增加', '攻擊傷害減少'], dl: ['增加攻擊延遲', '減少攻擊延遲'], mc: ['增加MP消耗', '減少MP消耗'],
+  ws: ['增加武器速度', '減少武器速度'], vr: ['震動率增加', '震動率減少'], ms: ['增加最大速度', '減少最大速度'], dt: ['增加防禦時間', '減少防禦時間'], et: ['增加閃避時間', '減少閃避時間'],
+  hr: ['增加HP恢復', '減少HP恢復'], br: ['增加BP恢復', '減少BP恢復'], mr: ['增加MP恢復', '減少MP恢復'], bc: ['增加BP消耗', '減少BP消耗'], as: ['增加攻擊速度', '減少攻擊速度'],
+  ac: ['增加加速度', '減少加速度'], aw: ['攻擊等待增加', '攻擊等待減少'] };
+const lvScale = (v, lv) => Math.round(v * (lv + 3) / 12 * 10) / 10; // 原作：Lv9 數值 ×（等級＋3）÷12
+// 第一格技能：被動（數值 × 等級 %）
+const PASS = {
+  dmgUp: ['攻擊傷害增加', [2, 3, 4, 5, 6]], timeDn: ['減少攻擊時間', [1, 2, 3]], kbUp: ['增加擊退幅度', [6.5, 7, 7.5, 8, 8.5]], mcDn: ['減少 MP 消耗', [4.5, 5, 5.5, 6]], dmgDn: ['攻擊傷害減少', [4]],
+  takenDn: ['受到傷害減少', [1.5, 2, 2.5, 3]], kbTakenDn: ['受擊反彈幅度減少', [1, 2, 3]], hurtDn: ['受擊硬直縮短', [1, 2, 3]], takenUp: ['受到傷害增加', [2]],
+  hpReg: ['增加 HP 恢復', [2, 2.5, 3]], mpReg: ['增加 MP 恢復', [2, 2.5, 3]], bpReg: ['增加 BP 恢復', [2, 2.5, 3]], hpRegDn: ['減少 HP 恢復', [2]],
+  accel: ['增加加速度', [3, 3.5, 4, 4.5, 5]], maxSpd: ['增加最大速度', [1, 2, 3, 4, 5]], bpDn: ['減少 BP 消耗', [3, 3.5, 4, 4.5, 5]], maxSpdDn: ['減少最大速度', [4]],
 };
+const PASS_OF = { wpn: ['dmgUp', 'timeDn', 'kbUp', 'mcDn', 'dmgDn'], shield: ['takenDn', 'kbTakenDn', 'hurtDn', 'takenUp'], armor: ['takenDn', 'kbTakenDn', 'hurtDn', 'takenUp'],
+  pendant: ['hpReg', 'mpReg', 'bpReg', 'hpRegDn'], boots: ['accel', 'maxSpd', 'bpDn', 'maxSpdDn'] };
+// 第二格技能：觸發效果（原作觸發率 2% 至 等級×4%；呢隻遊戲出招快好多，實際用一半）
+const FXD = {
+  noMelee: ['不能近程攻擊', [1, 1.5, 2, 2.5, 3], '🚫'], noShot: ['不可遠程攻擊', [0.5, 1, 1.5, 2, 2.5], '🚫'], noSkill: ['不可發動特殊技能', [11, 11.5, 12, 12.5, 13], '🔇'],
+  poison: ['毒傷害', [4, 5, 6, 7, 8], '☠️'], noDash: ['不可奔跑', [5, 5.5, 6, 6.5, 7], '🦶'], defDn: ['喪失防禦力', [0.5, 1, 1.5, 2, 2.5], '💔'],
+  reverse: ['反轉', [1, 1.5, 2, 2.5, 3], '🔄'], slowAtk: ['導致對方攻擊遲鈍', [5, 5.5, 6, 6.5, 7], '🐢'], confuse: ['混亂', [2, 3, 4, 5, 6], '💫'],
+  noHeal: ['停止回復', [5, 5.5, 6, 6.5, 7], '❌'], root: ['禁止移動', [5, 5.5, 6, 6.5, 7], '⛓️'],
+  ignoreDef: ['忽略對方防禦', [0]], knock: ['擊退', [0]], reflect: ['反彈傷害', [60, 70, 80, 90, 100]], triple: ['三連射', [0]], ghost: ['幽靈射擊', [0]],
+  barrier: ['保護膜', [0.5, 1, 1.5], '🫧'], cloak: ['隱身斗篷', [1, 1.5, 2, 2.5, 3], '👻'], haste: ['加速魔鞋', [2, 3, 4, 5, 6], '💨'],
+};
+const ATK_FX = ['noMelee', 'noShot', 'noSkill', 'poison', 'noDash', 'defDn', 'reverse', 'slowAtk', 'confuse', 'noHeal', 'root'];
+const FX_OF = { mel: ['ignoreDef', ...ATK_FX, 'knock', 'reflect'], rng: [...ATK_FX, 'ghost', 'triple', 'reflect'],
+  shield: ['barrier', 'cloak', 'haste', 'noMelee', 'noShot', 'noSkill', 'defDn', 'reverse', 'slowAtk', 'confuse', 'noHeal', 'root'],
+  pendant: ['barrier', 'cloak'], armor: [], boots: ['haste', 'cloak'], magic: ATK_FX };
 const CARD_MAX = 9, GOLD_GAMES = 15;
-const randSub = (cat, not) => pick(Object.keys(SUB).filter(k => SUB[k].cat === cat && k !== not));
+const passGroup = k => KIND[k].cat === 'wpn' ? 'wpn' : k;
+const fxGroup = k => KIND[k].cat === 'wpn' ? KIND[k].type : k;
+function rollSkill(c, slot, notId) {
+  if (slot === 1 && c.k !== 'magic') {
+    const list = PASS_OF[passGroup(c.k)].filter(x => x !== notId), id = pick(list);
+    return { id, v: pick(PASS[id][1]) };
+  }
+  const list = FX_OF[fxGroup(c.k)].filter(x => x !== notId);
+  if (!list.length) return null;
+  const id = pick(list);
+  return { id, v: pick(FXD[id][1]), ch: randi(2, Math.max(2, c.lv * 4)) };
+}
 function newCard(o = {}) {
   const k = o.k || pick(KINDS);
-  return { id: S.cid++, k, el: o.el || pick(EL_IDS), lv: o.lv || 1, sub: randSub(KIND[k].cat), gold: o.gold || 0 };
+  const c = { id: S.cid++, k, el: o.el || pick(EL_IDS), lv: o.lv || 1, gold: o.gold || 0 };
+  c.s1 = rollSkill(c, 1); c.s2 = rollSkill(c, 2);
+  return c;
 }
-const cardVal = c => Math.round(c.lv * KIND[c.k].per * 10) / 10;
+const cardName = c => `${EL[c.el].name} ${KIND[c.k].name}`;
+const isPass = sk => sk && PASS[sk.id];
+function skillText(sk, c) {
+  if (!sk) return '（冇）';
+  if (PASS[sk.id]) return `${PASS[sk.id][0]} ${Math.round(sk.v * c.lv * 10) / 10}%`;
+  const [n] = FXD[sk.id], ch = `（觸發 ${Math.round(sk.ch / 2 * 10) / 10}%）`;
+  if (sk.id === 'poison') return `${n} 每秒 ${sk.v}${ch}`;
+  if (sk.id === 'reflect') return `${n} ${sk.v}%${ch}`;
+  if (!sk.v) return n + ch;
+  const sec = ['barrier', 'cloak', 'haste'].includes(sk.id) ? sk.v : sk.v / 2;
+  return `${n} ${sec} 秒${ch}`;
+}
+function cardStats(c) {
+  const st = CARD_DB[c.el + ':' + c.k] || {};
+  return Object.entries(st).map(([k, v]) => { const x = lvScale(v, c.lv); return `${STAT_N[k][x < 0 ? 1 : 0]} ${Math.abs(x)}%`; });
+}
 const equipped = () => CATS.map((cat, i) => S.cards.find(c => c.id === S.equip[i]) || null);
-// 發動率：黑卡 30%、金卡 70%；同角色屬性 +20%；三張同屬性 +10%；魔法最多 80%
+// 發動率（原作公式）：魔法 50、武器 70、防具 70；金卡 +10；同角色屬性 +10；三張同屬性 +10；三張都係金卡 +10；最多 100%
+const ACT_BASE = { wpn: 70, arm: 70, mag: 50 };
 function actRate(c, ch, eq) {
-  let r = c.gold ? 70 : 30;
-  if (c.el === ch.el) r += 20;
-  if (eq && eq.every(x => x && x.el === c.el)) r += 10;
-  return Math.min(KIND[c.k].cat === 'mag' ? 80 : 100, r);
+  let r = ACT_BASE[KIND[c.k].cat] + (c.gold ? 10 : 0) + (c.el === ch.el ? 10 : 0);
+  if (eq && eq.every(Boolean)) { if (eq.every(x => x.el === eq[0].el)) r += 10; if (eq.every(x => x.gold)) r += 10; }
+  return Math.min(100, r);
 }
 // 等級合成：用 Lv 張同屬性白卡＋金幣；成功率每級少 10%，金卡加倍
 const fuseCost = c => ({ white: c.lv, coins: 40 * c.lv });
 const fuseRate = c => Math.min(100, (100 - 10 * c.lv) * (c.gold ? 2 : 1));
 const SKILL_COST = { white: 2, coins: 60 };
-const MODS0 = () => ({ dmg: 1, mel: 1, shot: 1, skill: 1, melCd: 1, shotCd: 1, takenMel: 1, takenRng: 1, spd: 1, hp: 1, sp: 1, regen: 0, sub: {} });
+const MODS0 = () => ({ mel: 1, shot: 1, skill: 1, melCd: 1, shotCd: 1, shotSpd: 1, takenMel: 1, takenRng: 1, kbDeal: 1, kbTaken: 1, ccTaken: 1,
+  spd: 1, hp: 1, sp: 1, regen: 0, dashCd: 1, dashInv: 1, fx: [] });
+// 卡片數值 → 呢隻遊戲嘅效果
+function cardStatMods(m, c) {
+  const st = CARD_DB[c.el + ':' + c.k] || {}, K = KIND[c.k], cat = K.cat;
+  const typeDmg = (f) => { if (K.type === 'mel') m.mel *= f; else m.shot *= f; };
+  const typeCd = (f) => { if (K.type === 'mel') m.melCd *= f; else m.shotCd *= f; };
+  for (const key in st) {
+    const v = lvScale(st[key], c.lv) / 100;
+    switch (key) {
+      case 'ad': if (cat === 'wpn') typeDmg(1 + v); else if (cat === 'arm') { if (v > 0) { m.mel *= 1 + v; m.shot *= 1 + v; } } else m.skill *= 1 + v; break;
+      case 'at': if (cat === 'wpn') typeCd(1 + v); break;
+      case 'as': m.melCd /= 1 + v; m.shotCd /= 1 + v; break;
+      case 'dl': if (cat === 'wpn') typeCd(1 + v / 2); else if (cat === 'arm') { m.melCd *= 1 + v / 2; m.shotCd *= 1 + v / 2; } else m.sp /= 1 + v / 2; break;
+      case 'aw': m.sp *= 1 - v; break;
+      case 'ws': if (K.type === 'rng') m.shotSpd *= 1 + v; break;
+      case 'mc': m.sp *= 1 - v / 2; break;
+      case 'ms': m.spd *= 1 + v / 3; break;
+      case 'ac': m.spd *= 1 + v / 9; break;
+      case 'bc': m.dashCd *= 1 + v / 1.5; break;
+      case 'br': m.dashCd /= 1 + v / 1.5; break;
+      case 'hr': m.regen += v * 100 / 60; break;
+      case 'mr': m.sp *= 1 + v / 2; break;
+      case 'dt': m.takenMel *= 1 - v / 3; m.takenRng *= 1 - v / 3; break;
+      case 'et': m.dashInv *= 1 + v; break;
+      case 'vr': m.kbTaken *= 1 + v / 2; break;
+    }
+  }
+  // 第一格被動
+  const sk = c.s1;
+  if (isPass(sk)) {
+    const x = sk.v * c.lv / 100;
+    switch (sk.id) {
+      case 'dmgUp': typeDmg(1 + x); break; case 'dmgDn': typeDmg(1 - x); break; case 'timeDn': typeCd(1 - x); break;
+      case 'kbUp': m.kbDeal *= 1 + x; break; case 'mcDn': m.sp *= 1 + x / 2; break;
+      case 'takenDn': m.takenMel *= 1 - x; m.takenRng *= 1 - x; break; case 'takenUp': m.takenMel *= 1 + x; m.takenRng *= 1 + x; break;
+      case 'kbTakenDn': m.kbTaken *= 1 - x; break; case 'hurtDn': m.ccTaken *= 1 - x; break;
+      case 'hpReg': m.regen += sk.v * c.lv / 30; break; case 'hpRegDn': m.regen -= sk.v * c.lv / 30; break;
+      case 'mpReg': m.sp *= 1 + x; break; case 'bpReg': m.dashCd *= 1 - x; break;
+      case 'accel': m.spd *= 1 + x / 4; break; case 'maxSpd': m.spd *= 1 + x / 3; break; case 'maxSpdDn': m.spd *= 1 - x / 3; break;
+      case 'bpDn': m.dashCd *= 1 - x / 2; break;
+    }
+  }
+  for (const s of [c.s1, c.s2]) if (s && FXD[s.id]) m.fx.push({ id: s.id, v: s.v, ch: s.ch, src: cat, type: K.type || c.k });
+}
 function equipMods(cards) {
   const m = MODS0();
-  for (const c of cards) {
-    const v = cardVal(c) / 100;
-    switch (c.k) {
-      case 'axe': m.mel *= 1 + v; break;
-      case 'sword': m.melCd /= 1 + v; break;
-      case 'staff': m.shot *= 1 + v; break;
-      case 'bow': m.shotCd /= 1 + v; break;
-      case 'shield': m.takenMel *= 1 - v; break;
-      case 'mail': m.takenRng *= 1 - v; break;
-      case 'boots': m.spd *= 1 + v; break;
-      case 'heal': m.regen += cardVal(c); break;
-      case 'spirit': m.sp *= 1 + v; break;
-      case 'power': m.skill *= 1 + v; break;
-    }
-    m.sub[c.sub] = true;
-  }
+  for (const c of cards) cardStatMods(m, c);
+  m.melCd = Math.max(0.4, m.melCd); m.shotCd = Math.max(0.4, m.shotCd); m.dashCd = clamp(m.dashCd, 0.4, 2);
+  m.kbTaken = clamp(m.kbTaken, 0.15, 2); m.ccTaken = clamp(m.ccTaken, 0.3, 1.5); m.sp = clamp(m.sp, 0.3, 3);
+  m.spd = clamp(m.spd, 0.7, 1.6); m.takenMel = clamp(m.takenMel, 0.4, 1.5); m.takenRng = clamp(m.takenRng, 0.4, 1.5); m.regen = Math.max(0, m.regen);
+  m.shotSpd = clamp(m.shotSpd, 0.6, 1.8);
   return m;
 }
 // 開波擲發動
@@ -533,7 +614,7 @@ function rollEquip(ch) {
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }; // 唔用 toISOString（WEB-18）
 function addWhite(el, n = 1) { S.white[el] = (S.white[el] || 0) + n; }
 function starterCards() {
-  for (const cat of CATS) { const k = pick(KINDS.filter(x => KIND[x].cat === cat)); S.cards.push(newCard({ k })); }
+  for (const k of ['sword', 'boots', 'magic']) S.cards.push(newCard({ k }));
   S.equip = S.cards.slice(-3).map(c => c.id);
   EL_IDS.forEach(e => addWhite(e, 2));
 }
@@ -565,6 +646,12 @@ function loadSave() {
     S.equip = [null, null, null];
     if (!S.cards.length) starterCards();
     S.cardVer = 2;
+  }
+  if (S.cardVer === 2) {
+    // 第二版（戰斧、法杖、回復…）轉做原作九種卡，保留等級、屬性、金卡，重新抽兩格技能
+    const MAP = { staff: 'wand', mail: 'armor', heal: 'magic', spirit: 'magic', power: 'magic' };
+    for (const c of S.cards) { if (MAP[c.k]) c.k = MAP[c.k]; delete c.sub; if (!c.s1 && KIND[c.k]) { c.s1 = rollSkill(c, 1); c.s2 = rollSkill(c, 2); } }
+    S.cardVer = 3;
   }
   S.cards = S.cards.filter(c => c.k && KIND[c.k]);
   S.equip = S.equip.map((id, i) => { const c = S.cards.find(x => x.id === id); return c && KIND[c.k].cat === CATS[i] ? id : null; });
@@ -801,7 +888,7 @@ function addFighter(def, team, x, y, o = {}) {
   const isMon = !!def.mon;
   const hpMax = Math.round((def.hp || 100) * mods.hp * (o.player || isMon ? 1 : G.diff.hp) * (o.hpMul || 1));
   const f = { id: G.uid++, def, team, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: def.r || 18, face: o.face || 0, aim: o.face || 0,
-    hp: hpMax, maxHp: hpMax, sp: o.sp || (mods.sub.charge ? 40 : 0), cdM: 0, cdS: 0, cdD: 0, dashT: 0, dax: 0, day: 0, atkT: 0,
+    hp: hpMax, maxHp: hpMax, sp: o.sp || 0, st: {}, cdM: 0, cdS: 0, cdD: 0, dashT: 0, dax: 0, day: 0, atkT: 0,
     inv: 0, stun: 0, slow: 0, frz: 0, flash: 0, swing: 0, swMax: 0.24, mstep: 1, pendHit: 0, combo: 0, comboT: 0, z: 0, vz: 0, downT: 0, hs: 0, hurt: 0, hurtA: 0, recoil: 0, ghostT: 0, dieT: 0, walk: Math.random() * 6, moving: false, armor: 0,
     kills: 0, deaths: 0, dead: false, resp: 0, gone: 0, lastHit: null, lastHitT: -99, player: !!o.player, name: o.name || def.name,
     wantX: 0, wantY: 0, mods, sk: null, skSpd: 1, lives: o.lives || 0, goals: 0, dmgDone: 0, slot: o.slot || 0, spawnT: 0,
@@ -894,14 +981,28 @@ function updateFighter(f, dt) {
   if (f.frz > 0) f.frz -= dt;
   if (!f.def.mon) f.sp = Math.min(100, f.sp + 2.4 * dt * f.mods.sp);
   if (f.mods.regen && f.hp < f.maxHp) heal(f, f.mods.regen * dt);
+  // 卡片效果造成嘅狀態
+  for (const k in f.st) if (f.st[k] > 0) f.st[k] -= dt;
+  if (f.st.poison > 0) {
+    f.poisonAcc = (f.poisonAcc || 0) + (f.poisonDps || 0) * dt;
+    if (f.poisonAcc >= 2) {
+      const n = Math.floor(f.poisonAcc); f.poisonAcc -= n;
+      if (f.def.mon !== 'dummy') f.hp -= n;
+      if (!G.headless) addText(f.x + rand(-6, 6), f.y - 40, String(n), '#9be36b', 0.8, 0.6);
+      if (f.hp <= 0) { ko(f, f.poisonSrc); return; }
+    }
+  }
   if (f.sk) skillTick(f, dt);
-  const spd = (f.def.spd || 0) * f.mods.spd * (f.slow > 0 ? 0.6 : 1);
+  const spd = (f.def.spd || 0) * f.mods.spd * (f.slow > 0 ? 0.6 : 1) * (f.st.haste > 0 ? 1.35 : 1);
   let tvx = 0, tvy = 0;
-  const lockMove = locked(f) || (f.sk && f.sk.lockMove);
+  const lockMove = locked(f) || (f.sk && f.sk.lockMove) || f.st.root > 0;
   if (!lockMove) {
     if (f.dashT > 0) { f.dashT -= dt; tvx = f.dax * spd * 3.1; tvy = f.day * spd * 3.1; }
     else {
-      let mx = f.wantX, my = f.wantY; const m = hyp(mx, my);
+      let mx = f.wantX, my = f.wantY;
+      if (f.st.reverse > 0) { mx = -mx; my = -my; }
+      if (f.st.confuse > 0) { const a = f.id * 1.7 + Math.floor(G.t * 2.5) * 2.3; mx = Math.cos(a); my = Math.sin(a); }
+      const m = hyp(mx, my);
       if (m > 1) { mx /= m; my /= m; }
       tvx = mx * spd * f.skSpd; tvy = my * spd * f.skSpd;
     }
@@ -1014,13 +1115,13 @@ function assistAim(f, base) {
 
 /* ---------- 攻擊 ---------- */
 function tryMelee(f) {
-  if (f.cdM > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || f.pendHit > 0) return false;
+  if (f.cdM > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || f.pendHit > 0 || f.st.noMelee > 0) return false;
   const m = melOf(f.def);
   if (f.comboT > 0) f.combo++; else f.combo = 1;
   f.comboT = 0.85;
   const fin = f.combo >= 3; if (fin) f.combo = 0;
   f.fin = fin; f.mstep = fin ? 3 : f.combo;
-  f.cdM = m.cd * (fin ? 1.25 : 1) * f.mods.melCd;
+  f.cdM = m.cd * (fin ? 1.25 : 1) * f.mods.melCd * (f.st.slowAtk > 0 ? 1.5 : 1);
   f.swMax = fin ? 0.34 : 0.24; f.swing = f.swMax; f.atkT = f.swMax + 0.12; f.face = f.aim;
   f.pendHit = fin ? 0.15 : 0.085; // 拉刀之後先打中（同刀光對準）
   sfx(fin ? 'swingFin' : 'swing');
@@ -1055,25 +1156,32 @@ function addFx(k, x, y, z, a, size, col, life) {
   G.fx.push({ k, x, y, z, a, size, col, life, max: life, rays });
 }
 function tryShoot(f) {
-  if (f.cdS > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || !f.def.shot) return false;
-  const s = f.def.shot;
-  f.cdS = s.cd * f.mods.shotCd; f.atkT = 0.3; f.face = f.aim; f.recoil = 0.1;
+  if (f.cdS > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || !f.def.shot || f.st.noShot > 0) return false;
+  let s = f.def.shot;
+  if (f.mods.shotSpd !== 1) s = Object.assign({}, s, { spd: s.spd * f.mods.shotSpd });
+  f.cdS = s.cd * f.mods.shotCd * (f.st.slowAtk > 0 ? 1.5 : 1); f.atkT = 0.3; f.face = f.aim; f.recoil = 0.1;
   const pr = spawnProj(f, s, f.aim);
+  // 武器卡：三連射、幽靈射擊
+  for (const e of f.mods.fx) {
+    if (e.src !== 'wpn' || e.type !== 'rng' || Math.random() * 100 >= e.ch / 2) continue;
+    if (e.id === 'ghost') pr.ghost = true;
+    if (e.id === 'triple') { spawnProj(f, s, f.aim - 0.2).ghost = pr.ghost; spawnProj(f, s, f.aim + 0.2).ghost = pr.ghost; if (!G.headless) addText(f.x, f.y - 70, '三連射', '#fff6c8', 0.9, 0.7); }
+  }
   addFx('muzzle', pr.x, pr.y, pr.h, f.aim, 22 + s.r * 1.6, EL[f.def.el].c2, 0.1);
   sfx('shoot', s.k);
   return true;
 }
 function spawnProj(f, s, ang, o = {}) {
   const ca = Math.cos(ang), sa = Math.sin(ang);
-  const p = { x: f.x + ca * (f.r + 4), y: f.y + sa * (f.r + 4), vx: ca * s.spd, vy: sa * s.spd, r: s.r, dmg: s.dmg, k: s.k, life: s.life, max: s.life,
+  const p = { x: f.x + ca * (f.r + 4), y: f.y + sa * (f.r + 4), vx: ca * s.spd, vy: sa * s.spd, r: s.r, dmg: s.dmg, k: s.k, life: s.life, max: s.life, skill: !!s.skill,
     owner: f, team: f.team, el: o.el !== undefined ? o.el : f.def.el, slow: s.slow || 0, frz: s.frz || 0, stun: s.stun || 0, kb: s.kb || 90, pierce: !!s.pierce, hit: [], ang, spin: 0, h: s.h || 18 };
   G.projs.push(p);
   return p;
 }
 function tryDash(f, dx, dy) {
-  if (f.cdD > 0 || locked(f) || f.sk || f.dashT > 0) return false;
+  if (f.cdD > 0 || locked(f) || f.sk || f.dashT > 0 || f.st.noDash > 0) return false;
   const m = hyp(dx, dy) || 1;
-  f.dax = dx / m; f.day = dy / m; f.dashT = 0.17; f.cdD = 1.1 * (f.mods.sub.swift ? 0.75 : 1); f.inv = Math.max(f.inv, 0.16); f.face = Math.atan2(f.day, f.dax);
+  f.dax = dx / m; f.day = dy / m; f.dashT = 0.17; f.cdD = 1.1 * f.mods.dashCd; f.inv = Math.max(f.inv, 0.16 * f.mods.dashInv); f.face = Math.atan2(f.day, f.dax);
   sfx('dash');
   if (!G.headless) for (let i = 0; i < 8 * G.q; i++) part(f.x + rand(-10, 10), f.y + rand(-6, 6), rand(2, 14), -f.dax * rand(40, 120), -f.day * rand(40, 120), 0, 0.35, rand(5, 9), '#ffffff', false, 0.5);
   if (G.mode === 'tut') tutEvent('dash');
@@ -1086,29 +1194,28 @@ function damage(t, amt, src, el, o = {}) {
   let d = amt * em;
   if (src) {
     d *= o.melee ? src.mods.mel : o.skill ? src.mods.skill : src.mods.shot;
+    if (o.melee && !o.reflect) for (const e of src.mods.fx) if (e.src === 'wpn' && (e.id === 'ignoreDef' || e.id === 'knock') && Math.random() * 100 < e.ch / 2) o[e.id] = true;
     if (!src.player && !src.def.mon) d *= G.diff.dmg;
     if (src.def.mon && src.def.mon !== 'dummy') d *= G.monDmg || 1;
   }
-  d *= o.melee ? t.mods.takenMel : t.mods.takenRng;
-  let crit = false;
-  if (src && src.mods.sub.crit && !o.reflect && Math.random() < 0.08) { d *= 2; crit = true; }
-  if (t.armor > 0) d *= 0.6;
+  if (!o.ignoreDef) d *= o.melee ? t.mods.takenMel : t.mods.takenRng;
+  if (t.st.defDn > 0) d *= 1.5;
+  const crit = !!o.ignoreDef;
+  if (t.armor > 0 && !o.ignoreDef) d *= 0.6;
   if (G.mode === 'soccer') d *= 0.55;
   d = Math.max(1, Math.round(d));
   t.hp -= d; t.flash = 0.12;
   if (src && src !== t) { t.lastHit = src; t.lastHitT = G.t; src.sp = Math.min(100, src.sp + d * 0.55 * src.mods.sp); src.dmgDone += d; }
   if (!t.def.mon) t.sp = Math.min(100, t.sp + d * 0.3 * t.mods.sp);
   if (o.kb) {
-    const k = o.kb * (t.def.heavy ? 0.3 : 1) * (t.armor > 0 ? 0.4 : 1);
+    const k = o.kb * (t.def.heavy ? 0.3 : 1) * (t.armor > 0 ? 0.4 : 1) * (src ? src.mods.kbDeal : 1) * t.mods.kbTaken * (o.knock ? 2.5 : 1);
     t.kx += Math.cos(o.ka) * k; t.ky += Math.sin(o.ka) * k;
   }
   if (o.slow) t.slow = Math.max(t.slow, o.slow);
-  if (src && src.mods.sub.chill && !o.frz && !o.reflect && Math.random() < 0.06) o.frz = 0.6;
-  const tk = t.mods.sub.tough ? 0.7 : 1;
+  const tk = t.mods.ccTaken;
   if (o.stun && !t.def.boss) t.stun = Math.max(t.stun, o.stun * tk);
   if (o.frz && !t.def.boss) { if (t.frz <= 0) sfx('freeze'); t.frz = Math.max(t.frz, o.frz * tk); }
-  if (src && src !== t && src.mods.sub.steal && !o.reflect) heal(src, d * 0.06);
-  if (o.melee && src && src !== t && t.mods.sub.thorns && !o.reflect && !src.dead) damage(src, d * 0.15, t, null, { reflect: true });
+  if (src && src !== t && !o.reflect) { cardProcHit(src, t, o); cardProcHurt(t, src, d); }
   // 打擊感：頓幀、彈開、浮空
   const ka = o.ka !== undefined ? o.ka : (src ? Math.atan2(t.y - src.y, t.x - src.x) : 0);
   const hsT = o.melee ? (o.fin ? 0.12 : 0.065) : o.skill ? 0.035 : 0.03;
@@ -1117,7 +1224,8 @@ function damage(t, amt, src, el, o = {}) {
   if (o.launch && t.z <= 0 && !t.def.heavy && !t.def.fly && t.frz <= 0) { t.vz = o.launch; t.z = 0.01; t.pendHit = 0; t.sk = t.sk && t.sk.id === 'spin' ? null : t.sk; t.skSpd = t.sk ? t.skSpd : 1; }
   if (!G.headless) {
     const s = t.r / 18, hx = t.x - Math.cos(ka) * t.r * 0.5, hy = t.y - Math.sin(ka) * t.r * 0.3, hz = (24 + (t.z || 0)) * s;
-    if (crit) addText(t.x, t.y - 70 * s - (t.z || 0), '暴擊', '#ff5a7a', 1.1, 0.7);
+    if (crit) addText(t.x, t.y - 70 * s - (t.z || 0), '破防', '#ff5a7a', 1.1, 0.7);
+    if (o.knock) addText(t.x, t.y - 82 * s - (t.z || 0), '擊退', '#ffd34d', 1, 0.7);
     addText(t.x + rand(-8, 8), t.y - 46 * s - (t.z || 0), String(d) + (o.fin || crit ? '!' : ''), em > 1 ? '#ffb020' : em < 1 ? '#a9b8d8' : '#ffffff', o.fin ? 1.6 : em > 1 ? 1.35 : em < 1 ? 0.85 : 1);
     const c = el ? EL[el].c2 : '#ffffff';
     addFx('spark', hx, hy, hz, ka, o.fin ? 74 : o.melee ? 46 : 32, c, o.fin ? 0.3 : 0.2);
@@ -1138,8 +1246,34 @@ function damage(t, amt, src, el, o = {}) {
   if (t.hp <= 0) ko(t, src);
   return d;
 }
+// 卡片觸發：打中人（武器卡、魔法卡）
+function cardProcHit(src, t, o) {
+  for (const e of src.mods.fx) {
+    if (!ATK_FX.includes(e.id)) continue;
+    if (e.src === 'wpn' ? !((o.melee && e.type === 'mel') || (o.shot && e.type === 'rng')) : e.src === 'mag' ? !o.skill : true) continue;
+    if (Math.random() * 100 < e.ch / 2) applyStatus(t, e.id, e.v, src);
+  }
+}
+// 卡片觸發：俾人打中（防具卡效果、武器卡反彈傷害）
+function cardProcHurt(t, src, d) {
+  for (const e of t.mods.fx) {
+    const armorFx = e.src === 'arm';
+    if (!armorFx && e.id !== 'reflect') continue;
+    if (Math.random() * 100 >= e.ch / 2) continue;
+    if (e.id === 'reflect') { if (!src.dead) damage(src, d * e.v / 100, t, null, { reflect: true }); if (!G.headless) addText(t.x, t.y - 80, '反彈', '#ffd34d', 0.9, 0.7); }
+    else if (e.id === 'barrier') { t.st.barrier = e.v; t.inv = Math.max(t.inv, e.v); if (!G.headless) addText(t.x, t.y - 80, '保護膜', '#9be0ff', 0.9, 0.8); }
+    else if (e.id === 'cloak' || e.id === 'haste') { t.st[e.id] = e.v; if (!G.headless) addText(t.x, t.y - 80, FXD[e.id][0], '#c8f0ff', 0.9, 0.8); }
+    else if (ATK_FX.includes(e.id) && !src.dead) applyStatus(src, e.id, e.v, t);
+  }
+}
+function applyStatus(t, id, v, src) {
+  if (t.dead || (t.def.boss && ['root', 'reverse', 'confuse', 'noMelee', 'noShot', 'noSkill', 'noDash'].includes(id))) return;
+  t.st[id] = Math.max(t.st[id] || 0, id === 'poison' ? 3 : v / 2);
+  if (id === 'poison') { t.poisonDps = v; t.poisonSrc = src; }
+  if (!G.headless) addText(t.x, t.y - 84, FXD[id][0], '#e0b0ff', 0.85, 0.9);
+}
 function heal(f, amt, show) {
-  if (f.dead) return;
+  if (f.dead || (f.st && f.st.noHeal > 0)) return;
   const before = f.hp;
   f.hp = Math.min(f.maxHp, f.hp + amt);
   const got = f.hp - before;
@@ -1154,7 +1288,7 @@ function ko(t, src) {
   t.z = t.vz = t.downT = t.hs = t.pendHit = 0;
   let killer = (src && src !== t && src.team !== t.team) ? src : null;
   if (!killer && t.lastHit && G.t - t.lastHitT < 5 && t.lastHit.team !== t.team) killer = t.lastHit;
-  if (killer) { killer.kills++; killer.sp = Math.min(100, killer.sp + 25); if (killer.mods.sub.vigor) heal(killer, 20, true); }
+  if (killer) { killer.kills++; killer.sp = Math.min(100, killer.sp + 25); }
   if (!G.headless) {
     for (let i = 0; i < 22 * G.q; i++) part(t.x, t.y, rand(10, 30), rand(-260, 260), rand(-260, 260), rand(100, 300), rand(0.4, 0.9), rand(5, 11), pick([EL[t.def.el || 'fire'].c, EL[t.def.el || 'fire'].c2, '#ffffff']), true);
     sfx('ko');
@@ -1185,7 +1319,6 @@ function ko(t, src) {
       t.resp = 4;
     } else t.resp = 7;
   } else t.resp = G.mode === 'soccer' ? 2.5 : 3;
-  if (t.mods.sub.revive) t.resp = Math.max(1, t.resp - 1);
 }
 function respawn(f) {
   let p;
@@ -1201,7 +1334,7 @@ function respawn(f) {
     p = al ? { x: al.x + rand(-40, 40), y: al.y + rand(-40, 40) } : { x: G.map.w / 2, y: G.map.h / 2 };
   }
   f.x = p.x; f.y = p.y; resolveStatic(f);
-  f.dead = false; f.hp = f.maxHp; f.inv = 1.6; f.sp = f.sp * 0.5; f.spawnT = 0.5; f.lastHit = null; f.z = f.vz = f.downT = f.hs = f.pendHit = f.dieT = 0;
+  f.dead = false; f.hp = f.maxHp; f.inv = 1.6; f.sp = f.sp * 0.5; f.spawnT = 0.5; f.lastHit = null; f.z = f.vz = f.downT = f.hs = f.pendHit = f.dieT = 0; f.st = {};
   if (!G.headless) for (let i = 0; i < 14 * G.q; i++) part(f.x + rand(-16, 16), f.y + rand(-8, 8), rand(0, 10), 0, 0, rand(80, 200), rand(0.5, 0.9), rand(4, 8), EL[f.def.el].c2, true, 0);
 }
 function addFeed(k, t) {
@@ -1214,7 +1347,7 @@ function addFeed(k, t) {
 
 /* ---------- 技能 ---------- */
 function trySkill(f) {
-  if (f.sp < 100 || locked(f) || f.sk || f.dead || f.dashT > 0) return false;
+  if (f.sp < 100 || locked(f) || f.sk || f.dead || f.dashT > 0 || f.st.noSkill > 0) return false;
   f.sp = 0; f.atkT = 0.45; f.face = f.aim;
   sfx('skill');
   const id = f.def.sk.id, a = f.aim, ca = Math.cos(a), sa = Math.sin(a);
@@ -1234,7 +1367,7 @@ function trySkill(f) {
       break;
     }
     case 'heal': addZone({ k: 'heal', x: f.x, y: f.y, r: 125, t: 4.5, max: 4.5, owner: f, tick: 0 }); heal(f, 25, true); sfx('heal'); break;
-    case 'lance': spawnProj(f, { k: 'lance', dmg: 32, spd: 950, r: 16, life: 0.75, frz: 1.3, pierce: true, kb: 160 }, a); break;
+    case 'lance': spawnProj(f, { k: 'lance', skill: true, dmg: 32, spd: 950, r: 16, life: 0.75, frz: 1.3, pierce: true, kb: 160 }, a); break;
     case 'dash': f.sk = { id, t: 0.26, hit: [], dx: ca, dy: sa, lockMove: true, noAtk: true }; f.inv = Math.max(f.inv, 0.32); break;
     case 'tornado': addZone({ k: 'tornado', x: f.x + ca * 40, y: f.y + sa * 40, vx: ca * 150, vy: sa * 150, r: 95, t: 2.8, max: 2.8, owner: f, tick: 0 }); break;
     case 'quake': f.sk = { id, t: 0.34, lockMove: true, noAtk: true }; f.armor = 2.6; break;
@@ -1307,7 +1440,7 @@ function updateProjs(dt) {
     for (let s = 0; s < steps && p.life > 0; s++) {
       p.x += p.vx * dt / steps; p.y += p.vy * dt / steps;
       if (p.x < -20 || p.y < -20 || p.x > M.w + 20 || p.y > M.h + 20) { p.life = 0; break; }
-      if (p.k !== 'lance') {
+      if (p.k !== 'lance' && !p.ghost) {
         let blocked = false;
         for (const o of M.obs) if (hyp(p.x - o.x, p.y - o.y) < o.r + p.r * 0.6) { blocked = true; break; }
         if (blocked) { p.life = 0; projPop(p); break; }
@@ -1317,7 +1450,7 @@ function updateProjs(dt) {
         if (t.def.fly && p.h < 10) continue;
         if (hyp(t.x - p.x, t.y - p.y) < t.r + p.r) {
           p.hit.push(t.id);
-          damage(t, p.dmg, p.owner, p.el, { kb: p.kb, ka: Math.atan2(p.vy, p.vx), slow: p.slow, frz: p.frz, stun: p.stun });
+          damage(t, p.dmg, p.owner, p.el, { kb: p.kb, ka: Math.atan2(p.vy, p.vx), slow: p.slow, frz: p.frz, stun: p.stun, skill: p.skill, shot: !p.skill });
           if (!p.pierce) { p.life = 0; projPop(p); break; }
         }
       }
@@ -1433,7 +1566,7 @@ function updatePickups(dt) {
 function nearestEnemy(f, maxD = 1e9) {
   let best = null, bs = 1e9;
   for (const t of G.fighters) {
-    if (!enemy(f, t) || t.def.mon === 'dummy') continue;
+    if (!enemy(f, t) || t.def.mon === 'dummy' || (t.st && t.st.cloak > 0)) continue;
     const d = hyp(t.x - f.x, t.y - f.y);
     const sc = d + (t.hp / t.maxHp) * 120 + (t.player ? -30 : 0);
     if (d < maxD && sc < bs) { bs = sc; best = t; }
@@ -2290,6 +2423,7 @@ function drawOverhead(f) {
   ctx.fillStyle = f.hp / f.maxHp < 0.3 ? '#ff4d6a' : (f.player ? '#5dff8a' : tc);
   rrect(ctx, f.x - w / 2, top, Math.max(2, w * f.hp / f.maxHp), 6, 3); ctx.fill();
   outlineText(ctx, f.name, f.x, top - 11, 13, tc);
+  if (f.st) { const ic = []; for (const k in f.st) if (f.st[k] > 0 && FXD[k] && FXD[k][2]) ic.push(FXD[k][2]); if (ic.length) { ctx.font = '12px "Apple Color Emoji","Segoe UI Emoji",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(ic.slice(0, 4).join(''), f.x + w / 2 + 5, top + 3); } }
   if (f.player) { ctx.fillStyle = '#ffd34d'; const y = top - 28 + Math.sin(NOW * 5) * 2; ctx.beginPath(); ctx.moveTo(f.x - 6, y); ctx.lineTo(f.x + 6, y); ctx.lineTo(f.x, y + 7); ctx.closePath(); ctx.fill(); }
   if (f.sp >= 100 && !f.player) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, f.x + w / 2 + 6, top + 3, 16, '#ffd34d', 0.8); ctx.globalCompositeOperation = 'source-over'; }
 }
@@ -2397,7 +2531,12 @@ function render() {
     if (e.t === 0) {
       const f = e.o;
       if (f.def.mon) drawMon(ctx, f);
-      else { const a = f.inv > 0 && f.spawnT <= 0 ? (Math.sin(NOW * 30) > 0 ? 0.45 : 0.9) : 1; drawSwing(f); drawChar(ctx, f, a); }
+      else {
+        let a = f.inv > 0 && f.spawnT <= 0 && !(f.st && f.st.barrier > 0) ? (Math.sin(NOW * 30) > 0 ? 0.45 : 0.9) : 1;
+        if (f.st && f.st.cloak > 0) a = f.player || (G.player && f.team === G.player.team) ? 0.4 : 0.12;
+        drawSwing(f); drawChar(ctx, f, a);
+        if (f.st && f.st.barrier > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(155,224,255,.85)'; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(120,200,255,.18)'; ctx.beginPath(); ctx.ellipse(f.x, f.y - 24 - (f.z || 0), 30, 36, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      }
     } else if (e.t === 1) drawObs(e.o);
     else if (e.t === 2) drawPickup(e.o);
     else if (e.t === 4) drawDying(e.o);
@@ -2721,17 +2860,19 @@ const CV = { tab: 'eq', sel: null, filt: 'all', busy: false };
 function whiteChip(el, txt) { return `<span class="wc" style="--ec:${EL[el].c}"><i>${EL[el].name}</i>${txt}</span>`; }
 function cardHTML(c, extra = '') {
   const K = KIND[c.k], eq = S.equip.includes(c.id);
+  const sn = sk => sk ? (PASS[sk.id] ? PASS[sk.id][0] : FXD[sk.id][0]).replace(/ /g, '') : '';
   return `<div class="bk ${c.gold ? 'gold' : ''} ${extra}" style="--ec:${EL[c.el].c}" data-cid="${c.id}">
     <div class="tp"><b>${EL[c.el].name}</b><b>${c.gold ? `金 ${c.gold}場` : CAT_N[K.cat]}</b></div>
-    <div class="ic">${K.icon}</div><div class="nm">${K.name} Lv${c.lv}</div>
+    <div class="ic">${K.icon}</div><div class="nm">${cardName(c)} Lv${c.lv}</div>
     <div class="pips">${Array.from({ length: CARD_MAX }, (_, i) => `<i class="${i < c.lv ? 'f' : ''}"></i>`).join('')}</div>
-    <div class="sb">${SUB[c.sub].name}</div>${eq ? '<span class="eqm">裝備</span>' : ''}</div>`;
+    <div class="sb">${sn(c.s1)}</div>${c.s2 ? `<div class="sb">${sn(c.s2)}</div>` : ''}${eq ? '<span class="eqm">裝備</span>' : ''}</div>`;
 }
 function cardInfo(c) {
-  const ch = CHM[S.ch], K = KIND[c.k];
-  return `<b>${K.name} Lv${c.lv}</b>　${elBadge(c.el)}${c.gold ? '　金卡' : ''}<br>${K.fmt(cardVal(c))}<br>技能「${SUB[c.sub].name}」：${SUB[c.sub].desc}<br>${ch.name} 用嘅發動率：<b>${actRate(c, ch, equipped())}%</b>`;
+  const ch = CHM[S.ch];
+  return `<b>${cardName(c)} Lv${c.lv}</b>${c.gold ? '　金卡' : ''}<br>${cardStats(c).join('<br>')}<br>技能1：${skillText(c.s1, c)}<br>技能2：${skillText(c.s2, c)}<br>${ch.name} 用嘅發動率：<b>${actRate(c, ch, equipped())}%</b>`;
 }
 function renderCards() {
+
   const ch = CHM[S.ch];
   $('#coinN2').textContent = S.coins; $('#coinN').textContent = S.coins;
   $$('#cTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === CV.tab));
@@ -2741,7 +2882,7 @@ function renderCards() {
   if (CV.tab === 'eq') {
     const eq = equipped();
     h += `<div class="eqrow">${CATS.map((cat, i) => { const c = eq[i]; return `<div class="eqs" data-slot="${i}"><span class="lb">${CAT_N[cat]}</span>${c ? cardHTML(c) : '<div class="slot">＋</div>'}<span class="rt">${c ? `發動 ${actRate(c, ch, eq)}%` : '未裝'}</span></div>`; }).join('')}</div>`;
-    h += `<div class="cbon">${elBadge(ch.el)} ${ch.name}：每場開波先擲「發動」，發動咗嘅卡先有效<br>黑卡 30%、金卡 70%；卡同角色屬性一樣 +20%；三張同屬性 +10%（魔法最多 80%）</div>`;
+    h += `<div class="cbon">${elBadge(ch.el)} ${ch.name}：每場開波先擲「發動」，發動咗嘅卡先有效<br>武器、防具 70%，魔法 50%；金卡 +10；同角色屬性 +10；三張同屬性 +10；三張都係金卡 +10</div>`;
     h += whites;
     const sel = S.cards.find(c => c.id === CV.sel);
     if (sel) {
@@ -2764,7 +2905,7 @@ function renderCards() {
       h += `<div class="cdet2" id="fuseCard">${cardHTML(sel)}<div class="tx">${cardInfo(sel)}<div class="bt"><button class="btn b2" data-act="pick">換第張卡</button></div></div></div>
       <div class="fz">
         <div class="op"><div class="tx"><b>等級合成</b>　Lv${sel.lv} → Lv${sel.lv + 1}<br>${maxed ? '已經最高級' : `要 ${whiteChip(sel.el, '白卡 ×' + fc.white)} 💰${fc.coins}<br>成功率 <b>${fuseRate(sel)}%</b>；失敗會隨機換咗技能，用咗嘅白卡同金幣唔退`}</div><button class="btn" data-act="lv" ${canL ? '' : 'disabled'}>合成</button></div>
-        <div class="op"><div class="tx"><b>技能合成</b>　換一個新技能（一定成功）<br>要 ${whiteChip(sel.el, '白卡 ×' + SKILL_COST.white)} 💰${SKILL_COST.coins}</div><button class="btn" data-act="sk" ${canS ? '' : 'disabled'}>合成</button></div>
+        <div class="op"><div class="tx"><b>技能合成</b>　揀一格技能換新嘅（一定成功）<br>要 ${whiteChip(sel.el, '白卡 ×' + SKILL_COST.white)} 💰${SKILL_COST.coins}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-act="sk1" ${canS ? '' : 'disabled'}>技能1</button><button class="btn" data-act="sk2" ${canS && sel.s2 ? '' : 'disabled'}>技能2</button></div></div>
       </div>`;
     }
   } else {
@@ -2799,13 +2940,23 @@ function cardAct(a) {
     if (c.lv >= CARD_MAX || (S.white[c.el] || 0) < fc.white || S.coins < fc.coins) return;
     S.white[c.el] -= fc.white; S.coins -= fc.coins;
     const ok = Math.random() * 100 < fuseRate(c);
-    if (ok) c.lv++; else c.sub = randSub(KIND[c.k].cat, c.sub);
-    save(); fuseShow(ok, ok ? `合成成功！Lv${c.lv}` : `失敗…技能變咗「${SUB[c.sub].name}」`);
+    let msg;
+    if (ok) {
+      c.lv++;
+      for (const sk of [c.s1, c.s2]) if (sk && sk.ch) sk.ch = Math.max(sk.ch, randi(2, c.lv * 4)); // 觸發率上限跟等級升
+      msg = `合成成功！Lv${c.lv}`;
+    } else {
+      const slot = c.s2 && Math.random() < 0.5 ? 2 : 1, key = 's' + slot;
+      c[key] = rollSkill(c, slot, c[key] && c[key].id);
+      msg = `失敗…技能${slot}變咗「${skillText(c[key], c)}」`;
+    }
+    save(); fuseShow(ok, msg);
   }
-  if (a === 'sk') {
-    if ((S.white[c.el] || 0) < SKILL_COST.white || S.coins < SKILL_COST.coins) return;
-    S.white[c.el] -= SKILL_COST.white; S.coins -= SKILL_COST.coins; c.sub = randSub(KIND[c.k].cat, c.sub);
-    save(); fuseShow(true, `新技能「${SUB[c.sub].name}」`);
+  if (a === 'sk1' || a === 'sk2') {
+    const slot = a === 'sk1' ? 1 : 2, key = 's' + slot;
+    if ((S.white[c.el] || 0) < SKILL_COST.white || S.coins < SKILL_COST.coins || (slot === 2 && !c.s2)) return;
+    S.white[c.el] -= SKILL_COST.white; S.coins -= SKILL_COST.coins; c[key] = rollSkill(c, slot, c[key] && c[key].id);
+    save(); fuseShow(true, `技能${slot}：${skillText(c[key], c)}`);
   }
 }
 // 合成動畫：卡震、閃光，再出結果
@@ -2821,7 +2972,7 @@ function buyCard(k) {
   if (S.coins < price) return;
   S.coins -= price;
   if (k === 'white') { const got = [pick(EL_IDS), pick(EL_IDS), pick(EL_IDS)]; got.forEach(e => addWhite(e)); toast('白卡：' + got.map(e => EL[e].name).join('、')); }
-  else { const c = newCard({ gold: k === 'gold' ? GOLD_GAMES : 0 }); S.cards.push(c); CV.sel = c.id; toast(`得到 ${EL[c.el].name}屬性 ${KIND[c.k].name}（${SUB[c.sub].name}）`); }
+  else { const c = newCard({ gold: k === 'gold' ? GOLD_GAMES : 0 }); S.cards.push(c); CV.sel = c.id; toast(`得到 ${cardName(c)}`); }
   save(); sfx('coin'); renderCards(); renderLobby();
 }
 function dailyGift() {
