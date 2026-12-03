@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>元素亂鬥</title>
-<script>window.__EB_VER='20261127-1';/* 上載前一定要改版本號 */</script>
+<script>window.__EB_VER='20261203-1';/* 上載前一定要改版本號 */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="四元素即時對戰動作遊戲：大亂鬥、隊伍戰、足球、生存。由 Bill Chiu 開發。">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -118,6 +118,50 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 .card.c-earth{background:linear-gradient(160deg,#f0c27a,#8f5a1c)}
 .slot{width:86px;aspect-ratio:3/4;border-radius:12px;border:2px dashed #4a569a;display:flex;align-items:center;justify-content:center;font-size:26px;color:#4a569a}
 .slot .card{width:100%;height:100%}
+.ctabs{margin:10px 14px 0;flex:none}
+.eqrow{display:flex;gap:10px;justify-content:center;margin-bottom:6px}
+.eqs{display:flex;flex-direction:column;align-items:center;gap:4px;width:92px}
+.eqs .lb{font-size:14px;font-weight:700}
+.eqs .rt{font-size:13px;background:#0d1230;border-radius:8px;padding:1px 8px}
+.bk{position:relative;width:100%;aspect-ratio:3/4;border-radius:12px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#fff;overflow:hidden;
+  background:linear-gradient(165deg,#2a2d44 0%,#14162a 60%,#0b0c18 100%);border:2px solid var(--ec,#888);box-shadow:0 0 0 1px #000,inset 0 0 14px color-mix(in srgb,var(--ec,#888) 45%,transparent),0 3px 0 #0007}
+.bk::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(90deg,var(--ec,#888),color-mix(in srgb,var(--ec,#888) 40%,#000))}
+.bk.gold{border-color:#ffd34d;background:linear-gradient(165deg,#6a4a12 0%,#2a1d08 55%,#140e04 100%);box-shadow:0 0 0 1px #000,inset 0 0 16px #ffd34d88,0 0 10px #ffd34d66,0 3px 0 #0007}
+.bk.gold::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,#fff6 50%,transparent 60%);animation:shine 2.6s linear infinite}
+@keyframes shine{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.bk .tp{position:relative;display:flex;justify-content:space-between;width:100%;font-size:11px;font-weight:700;z-index:1}
+.bk .tp b{background:#0008;border-radius:5px;padding:0 4px}
+.bk .ic{position:relative;font-size:30px;line-height:1;filter:drop-shadow(0 0 6px var(--ec,#888)) drop-shadow(0 2px 0 #000);z-index:1}
+.bk .nm{position:relative;font-size:13px;font-weight:700;text-shadow:0 1px 0 #000;z-index:1}
+.bk .pips{position:relative;display:flex;gap:1px;z-index:1}
+.bk .pips i{width:5px;height:5px;border-radius:50%;background:#ffffff30}
+.bk .pips i.f{background:#ffd34d;box-shadow:0 0 3px #ffd34d}
+.bk .sb{position:relative;font-size:11px;background:#000a;border:1px solid #ffffff30;border-radius:6px;padding:0 5px;z-index:1;white-space:nowrap}
+.bk.sel{outline:3px solid #fff;outline-offset:1px}
+.bk .eqm{position:absolute;right:3px;top:24px;font-size:10px;background:#ffd34d;color:#3a2200;border-radius:5px;padding:0 3px;font-weight:700;z-index:2}
+.bk.off{filter:grayscale(1) brightness(.55)}
+.wrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.wc{display:inline-flex;vertical-align:middle;align-items:center;gap:5px;background:#f3f5fb;color:#1d2140;border-radius:9px;padding:3px 9px 3px 4px;font-weight:700;font-size:15px;border:2px solid var(--ec)}
+.wc i{font-style:normal;width:20px;height:20px;border-radius:6px;background:var(--ec);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.cfilter{margin-bottom:8px}
+.cdet2{display:flex;gap:12px;align-items:center;background:#0d1230;border:2px solid #2a3470;border-radius:14px;padding:10px;margin:4px 0 10px}
+.cdet2 .bk{width:92px;flex:none}
+.cdet2 .tx{flex:1;font-size:15px;line-height:1.55}
+.cdet2 .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cdet2 .bt .btn{min-height:38px;font-size:15px;padding:0 12px}
+.fz{display:flex;flex-direction:column;gap:10px}
+.fz .op{background:#0d1230;border:2px solid #2a3470;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.5}
+.fz .op .tx{flex:1}
+.fz .op .btn{min-height:42px;font-size:16px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shop button{background:#0d1230;border:2px solid #2a3470;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px}
+.shop button b{font-size:17px}.shop button i{font-style:normal;font-size:30px}
+.shop button[disabled]{opacity:.5}
+#hCards{display:flex;gap:4px;margin-top:2px}
+#hCards span{font-size:15px;line-height:1;background:#000a;border:1.5px solid #ffd34d;border-radius:6px;padding:2px 3px;animation:hcard .5s ease-out both}
+#hCards span.off{filter:grayscale(1);opacity:.45;border-color:#666}
+@keyframes hcard{0%{transform:scale(2);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:none}}
+.rew .bk{width:70px}
 .ctools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 12px}
 .cbon{text-align:center;font-size:15px;margin-bottom:8px;line-height:1.5}
 /* popup menu */
@@ -182,6 +226,7 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 .rew{display:flex;align-items:center;justify-content:center;gap:14px}
 .rew .gold{font-size:24px;color:var(--gold);font-weight:700;text-shadow:0 2px 0 #000}
 .rew .card{width:74px}
+.rew .wl{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
 @media (max-height:440px){.rtitle{font-size:34px;margin:0}.rew .card{width:62px}.rew .card .ci{font-size:22px}}
 .flip{animation:flip .7s ease-out both}
 @keyframes flip{0%{transform:rotateY(90deg) scale(.6);opacity:0}60%{transform:rotateY(-10deg) scale(1.08);opacity:1}100%{transform:none}}
@@ -243,7 +288,7 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
     </div>
   </div>
   <div class="lbar">
-    <button id="bCards">🃏 卡片</button>
+    <button id="bCards">🃏 裝備卡</button>
     <button id="bTut">🎓 教學</button>
   </div>
 </div>
@@ -253,6 +298,7 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
     <div class="hn"><span class="elb" id="hEl">火</span><span id="hName">烈仔</span><span id="hLives"></span></div>
     <div class="bar"><u id="hHp"></u></div>
     <div class="bar sp" id="hSpB"><u id="hSp"></u></div>
+    <div id="hCards"></div>
   </div>
   <div class="tc"><span class="sc a" id="hSA">0</span><span id="hTime">3:00</span><span class="sc b" id="hSB">0</span></div>
   <div id="hFeed"></div>
@@ -283,13 +329,9 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 </div></div>
 
 <div id="olCards" class="ol"><div class="panel">
-  <div class="ph"><h2>卡片</h2><div class="coins">💰 <b id="coinN2">0</b></div><button class="x" data-close>✕</button></div>
-  <div class="pb">
-    <div class="slots" id="slots"></div>
-    <div class="cbon" id="cBon"></div>
-    <div class="ctools"><button class="btn" id="bDraw">抽卡 💰100</button><button class="btn b2" id="bMerge">合成</button></div>
-    <div class="inv" id="inv"></div>
-  </div>
+  <div class="ph"><h2>裝備卡</h2><div class="coins">💰 <b id="coinN2">0</b></div><button class="x" data-close>✕</button></div>
+  <div class="seg ctabs" id="cTabs"><button data-t="eq" class="on">裝備</button><button data-t="fuse">合成</button><button data-t="shop">商店</button></div>
+  <div class="pb" id="cBody"></div>
 </div></div>
 
 <div id="olSet" class="ol"><div class="menu" style="min-width:300px">
@@ -415,34 +457,89 @@ const MON = {
   dummy:  { name: '木人', hp: 9999, spd: 0, r: 18, dmg: 0, heavy: true },
 };
 
-/* ---------- 卡片 ---------- */
-const CARD_T = {
-  pow: { name: '力量', icon: '⚔️', per: 4, fmt: v => `傷害 +${v}%` },
-  def: { name: '守護', icon: '🛡️', per: 3.5, fmt: v => `受傷 −${v}%` },
-  spd: { name: '疾走', icon: '👟', per: 2.5, fmt: v => `速度 +${v}%` },
-  hp:  { name: '生命', icon: '❤️', per: 6, fmt: v => `HP +${v}%` },
-  sp:  { name: '靈力', icon: '✨', per: 8, fmt: v => `技能能量 +${v}%` },
+/* ---------- 裝備卡（武器、防具、魔法各裝一張） ---------- */
+const CATS = ['wpn', 'arm', 'mag'];
+const CAT_N = { wpn: '武器', arm: '防具', mag: '魔法' };
+const KIND = {
+  axe:    { cat: 'wpn', name: '戰斧', icon: '🪓', per: 4,   fmt: v => `近戰傷害 +${v}%` },
+  sword:  { cat: 'wpn', name: '長劍', icon: '🗡️', per: 3,   fmt: v => `近戰速度 +${v}%` },
+  staff:  { cat: 'wpn', name: '法杖', icon: '🪄', per: 4,   fmt: v => `射擊傷害 +${v}%` },
+  bow:    { cat: 'wpn', name: '長弓', icon: '🏹', per: 3,   fmt: v => `射擊速度 +${v}%` },
+  shield: { cat: 'arm', name: '盾牌', icon: '🛡️', per: 3.5, fmt: v => `近戰受傷 −${v}%` },
+  mail:   { cat: 'arm', name: '鎧甲', icon: '🥋', per: 3.5, fmt: v => `遠程受傷 −${v}%` },
+  boots:  { cat: 'arm', name: '靴子', icon: '👢', per: 2.5, fmt: v => `跑速 +${v}%` },
+  heal:   { cat: 'mag', name: '回復', icon: '💚', per: 0.5, fmt: v => `每秒回血 ${v}` },
+  spirit: { cat: 'mag', name: '靈氣', icon: '🌀', per: 7,   fmt: v => `技能能量 +${v}%` },
+  power:  { cat: 'mag', name: '魔力', icon: '🔮', per: 5,   fmt: v => `技能傷害 +${v}%` },
 };
-const CARD_IDS = Object.keys(CARD_T);
-const CARD_MAX = 5;
-function cardMul(c, ch) { return !c.el ? 1 : (c.el === ch.el ? 1.5 : 0.75); }
-function cardMods(ch) {
-  const m = { pow: 0, def: 0, spd: 0, hp: 0, sp: 0 };
-  for (const id of S.equip) {
-    const c = S.cards.find(k => k.id === id);
-    if (c) m[c.t] += c.lv * CARD_T[c.t].per * cardMul(c, ch);
-  }
-  return { dmg: 1 + m.pow / 100, taken: Math.max(0.45, 1 - m.def / 100), spd: 1 + m.spd / 100, hp: 1 + m.hp / 100, sp: 1 + m.sp / 100, raw: m };
+const KINDS = Object.keys(KIND);
+const SUB = {
+  crit:   { cat: 'wpn', name: '暴擊', desc: '8% 機會傷害加倍' },
+  steal:  { cat: 'wpn', name: '吸血', desc: '打中回復傷害嘅 6%' },
+  chill:  { cat: 'wpn', name: '冰封', desc: '6% 機會令敵人結冰' },
+  tough:  { cat: 'arm', name: '堅韌', desc: '暈、結冰時間減 30%' },
+  thorns: { cat: 'arm', name: '反彈', desc: '近戰受傷嘅 15% 反彈' },
+  swift:  { cat: 'arm', name: '疾行', desc: '衝刺冷卻減 25%' },
+  charge: { cat: 'mag', name: '聚氣', desc: '開場技能能量 40' },
+  revive: { cat: 'mag', name: '速生', desc: '倒下之後快 1 秒復活' },
+  vigor:  { cat: 'mag', name: '回春', desc: 'KO 敵人回 20 HP' },
+};
+const CARD_MAX = 9, GOLD_GAMES = 15;
+const randSub = (cat, not) => pick(Object.keys(SUB).filter(k => SUB[k].cat === cat && k !== not));
+function newCard(o = {}) {
+  const k = o.k || pick(KINDS);
+  return { id: S.cid++, k, el: o.el || pick(EL_IDS), lv: o.lv || 1, sub: randSub(KIND[k].cat), gold: o.gold || 0 };
 }
-const MODS0 = () => ({ dmg: 1, taken: 1, spd: 1, hp: 1, sp: 1 });
-function newCard(lv) {
-  const el = Math.random() < 0.5 ? null : pick(EL_IDS);
-  return { id: S.cid++, t: pick(CARD_IDS), el, lv: lv || (Math.random() < 0.1 ? 2 : 1) };
+const cardVal = c => Math.round(c.lv * KIND[c.k].per * 10) / 10;
+const equipped = () => CATS.map((cat, i) => S.cards.find(c => c.id === S.equip[i]) || null);
+// 發動率：黑卡 30%、金卡 70%；同角色屬性 +20%；三張同屬性 +10%；魔法最多 80%
+function actRate(c, ch, eq) {
+  let r = c.gold ? 70 : 30;
+  if (c.el === ch.el) r += 20;
+  if (eq && eq.every(x => x && x.el === c.el)) r += 10;
+  return Math.min(KIND[c.k].cat === 'mag' ? 80 : 100, r);
+}
+// 等級合成：用 Lv 張同屬性白卡＋金幣；成功率每級少 10%，金卡加倍
+const fuseCost = c => ({ white: c.lv, coins: 40 * c.lv });
+const fuseRate = c => Math.min(100, (100 - 10 * c.lv) * (c.gold ? 2 : 1));
+const SKILL_COST = { white: 2, coins: 60 };
+const MODS0 = () => ({ dmg: 1, mel: 1, shot: 1, skill: 1, melCd: 1, shotCd: 1, takenMel: 1, takenRng: 1, spd: 1, hp: 1, sp: 1, regen: 0, sub: {} });
+function equipMods(cards) {
+  const m = MODS0();
+  for (const c of cards) {
+    const v = cardVal(c) / 100;
+    switch (c.k) {
+      case 'axe': m.mel *= 1 + v; break;
+      case 'sword': m.melCd /= 1 + v; break;
+      case 'staff': m.shot *= 1 + v; break;
+      case 'bow': m.shotCd /= 1 + v; break;
+      case 'shield': m.takenMel *= 1 - v; break;
+      case 'mail': m.takenRng *= 1 - v; break;
+      case 'boots': m.spd *= 1 + v; break;
+      case 'heal': m.regen += cardVal(c); break;
+      case 'spirit': m.sp *= 1 + v; break;
+      case 'power': m.skill *= 1 + v; break;
+    }
+    m.sub[c.sub] = true;
+  }
+  return m;
+}
+// 開波擲發動
+function rollEquip(ch) {
+  const eq = equipped();
+  return eq.map((c, i) => c ? { c, cat: CATS[i], rate: actRate(c, ch, eq), on: Math.random() * 100 < actRate(c, ch, eq) } : null).filter(Boolean);
+}
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }; // 唔用 toISOString（WEB-18）
+function addWhite(el, n = 1) { S.white[el] = (S.white[el] || 0) + n; }
+function starterCards() {
+  for (const cat of CATS) { const k = pick(KINDS.filter(x => KIND[x].cat === cat)); S.cards.push(newCard({ k })); }
+  S.equip = S.cards.slice(-3).map(c => c.id);
+  EL_IDS.forEach(e => addWhite(e, 2));
 }
 
 /* ---------- 存檔 ---------- */
 const SAVE_KEY = 'eb_save_v1';
-const DEF_SAVE = () => ({ coins: 200, unlocked: ['blaze', 'bubble', 'gale', 'rock'], ch: 'blaze', cards: [], equip: [null, null, null],
+const DEF_SAVE = () => ({ coins: 200, unlocked: ['blaze', 'bubble', 'gale', 'rock'], ch: 'blaze', cards: [], equip: [null, null, null], white: { fire: 0, water: 0, wind: 0, earth: 0 }, cardVer: 0, daily: '',
   set: { sfx: true, bgm: true, assist: true, lite: false }, tut: false, diff: 'normal',
   st: { m: 0, w: 0, best: 0, goals: 0, ko: 0 }, cid: 1 });
 let S = DEF_SAVE();
@@ -458,9 +555,20 @@ function loadSave() {
   } catch (e) { S = DEF_SAVE(); }
   if (!Array.isArray(S.equip) || S.equip.length !== 3) S.equip = [null, null, null];
   if (!Array.isArray(S.cards)) S.cards = [];
+  S.white = Object.assign({ fire: 0, water: 0, wind: 0, earth: 0 }, S.white || {});
+  if (S.cardVer !== 2) {
+    // 舊版卡（力量、守護…）一次過換做白卡，再派新手裝備卡（WEB-17）
+    for (const c of S.cards) if (c.t) addWhite(c.el || pick(EL_IDS), c.lv || 1);
+    S.cards = S.cards.filter(c => c.k && KIND[c.k]);
+    S.cid = Math.max(S.cid || 1, ...S.cards.map(c => c.id + 1), 1);
+    S.equip = [null, null, null];
+    if (!S.cards.length) starterCards();
+    S.cardVer = 2;
+  }
+  S.cards = S.cards.filter(c => c.k && KIND[c.k]);
+  S.equip = S.equip.map((id, i) => { const c = S.cards.find(x => x.id === id); return c && KIND[c.k].cat === CATS[i] ? id : null; });
   if (!Array.isArray(S.unlocked)) S.unlocked = DEF_SAVE().unlocked;
   if (!CHM[S.ch] || !S.unlocked.includes(S.ch)) S.ch = 'blaze';
-  S.equip = S.equip.map(id => S.cards.some(c => c.id === id) ? id : null);
   S.cid = Math.max(S.cid || 1, ...S.cards.map(c => c.id + 1), 1);
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
@@ -635,6 +743,8 @@ function newMatch(mode, opts = {}) {
     healAcc: {}, lastCount: 4, fx: [], ghosts: [], hs: 0, slowT: 0, flashT: 0, zoomP: 0, ckx: 0, cky: 0, cutin: null };
   G.map = buildMap(mode);
   if (!G.headless) G.ground = renderGround(G.map);
+  G.act = (G.headless || mode === 'tut') ? [] : rollEquip(CHM[opts.ch || S.ch] || CH[0]);
+  G.pmods = equipMods(G.act.filter(a => a.on).map(a => a.c));
   const pch = CHM[opts.ch || S.ch] || CH[0];
   const M = G.map;
   if (mode === 'ffa') {
@@ -686,11 +796,11 @@ function teamSpawn(team, i, n) {
 
 function botMods() { return MODS0(); }
 function addFighter(def, team, x, y, o = {}) {
-  const mods = o.player ? cardMods(def) : (o.mods || botMods());
+  const mods = o.player ? (G.pmods || MODS0()) : (o.mods || botMods());
   const isMon = !!def.mon;
   const hpMax = Math.round((def.hp || 100) * mods.hp * (o.player || isMon ? 1 : G.diff.hp) * (o.hpMul || 1));
   const f = { id: G.uid++, def, team, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: def.r || 18, face: o.face || 0, aim: o.face || 0,
-    hp: hpMax, maxHp: hpMax, sp: o.sp || 0, cdM: 0, cdS: 0, cdD: 0, dashT: 0, dax: 0, day: 0, atkT: 0,
+    hp: hpMax, maxHp: hpMax, sp: o.sp || (mods.sub.charge ? 40 : 0), cdM: 0, cdS: 0, cdD: 0, dashT: 0, dax: 0, day: 0, atkT: 0,
     inv: 0, stun: 0, slow: 0, frz: 0, flash: 0, swing: 0, swMax: 0.24, mstep: 1, pendHit: 0, combo: 0, comboT: 0, z: 0, vz: 0, downT: 0, hs: 0, hurt: 0, hurtA: 0, recoil: 0, ghostT: 0, dieT: 0, walk: Math.random() * 6, moving: false, armor: 0,
     kills: 0, deaths: 0, dead: false, resp: 0, gone: 0, lastHit: null, lastHitT: -99, player: !!o.player, name: o.name || def.name,
     wantX: 0, wantY: 0, mods, sk: null, skSpd: 1, lives: o.lives || 0, goals: 0, dmgDone: 0, slot: o.slot || 0, spawnT: 0,
@@ -782,6 +892,7 @@ function updateFighter(f, dt) {
   if (f.slow > 0) f.slow -= dt;
   if (f.frz > 0) f.frz -= dt;
   if (!f.def.mon) f.sp = Math.min(100, f.sp + 2.4 * dt * f.mods.sp);
+  if (f.mods.regen && f.hp < f.maxHp) heal(f, f.mods.regen * dt);
   if (f.sk) skillTick(f, dt);
   const spd = (f.def.spd || 0) * f.mods.spd * (f.slow > 0 ? 0.6 : 1);
   let tvx = 0, tvy = 0;
@@ -908,7 +1019,7 @@ function tryMelee(f) {
   f.comboT = 0.85;
   const fin = f.combo >= 3; if (fin) f.combo = 0;
   f.fin = fin; f.mstep = fin ? 3 : f.combo;
-  f.cdM = m.cd * (fin ? 1.25 : 1);
+  f.cdM = m.cd * (fin ? 1.25 : 1) * f.mods.melCd;
   f.swMax = fin ? 0.34 : 0.24; f.swing = f.swMax; f.atkT = f.swMax + 0.12; f.face = f.aim;
   f.pendHit = fin ? 0.15 : 0.085; // 拉刀之後先打中（同刀光對準）
   sfx(fin ? 'swingFin' : 'swing');
@@ -945,7 +1056,7 @@ function addFx(k, x, y, z, a, size, col, life) {
 function tryShoot(f) {
   if (f.cdS > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || !f.def.shot) return false;
   const s = f.def.shot;
-  f.cdS = s.cd; f.atkT = 0.3; f.face = f.aim; f.recoil = 0.1;
+  f.cdS = s.cd * f.mods.shotCd; f.atkT = 0.3; f.face = f.aim; f.recoil = 0.1;
   const pr = spawnProj(f, s, f.aim);
   addFx('muzzle', pr.x, pr.y, pr.h, f.aim, 22 + s.r * 1.6, EL[f.def.el].c2, 0.1);
   sfx('shoot', s.k);
@@ -961,7 +1072,7 @@ function spawnProj(f, s, ang, o = {}) {
 function tryDash(f, dx, dy) {
   if (f.cdD > 0 || locked(f) || f.sk || f.dashT > 0) return false;
   const m = hyp(dx, dy) || 1;
-  f.dax = dx / m; f.day = dy / m; f.dashT = 0.17; f.cdD = 1.1; f.inv = Math.max(f.inv, 0.16); f.face = Math.atan2(f.day, f.dax);
+  f.dax = dx / m; f.day = dy / m; f.dashT = 0.17; f.cdD = 1.1 * (f.mods.sub.swift ? 0.75 : 1); f.inv = Math.max(f.inv, 0.16); f.face = Math.atan2(f.day, f.dax);
   sfx('dash');
   if (!G.headless) for (let i = 0; i < 8 * G.q; i++) part(f.x + rand(-10, 10), f.y + rand(-6, 6), rand(2, 14), -f.dax * rand(40, 120), -f.day * rand(40, 120), 0, 0.35, rand(5, 9), '#ffffff', false, 0.5);
   if (G.mode === 'tut') tutEvent('dash');
@@ -973,11 +1084,13 @@ function damage(t, amt, src, el, o = {}) {
   const em = elemMul(el, t.def.el);
   let d = amt * em;
   if (src) {
-    d *= src.mods.dmg;
+    d *= o.melee ? src.mods.mel : o.skill ? src.mods.skill : src.mods.shot;
     if (!src.player && !src.def.mon) d *= G.diff.dmg;
     if (src.def.mon && src.def.mon !== 'dummy') d *= G.monDmg || 1;
   }
-  d *= t.mods.taken;
+  d *= o.melee ? t.mods.takenMel : t.mods.takenRng;
+  let crit = false;
+  if (src && src.mods.sub.crit && !o.reflect && Math.random() < 0.08) { d *= 2; crit = true; }
   if (t.armor > 0) d *= 0.6;
   if (G.mode === 'soccer') d *= 0.55;
   d = Math.max(1, Math.round(d));
@@ -989,8 +1102,12 @@ function damage(t, amt, src, el, o = {}) {
     t.kx += Math.cos(o.ka) * k; t.ky += Math.sin(o.ka) * k;
   }
   if (o.slow) t.slow = Math.max(t.slow, o.slow);
-  if (o.stun && !t.def.boss) t.stun = Math.max(t.stun, o.stun);
-  if (o.frz && !t.def.boss) { if (t.frz <= 0) sfx('freeze'); t.frz = Math.max(t.frz, o.frz); }
+  if (src && src.mods.sub.chill && !o.frz && !o.reflect && Math.random() < 0.06) o.frz = 0.6;
+  const tk = t.mods.sub.tough ? 0.7 : 1;
+  if (o.stun && !t.def.boss) t.stun = Math.max(t.stun, o.stun * tk);
+  if (o.frz && !t.def.boss) { if (t.frz <= 0) sfx('freeze'); t.frz = Math.max(t.frz, o.frz * tk); }
+  if (src && src !== t && src.mods.sub.steal && !o.reflect) heal(src, d * 0.06);
+  if (o.melee && src && src !== t && t.mods.sub.thorns && !o.reflect && !src.dead) damage(src, d * 0.15, t, null, { reflect: true });
   // 打擊感：頓幀、彈開、浮空
   const ka = o.ka !== undefined ? o.ka : (src ? Math.atan2(t.y - src.y, t.x - src.x) : 0);
   const hsT = o.melee ? (o.fin ? 0.12 : 0.065) : o.skill ? 0.035 : 0.03;
@@ -999,7 +1116,8 @@ function damage(t, amt, src, el, o = {}) {
   if (o.launch && t.z <= 0 && !t.def.heavy && !t.def.fly && t.frz <= 0) { t.vz = o.launch; t.z = 0.01; t.pendHit = 0; t.sk = t.sk && t.sk.id === 'spin' ? null : t.sk; t.skSpd = t.sk ? t.skSpd : 1; }
   if (!G.headless) {
     const s = t.r / 18, hx = t.x - Math.cos(ka) * t.r * 0.5, hy = t.y - Math.sin(ka) * t.r * 0.3, hz = (24 + (t.z || 0)) * s;
-    addText(t.x + rand(-8, 8), t.y - 46 * s - (t.z || 0), String(d) + (o.fin ? '!' : ''), em > 1 ? '#ffb020' : em < 1 ? '#a9b8d8' : '#ffffff', o.fin ? 1.6 : em > 1 ? 1.35 : em < 1 ? 0.85 : 1);
+    if (crit) addText(t.x, t.y - 70 * s - (t.z || 0), '暴擊', '#ff5a7a', 1.1, 0.7);
+    addText(t.x + rand(-8, 8), t.y - 46 * s - (t.z || 0), String(d) + (o.fin || crit ? '!' : ''), em > 1 ? '#ffb020' : em < 1 ? '#a9b8d8' : '#ffffff', o.fin ? 1.6 : em > 1 ? 1.35 : em < 1 ? 0.85 : 1);
     const c = el ? EL[el].c2 : '#ffffff';
     addFx('spark', hx, hy, hz, ka, o.fin ? 74 : o.melee ? 46 : 32, c, o.fin ? 0.3 : 0.2);
     if (o.melee) addFx('slash', t.x, t.y, hz, ka + Math.PI / 2 + rand(-0.5, 0.5), o.fin ? 70 : 48, c, 0.16);
@@ -1035,7 +1153,7 @@ function ko(t, src) {
   t.z = t.vz = t.downT = t.hs = t.pendHit = 0;
   let killer = (src && src !== t && src.team !== t.team) ? src : null;
   if (!killer && t.lastHit && G.t - t.lastHitT < 5 && t.lastHit.team !== t.team) killer = t.lastHit;
-  if (killer) { killer.kills++; killer.sp = Math.min(100, killer.sp + 25); }
+  if (killer) { killer.kills++; killer.sp = Math.min(100, killer.sp + 25); if (killer.mods.sub.vigor) heal(killer, 20, true); }
   if (!G.headless) {
     for (let i = 0; i < 22 * G.q; i++) part(t.x, t.y, rand(10, 30), rand(-260, 260), rand(-260, 260), rand(100, 300), rand(0.4, 0.9), rand(5, 11), pick([EL[t.def.el || 'fire'].c, EL[t.def.el || 'fire'].c2, '#ffffff']), true);
     sfx('ko');
@@ -1066,6 +1184,7 @@ function ko(t, src) {
       t.resp = 4;
     } else t.resp = 7;
   } else t.resp = G.mode === 'soccer' ? 2.5 : 3;
+  if (t.mods.sub.revive) t.resp = Math.max(1, t.resp - 1);
 }
 function respawn(f) {
   let p;
@@ -1654,7 +1773,10 @@ function endMatch(why) {
   if (G.headless) { G.shown = true; return; }
   G.reward = computeReward();
   S.coins += G.reward.coins;
-  if (G.reward.card) { S.cards.push(G.reward.card); }
+  for (const e of G.reward.white) addWhite(e, 1);
+  if (G.reward.card) S.cards.push(G.reward.card);
+  G.reward.expired = [];
+  for (const c of equipped()) if (c && c.gold) { c.gold--; if (c.gold <= 0) { c.gold = 0; G.reward.expired.push(c); } }
   S.st.m++; if (G.reward.win) S.st.w++;
   if (G.player) S.st.ko += G.player.kills;
   if (G.mode === 'surv') S.st.best = Math.max(S.st.best, G.wave - (G.waveState === 'fight' ? 1 : 0));
@@ -1677,8 +1799,11 @@ function computeReward() {
   else if (G.mode === 'soccer') { const my = G.score[p.team], th = G.score[1 - p.team]; win = my > th; coins = (win ? 100 : my === th ? 70 : 50) + p.goals * 15; }
   else if (G.mode === 'surv') { const w = Math.max(0, G.wave - (G.waveState === 'fight' ? 1 : 0)); coins = w * 15 + G.coinsGot; win = w >= 5; }
   coins = Math.round(coins * ({ easy: 0.8, normal: 1, hard: 1.3 }[G.diff.id] || 1));
-  const card = G.mode === 'tut' ? null : newCard(1);
-  return { coins, win, rank, card };
+  let nw = 1 + (win ? 1 : 0);
+  if (G.mode === 'surv') nw = 1 + Math.floor(Math.max(0, G.wave - 1) / 3);
+  const white = []; for (let i = 0; i < nw; i++) white.push(pick(EL_IDS));
+  const card = Math.random() < (win ? 0.2 : 0.1) ? newCard() : null;
+  return { coins, win, rank, white, card };
 }
 
 /* ============================================================
@@ -2404,6 +2529,7 @@ const HUD = {
     $('#hSA').className = 'sc' + (m === 'team' || m === 'soccer' ? ' a' : '');
     $('#hSB').className = 'sc' + (m === 'team' || m === 'soccer' ? ' b' : '');
     $('#hFeed').innerHTML = '';
+    $('#hCards').innerHTML = (G.act || []).map((a, i) => `<span class="${a.on ? '' : 'off'}" style="animation-delay:${0.4 + i * 0.25}s">${KIND[a.c.k].icon}</span>`).join('');
     $('#bPause').style.display = m === 'tut' ? 'none' : 'flex';
     $('#bSkip').classList.toggle('on', m === 'tut');
     this.lastSec = -1; this.lastScore = ''; this.feedDirty = false; this.lastLives = -1;
@@ -2463,7 +2589,7 @@ function goLobby() {
   inMatch = false; G = null;
   showMatchUI(false); tutHide();
   $('#title').classList.remove('on'); $('#lobby').classList.add('on');
-  renderLobby(); resize();
+  renderLobby(); resize(); dailyGift();
   BGM.play('lobby');
   releaseWake();
   setTimeout(tryReload, 300);
@@ -2492,7 +2618,8 @@ function showResult() {
   }
   const score = (m === 'team' || m === 'soccer') ? `<div style="text-align:center;font-size:28px;font-weight:700;margin-bottom:6px"><span style="color:#7fb2ff">${G.score[0]}</span> : <span style="color:#ff8a9a">${G.score[1]}</span></div>` : '';
   $('#resB').innerHTML = `<div class="rhead"><div><div class="rtitle ${cls}">${title}</div>${score}</div>
-    <div class="rew"><div class="gold">💰 +${R.coins}</div>${R.card ? `<div>${cardHTML(R.card, CHM[S.ch], 'flip')}</div>` : ''}</div></div><table class="rt">${rows}</table>`;
+    <div class="rew"><div class="gold">💰 +${R.coins}</div><div class="wl">${R.white.map(e => whiteChip(e, '+1')).join('')}</div>${R.card ? `<div class="flip">${cardHTML(R.card)}</div>` : ''}</div></div>
+    ${R.expired && R.expired.length ? `<div style="text-align:center;margin-bottom:6px">⏳ ${R.expired.map(c => KIND[c.k].name).join('、')} 金卡到期，變返黑卡</div>` : ''}<table class="rt">${rows}</table>`;
   openOl('#result');
   sfx('coin');
 }
@@ -2533,7 +2660,7 @@ $$('.mode').forEach(b => b.addEventListener('click', () => { sfx('click'); openP
 $('#bTut').addEventListener('click', () => { sfx('click'); startGame('tut'); });
 $('#bSet').addEventListener('click', () => { sfx('click'); renderSet(); openOl('#olSet'); });
 $('#bChars').addEventListener('click', () => { sfx('click'); CS.sel = S.ch; renderChars(); openOl('#olChars'); });
-$('#bCards').addEventListener('click', () => { sfx('click'); renderCards(); openOl('#olCards'); });
+$('#bCards').addEventListener('click', () => { sfx('click'); CV.tab = 'eq'; renderCards(); openOl('#olCards'); });
 
 /* ---------- 開波前設定（彈出選單，唔用系統下拉） ---------- */
 const PRE = { m: 'ffa', size: 3, allies: true };
@@ -2588,55 +2715,119 @@ function renderChars() {
   });
 }
 
-/* ---------- 卡片 ---------- */
-function cardHTML(c, ch, extra = '') {
-  const T = CARD_T[c.t], mul = ch ? cardMul(c, ch) : 1;
-  const eq = S.equip.includes(c.id);
-  return `<div class="card c-${c.el || 'none'} ${extra}" data-cid="${c.id}"><span class="ce elb e-${c.el || 'none'}">${c.el ? EL[c.el].name : '白'}</span>${eq ? '<span class="eq">裝備</span>' : ''}
-    <div class="ci">${T.icon}</div><div class="cn">${T.name}</div><div class="cl">${'★'.repeat(c.lv)}</div>
-    <div class="fx" style="color:${mul > 1 ? '#ffe36b' : mul < 1 ? '#ffc0c8' : '#fff'}">${T.fmt(Math.round(c.lv * T.per * mul * 10) / 10)}</div></div>`;
+/* ---------- 裝備卡畫面 ---------- */
+const CV = { tab: 'eq', sel: null, filt: 'all', busy: false };
+function whiteChip(el, txt) { return `<span class="wc" style="--ec:${EL[el].c}"><i>${EL[el].name}</i>${txt}</span>`; }
+function cardHTML(c, extra = '') {
+  const K = KIND[c.k], eq = S.equip.includes(c.id);
+  return `<div class="bk ${c.gold ? 'gold' : ''} ${extra}" style="--ec:${EL[c.el].c}" data-cid="${c.id}">
+    <div class="tp"><b>${EL[c.el].name}</b><b>${c.gold ? `金 ${c.gold}場` : CAT_N[K.cat]}</b></div>
+    <div class="ic">${K.icon}</div><div class="nm">${K.name} Lv${c.lv}</div>
+    <div class="pips">${Array.from({ length: CARD_MAX }, (_, i) => `<i class="${i < c.lv ? 'f' : ''}"></i>`).join('')}</div>
+    <div class="sb">${SUB[c.sub].name}</div>${eq ? '<span class="eqm">裝備</span>' : ''}</div>`;
 }
-function mergeable() {
-  const groups = {};
-  for (const c of S.cards) { if (S.equip.includes(c.id) || c.lv >= CARD_MAX) continue; const k = `${c.t}|${c.el}|${c.lv}`; (groups[k] = groups[k] || []).push(c); }
-  return Object.values(groups).filter(g => g.length >= 3);
+function cardInfo(c) {
+  const ch = CHM[S.ch], K = KIND[c.k];
+  return `<b>${K.name} Lv${c.lv}</b>　${elBadge(c.el)}${c.gold ? '　金卡' : ''}<br>${K.fmt(cardVal(c))}<br>技能「${SUB[c.sub].name}」：${SUB[c.sub].desc}<br>${ch.name} 用嘅發動率：<b>${actRate(c, ch, equipped())}%</b>`;
 }
-function renderCards(flipId) {
+function renderCards() {
   const ch = CHM[S.ch];
-  $('#coinN2').textContent = S.coins;
-  $('#slots').innerHTML = S.equip.map((id, i) => { const c = S.cards.find(k => k.id === id); return `<div class="slot" data-slot="${i}">${c ? cardHTML(c, ch) : '＋'}</div>`; }).join('');
-  const m = cardMods(ch).raw, parts = [];
-  for (const k of CARD_IDS) if (m[k]) parts.push(CARD_T[k].fmt(Math.round(m[k] * 10) / 10));
-  $('#cBon').innerHTML = `${elBadge(ch.el)} ${ch.name}：${parts.length ? parts.join('　') : '未裝卡'}<br>同角色屬性一樣嘅卡效果 ×1.5，唔同屬性 ×0.75，白卡 ×1`;
-  const list = S.cards.slice().sort((a, b) => (b.lv - a.lv) || CARD_IDS.indexOf(a.t) - CARD_IDS.indexOf(b.t) || String(a.el).localeCompare(String(b.el)));
-  $('#inv').innerHTML = list.length ? list.map(c => cardHTML(c, ch, c.id === flipId ? 'flip' : '')).join('') : '<div style="grid-column:1/-1;text-align:center;padding:20px">打完每場都會得到一張卡，亦可以用金幣抽</div>';
-  $('#bMerge').disabled = !mergeable().length;
-  $('#bDraw').disabled = S.coins < 100;
-  $$('#inv .card').forEach(d => d.addEventListener('click', () => {
-    const id = +d.dataset.cid; sfx('click');
-    const i = S.equip.indexOf(id);
-    if (i >= 0) S.equip[i] = null;
-    else { const e = S.equip.indexOf(null); if (e < 0) { toast('卡槽滿咗：撳上面嘅卡先卸低'); return; } S.equip[e] = id; }
-    save(); renderCards();
-  }));
-  $$('#slots .slot').forEach(d => d.addEventListener('click', () => { const i = +d.dataset.slot; if (S.equip[i] != null) { sfx('click'); S.equip[i] = null; save(); renderCards(); } }));
-}
-$('#bDraw').addEventListener('click', () => {
-  if (S.coins < 100) return;
-  S.coins -= 100; const c = newCard(); S.cards.push(c); save(); sfx('coin'); renderCards(c.id); renderLobby();
-});
-$('#bMerge').addEventListener('click', () => {
-  let made = 0, last = null;
-  for (let g = mergeable(); g.length; g = mergeable()) {
-    for (const grp of g) {
-      const use = grp.slice(0, 3), ids = use.map(c => c.id);
-      S.cards = S.cards.filter(c => !ids.includes(c.id));
-      last = { id: S.cid++, t: use[0].t, el: use[0].el, lv: use[0].lv + 1 };
-      S.cards.push(last); made++;
+  $('#coinN2').textContent = S.coins; $('#coinN').textContent = S.coins;
+  $$('#cTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === CV.tab));
+  if (CV.sel && !S.cards.some(c => c.id === CV.sel)) CV.sel = null;
+  const whites = `<div class="wrow">${EL_IDS.map(e => whiteChip(e, '白卡 ' + (S.white[e] || 0))).join('')}</div>`;
+  let h = '';
+  if (CV.tab === 'eq') {
+    const eq = equipped();
+    h += `<div class="eqrow">${CATS.map((cat, i) => { const c = eq[i]; return `<div class="eqs" data-slot="${i}"><span class="lb">${CAT_N[cat]}</span>${c ? cardHTML(c) : '<div class="slot">＋</div>'}<span class="rt">${c ? `發動 ${actRate(c, ch, eq)}%` : '未裝'}</span></div>`; }).join('')}</div>`;
+    h += `<div class="cbon">${elBadge(ch.el)} ${ch.name}：每場開波先擲「發動」，發動咗嘅卡先有效<br>黑卡 30%、金卡 70%；卡同角色屬性一樣 +20%；三張同屬性 +10%（魔法最多 80%）</div>`;
+    h += whites;
+    const sel = S.cards.find(c => c.id === CV.sel);
+    if (sel) {
+      const on = S.equip.includes(sel.id), back = sel.lv;
+      h += `<div class="cdet2">${cardHTML(sel)}<div class="tx">${cardInfo(sel)}<div class="bt">
+        <button class="btn" data-act="eq">${on ? '卸下' : '裝備'}</button><button class="btn b2" data-act="fuse">去合成</button>
+        <button class="btn b3" data-act="break" ${on ? 'disabled' : ''}>分解（白卡 +${back}）</button></div></div></div>`;
     }
+    h += `<div class="seg cfilter">${[['all', '全部'], ['wpn', '武器'], ['arm', '防具'], ['mag', '魔法']].map(([k, n]) => `<button data-f="${k}" class="${CV.filt === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    const list = S.cards.filter(c => CV.filt === 'all' || KIND[c.k].cat === CV.filt).sort((a, b) => (b.gold ? 1 : 0) - (a.gold ? 1 : 0) || b.lv - a.lv || KINDS.indexOf(a.k) - KINDS.indexOf(b.k));
+    h += `<div class="inv">${list.length ? list.map(c => cardHTML(c, c.id === CV.sel ? 'sel' : '')).join('') : '<div style="grid-column:1/-1;text-align:center;padding:16px">冇卡：去商店買，或者打完場有機會拎到</div>'}</div>`;
+  } else if (CV.tab === 'fuse') {
+    h += whites;
+    const sel = S.cards.find(c => c.id === CV.sel);
+    if (!sel) {
+      h += `<div class="cbon">揀一張黑卡或者金卡嚟合成</div><div class="inv">${S.cards.map(c => cardHTML(c)).join('')}</div>`;
+    } else {
+      const fc = fuseCost(sel), w = S.white[sel.el] || 0, maxed = sel.lv >= CARD_MAX;
+      const canL = !maxed && w >= fc.white && S.coins >= fc.coins, canS = w >= SKILL_COST.white && S.coins >= SKILL_COST.coins;
+      h += `<div class="cdet2" id="fuseCard">${cardHTML(sel)}<div class="tx">${cardInfo(sel)}<div class="bt"><button class="btn b2" data-act="pick">換第張卡</button></div></div></div>
+      <div class="fz">
+        <div class="op"><div class="tx"><b>等級合成</b>　Lv${sel.lv} → Lv${sel.lv + 1}<br>${maxed ? '已經最高級' : `要 ${whiteChip(sel.el, '白卡 ×' + fc.white)} 💰${fc.coins}<br>成功率 <b>${fuseRate(sel)}%</b>；失敗會隨機換咗技能，用咗嘅白卡同金幣唔退`}</div><button class="btn" data-act="lv" ${canL ? '' : 'disabled'}>合成</button></div>
+        <div class="op"><div class="tx"><b>技能合成</b>　換一個新技能（一定成功）<br>要 ${whiteChip(sel.el, '白卡 ×' + SKILL_COST.white)} 💰${SKILL_COST.coins}</div><button class="btn" data-act="sk" ${canS ? '' : 'disabled'}>合成</button></div>
+      </div>`;
+    }
+  } else {
+    h += whites + `<div class="shop">
+      <button data-buy="black" ${S.coins < 150 ? 'disabled' : ''}><i>🃏</i><b>黑卡</b>隨機一張 Lv1<span>💰150</span></button>
+      <button data-buy="gold" ${S.coins < 600 ? 'disabled' : ''}><i>🌟</i><b>金卡</b>發動率高、合成率加倍<br>用 ${GOLD_GAMES} 場變返黑卡<span>💰600</span></button>
+      <button data-buy="white" ${S.coins < 80 ? 'disabled' : ''}><i>🤍</i><b>白卡 ×3</b>隨機屬性<span>💰80</span></button></div>
+      <div class="cbon" style="margin-top:10px">每日第一次開遊戲送白卡 ×3；打完每場都有白卡，贏仲多一張</div>`;
   }
-  if (made) { save(); sfx('win'); toast(`合成咗 ${made} 張卡！`); renderCards(last.id); }
-});
+  $('#cBody').innerHTML = h;
+  // 撳卡
+  $$('#cBody .inv .bk').forEach(d => d.addEventListener('click', () => { sfx('click'); CV.sel = +d.dataset.cid; renderCards(); }));
+  $$('#cBody .eqs').forEach(d => d.addEventListener('click', () => { const c = equipped()[+d.dataset.slot]; if (c) { sfx('click'); CV.sel = c.id; renderCards(); } }));
+  $$('#cBody .cfilter button').forEach(b => b.addEventListener('click', () => { sfx('click'); CV.filt = b.dataset.f; renderCards(); }));
+  $$('#cBody [data-act]').forEach(b => b.addEventListener('click', () => cardAct(b.dataset.act)));
+  $$('#cBody [data-buy]').forEach(b => b.addEventListener('click', () => buyCard(b.dataset.buy)));
+}
+$$('#cTabs button').forEach(b => b.addEventListener('click', () => { sfx('click'); CV.tab = b.dataset.t; renderCards(); }));
+function cardAct(a) {
+  const c = S.cards.find(x => x.id === CV.sel); if (!c || CV.busy) return;
+  const i = CATS.indexOf(KIND[c.k].cat);
+  if (a === 'eq') { sfx('click'); S.equip[i] = S.equip[i] === c.id ? null : c.id; save(); renderCards(); return; }
+  if (a === 'fuse') { sfx('click'); CV.tab = 'fuse'; renderCards(); return; }
+  if (a === 'pick') { sfx('click'); CV.sel = null; renderCards(); return; }
+  if (a === 'break') {
+    if (S.equip.includes(c.id)) return;
+    addWhite(c.el, c.lv); S.cards = S.cards.filter(x => x !== c); CV.sel = null; save(); sfx('coin');
+    toast(`分解咗：${EL[c.el].name}白卡 +${c.lv}`); renderCards(); return;
+  }
+  if (a === 'lv') {
+    const fc = fuseCost(c);
+    if (c.lv >= CARD_MAX || (S.white[c.el] || 0) < fc.white || S.coins < fc.coins) return;
+    S.white[c.el] -= fc.white; S.coins -= fc.coins;
+    const ok = Math.random() * 100 < fuseRate(c);
+    if (ok) c.lv++; else c.sub = randSub(KIND[c.k].cat, c.sub);
+    save(); fuseShow(ok, ok ? `合成成功！Lv${c.lv}` : `失敗…技能變咗「${SUB[c.sub].name}」`);
+  }
+  if (a === 'sk') {
+    if ((S.white[c.el] || 0) < SKILL_COST.white || S.coins < SKILL_COST.coins) return;
+    S.white[c.el] -= SKILL_COST.white; S.coins -= SKILL_COST.coins; c.sub = randSub(KIND[c.k].cat, c.sub);
+    save(); fuseShow(true, `新技能「${SUB[c.sub].name}」`);
+  }
+}
+// 合成動畫：卡震、閃光，再出結果
+function fuseShow(ok, msg) {
+  CV.busy = true;
+  const el = $('#fuseCard .bk');
+  if (el) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08) rotate(-3deg)' }, { transform: 'scale(1.08) rotate(3deg)' }, { transform: 'scale(1.08) rotate(-3deg)' }, { transform: 'scale(1)', filter: 'brightness(2.2)' }], { duration: 700, easing: 'ease-in-out' });
+  sfx('skill');
+  setTimeout(() => { CV.busy = false; sfx(ok ? 'win' : 'lose'); toast(msg, 2200); renderCards(); const n = $('#fuseCard .bk'); if (n) n.classList.add('flip'); }, 720);
+}
+function buyCard(k) {
+  const price = { black: 150, gold: 600, white: 80 }[k];
+  if (S.coins < price) return;
+  S.coins -= price;
+  if (k === 'white') { const got = [pick(EL_IDS), pick(EL_IDS), pick(EL_IDS)]; got.forEach(e => addWhite(e)); toast('白卡：' + got.map(e => EL[e].name).join('、')); }
+  else { const c = newCard({ gold: k === 'gold' ? GOLD_GAMES : 0 }); S.cards.push(c); CV.sel = c.id; toast(`得到 ${EL[c.el].name}屬性 ${KIND[c.k].name}（${SUB[c.sub].name}）`); }
+  save(); sfx('coin'); renderCards(); renderLobby();
+}
+function dailyGift() {
+  const k = todayKey(); if (S.daily === k) return;
+  S.daily = k; const got = [pick(EL_IDS), pick(EL_IDS), pick(EL_IDS)]; got.forEach(e => addWhite(e)); save();
+  setTimeout(() => toast('🎁 每日登入：白卡 ×3（' + got.map(e => EL[e].name).join('、') + '）', 2600), 400);
+}
 
 /* ---------- 設定 ---------- */
 function renderSet() { $$('#olSet .tg').forEach(t => t.classList.toggle('on', !!S.set[t.dataset.set])); $$('[data-ver]').forEach(e => e.textContent = 'v' + VER); }
@@ -2648,7 +2839,7 @@ $$('#olSet .tg').forEach(t => t.addEventListener('click', () => {
 }));
 $('#bReset').addEventListener('click', () => {
   if (!$('#bReset').dataset.sure) { $('#bReset').dataset.sure = '1'; $('#bReset').textContent = '再撳一次就清晒所有進度'; setTimeout(() => { delete $('#bReset').dataset.sure; $('#bReset').textContent = '重設存檔'; }, 3000); return; }
-  S = DEF_SAVE(); save(); delete $('#bReset').dataset.sure; $('#bReset').textContent = '重設存檔'; renderSet(); renderLobby(); toast('已經重設');
+  S = DEF_SAVE(); starterCards(); S.cardVer = 2; S.daily = todayKey(); save(); delete $('#bReset').dataset.sure; $('#bReset').textContent = '重設存檔'; renderSet(); renderLobby(); toast('已經重設');
 });
 
 /* ---------- 新手教學（玩一次學識，唔用文字；GAME-17） ---------- */
