@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>元素亂鬥</title>
-<script>window.__EB_VER='20261203-2';/* 上載前一定要改版本號 */</script>
+<script>window.__EB_VER='20261203-3';/* 上載前一定要改版本號 */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="四元素即時對戰動作遊戲：大亂鬥、隊伍戰、足球、生存。由 Bill Chiu 開發。">
@@ -154,6 +154,12 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 .fz .op{background:#0d1230;border:2px solid #2a3470;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.5}
 .fz .op .tx{flex:1}
 .fz .op .btn{min-height:42px;font-size:16px}
+.artrow{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #262f5e;font-size:15px}
+.artrow .nm{flex:1}
+.artrow .st{font-size:13px;border-radius:7px;padding:1px 7px;background:#2c3670}
+.artrow .st.local{background:#2fae84}.artrow .st.repo{background:#4f6ad8}
+.artrow .btn{min-height:34px;font-size:14px;padding:0 10px}
+.arthelp{font-size:15px;line-height:1.6;margin-bottom:8px}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .shop button{background:#0d1230;border:2px solid #2a3470;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px}
 .shop button b{font-size:17px}.shop button i{font-style:normal;font-size:30px}
@@ -182,8 +188,9 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 .hn{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;text-shadow:0 0 3px #000,0 1px 0 #000}
 .bar{height:12px;border-radius:7px;background:#0009;border:1.5px solid #000a;overflow:hidden;position:relative}
 .bar u{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:0 50%;background:linear-gradient(180deg,#7dff9c,#25b85a)}
-.bar.sp u{background:linear-gradient(180deg,#8fe7ff,#2d8fff)}
-.bar.sp.full u{background:linear-gradient(180deg,#fff3a0,#ffb020)}
+.bar.mp,.bar.bp{height:8px}
+.bar.mp u{background:linear-gradient(180deg,#8fc8ff,#2d6fff)}
+.bar.bp u{background:linear-gradient(180deg,#fff3a0,#e8a820)}
 #hud .tc{position:absolute;left:50%;top:calc(var(--st) + 6px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-weight:700;text-shadow:0 0 4px #000,0 2px 0 #000}
 #hTime{font-size:24px;min-width:62px;text-align:center;background:#0008;border-radius:10px;padding:0 8px}
 .sc{font-size:26px;min-width:34px;text-align:center;border-radius:10px;padding:0 8px}
@@ -212,8 +219,10 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 #bSkill.rdy{animation:rdy .9s ease-in-out infinite}
 #bSkill.rdy .in{background:radial-gradient(circle at 40% 30%,#ffe27a,#f08a12)}
 @keyframes rdy{0%,100%{box-shadow:0 4px 0 #0007,0 0 0 0 #ffd34d88}50%{box-shadow:0 4px 0 #0007,0 0 0 10px #ffd34d00}}
-#bDash{width:56px;height:56px;right:calc(var(--sr) + 108px);bottom:calc(var(--sb) + 98px);background:radial-gradient(circle at 40% 30%,#8af2c2,#1f9c64)}
-#bDash.cd,#bShot.cd{filter:brightness(.7)}
+#bGuard{width:60px;height:60px;right:calc(var(--sr) + 106px);bottom:calc(var(--sb) + 96px);background:radial-gradient(circle at 40% 30%,#9fe6ff,#2a8ab8)}
+#bMagic{width:54px;height:54px;right:calc(var(--sr) + 110px);bottom:calc(var(--sb) + 170px);background:radial-gradient(circle at 40% 30%,#ff9fe0,#b8358a)}
+#bGuard.cd,#bShot.cd,#bMagic.cd{filter:brightness(.6) grayscale(.5)}
+#knob.run{background:radial-gradient(circle at 35% 35%,#fff6c8,#ffb02090)}
 /* result */
 #result .panel{width:min(560px,100%)}
 .rtitle{text-align:center;font-size:clamp(34px,8vmin,56px);font-weight:700;margin:4px 0 6px;text-shadow:0 3px 0 #000}
@@ -291,6 +300,7 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
   <div class="lbar">
     <button id="bCards">🃏 裝備卡</button>
     <button id="bTut">🎓 教學</button>
+    <button id="bArt">🎨 美術</button>
   </div>
 </div>
 
@@ -298,7 +308,8 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
   <div class="tl">
     <div class="hn"><span class="elb" id="hEl">火</span><span id="hName">烈仔</span><span id="hLives"></span></div>
     <div class="bar"><u id="hHp"></u></div>
-    <div class="bar sp" id="hSpB"><u id="hSp"></u></div>
+    <div class="bar mp"><u id="hMp"></u></div>
+    <div class="bar bp"><u id="hBp"></u></div>
     <div id="hCards"></div>
   </div>
   <div class="tc"><span class="sc a" id="hSA">0</span><span id="hTime">3:00</span><span class="sc b" id="hSB">0</span></div>
@@ -310,10 +321,11 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 <div id="ctrl" class="scr">
   <div id="joyHint"></div>
   <div id="joy"><div id="knob"></div></div>
-  <button class="cb" id="bShot" aria-label="射擊"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="#fff"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><small>射擊</small></button>
-  <button class="cb" id="bAtk" aria-label="攻擊"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.5 2.5l-1 4.6L9.6 17l-2.6-2.6 9.9-9.9zM5.2 13.4l5.4 5.4-1.4 1.4-1.5-1.5-2.6 2.6c-.4.4-1 .4-1.4 0l-.1-.1c-.4-.4-.4-1 0-1.4l2.6-2.6-1.5-1.5z"/></svg><small>攻擊</small></button>
+  <button class="cb" id="bShot" aria-label="遠攻"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="#fff"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><small>遠攻</small></button>
+  <button class="cb" id="bAtk" aria-label="近攻"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.5 2.5l-1 4.6L9.6 17l-2.6-2.6 9.9-9.9zM5.2 13.4l5.4 5.4-1.4 1.4-1.5-1.5-2.6 2.6c-.4.4-1 .4-1.4 0l-.1-.1c-.4-.4-.4-1 0-1.4l2.6-2.6-1.5-1.5z"/></svg><small>近攻</small></button>
   <button class="cb" id="bSkill" aria-label="技能"><div class="in"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 1.8l2.7 6.4 6.9.6-5.2 4.6 1.6 6.8L12 16.6l-6 3.6 1.6-6.8L2.4 8.8l6.9-.6z"/></svg><small>技能</small></div></button>
-  <button class="cb" id="bDash" aria-label="衝刺"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l7 6-7 6M12 6l7 6-7 6"/></svg><small>衝刺</small></button>
+  <button class="cb" id="bGuard" aria-label="防禦"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg><small>防禦</small></button>
+  <button class="cb" id="bMagic" aria-label="魔法"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5l1.2 3.2L12 6l-1.2-1.3zM12 22.5l-1.2-3.2L12 18l1.2 1.3zM1.5 12l3.2-1.2L6 12l-1.3 1.2zM22.5 12l-3.2 1.2L18 12l1.3-1.2z"/></svg><small>魔法</small></button>
 </div>
 
 <div id="tut" class="scr">
@@ -347,6 +359,11 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 </div></div>
 
 <div id="olPre" class="ol"><div class="menu" id="preM"></div></div>
+<div id="olArt" class="ol"><div class="panel">
+  <div class="ph"><h2>自訂美術</h2><button class="x" data-close>✕</button></div>
+  <div class="pb" id="artB"></div>
+</div></div>
+<input type="file" id="artFile" accept=".png,.json,image/png,application/json" multiple style="display:none">
 <div id="olPick" class="ol"><div class="menu" id="pickM"></div></div>
 
 <div id="olPause" class="ol"><div class="menu">
@@ -408,39 +425,39 @@ function elemMul(a, t) { if (!a || !t) return 1; if (BEATS[a] === t) return 1.25
 /* ---------- 角色 ---------- */
 const MEL0 = { dmg: 11, range: 50, arc: 1.7, cd: 0.4, kb: 200 };
 const CH = [
-  { id: 'blaze', name: '烈仔', el: 'fire', role: '近戰', hp: 135, spd: 198,
-    mel: { dmg: 16, range: 56, arc: 1.9, cd: 0.36, kb: 260 },
-    shot: { k: 'fireball', dmg: 10, spd: 540, cd: 0.6, r: 9, life: 0.85 },
+  { id: 'blaze', name: '烈仔', el: 'fire', role: '近戰', hp: 135, spd: 198, turn: 4, acc: 3,
+    mel: { dmg: 14, range: 56, arc: 1.9, cd: 0.36, kb: 260 },
+    shot: { k: 'fireball', dmg: 10, spd: 540, cd: 0.6, r: 9, life: 0.85, mp: 10 },
     sk: { id: 'spin', name: '炎龍捲', desc: '原地轉圈噴火，燒傷身邊所有敵人，轉嘅時候仲可以郁' },
     look: { skin: '#ffd9b8', hair: '#e2401f', body: '#b8321c', acc: 'spiky', wpn: 'sword' }, price: 0 },
-  { id: 'spark', name: '火花', el: 'fire', role: '遠程', hp: 106, spd: 186,
-    shot: { k: 'flame', dmg: 11, spd: 600, cd: 0.38, r: 8, life: 0.8 },
+  { id: 'spark', name: '火花', el: 'fire', role: '遠程', hp: 106, spd: 186, turn: 3, acc: 3,
+    shot: { k: 'flame', dmg: 13, spd: 600, cd: 0.38, r: 9, life: 0.8, mp: 9, prof: 'arc', arc: 50 },
     sk: { id: 'meteor', name: '流星火雨', desc: '喺前面落一場隕石雨，範圍大、傷害高' },
     look: { skin: '#ffe0c4', hair: '#ff8a1f', body: '#c43d5a', acc: 'witch', wpn: 'staff' }, price: 300 },
-  { id: 'bubble', name: '泡泡', el: 'water', role: '支援', hp: 118, spd: 188,
-    shot: { k: 'bubble', dmg: 11, spd: 450, cd: 0.42, r: 11, life: 1.05, slow: 1.1 },
+  { id: 'bubble', name: '泡泡', el: 'water', role: '支援', hp: 118, spd: 188, turn: 3, acc: 3,
+    shot: { k: 'bubble', dmg: 12, spd: 450, cd: 0.42, r: 11, life: 1.05, slow: 1.1, mp: 8 },
     sk: { id: 'heal', name: '治癒之泉', desc: '召喚泉水，持續幫自己同隊友回血' },
     look: { skin: '#ffe3cf', hair: '#3aa0ff', body: '#2a6ed8', acc: 'buns', wpn: 'wand' }, price: 0 },
-  { id: 'frost', name: '霜霜', el: 'water', role: '狙擊', hp: 92, spd: 178,
-    shot: { k: 'needle', dmg: 14, spd: 820, cd: 0.6, r: 6, life: 0.85 },
+  { id: 'frost', name: '霜霜', el: 'water', role: '狙擊', hp: 96, spd: 178, turn: 3, acc: 4,
+    shot: { k: 'needle', dmg: 16, spd: 820, cd: 0.6, r: 6, life: 0.85, mp: 12 },
     sk: { id: 'lance', name: '冰封長槍', desc: '射出貫穿嘅冰槍，打中嘅敵人會結冰' },
     look: { skin: '#ffe8da', hair: '#c9eeff', body: '#4d7fd6', acc: 'hood', wpn: 'bow' }, price: 300 },
-  { id: 'gale', name: '飛翼', el: 'wind', role: '突擊', hp: 108, spd: 232,
-    mel: { dmg: 13, range: 52, arc: 1.8, cd: 0.28, kb: 200 },
-    shot: { k: 'blade', dmg: 9, spd: 620, cd: 0.36, r: 9, life: 0.6 },
+  { id: 'gale', name: '飛翼', el: 'wind', role: '突擊', hp: 108, spd: 232, turn: 5, acc: 4,
+    mel: { dmg: 10, range: 52, arc: 1.8, cd: 0.28, kb: 160, hits: 2 },
+    shot: { k: 'blade', dmg: 9, spd: 620, cd: 0.36, r: 9, life: 0.6, mp: 7 },
     sk: { id: 'dash', name: '疾風斬', desc: '化成一陣風向前突進，斬中沿路所有敵人' },
     look: { skin: '#ffdcc0', hair: '#3fe08f', body: '#1f9c64', acc: 'feather', wpn: 'dagger' }, price: 0 },
-  { id: 'swirl', name: '小颯', el: 'wind', role: '控場', hp: 112, spd: 206,
-    shot: { k: 'whirl', dmg: 12, spd: 520, cd: 0.42, r: 10, life: 0.9 },
+  { id: 'swirl', name: '小颯', el: 'wind', role: '控場', hp: 112, spd: 206, turn: 4, acc: 4,
+    shot: { k: 'whirl', dmg: 12, spd: 520, cd: 0.42, r: 10, life: 0.9, mp: 9, prof: 'steer', steer: 3.4 },
     sk: { id: 'tornado', name: '龍捲風', desc: '放出龍捲風慢慢向前吹，將敵人捲入中心' },
     look: { skin: '#ffe2c8', hair: '#a6f5cf', body: '#2fae84', acc: 'band', wpn: 'fan' }, price: 300 },
-  { id: 'rock', name: '岩爺', el: 'earth', role: '坦克', hp: 158, spd: 160,
-    mel: { dmg: 19, range: 58, arc: 1.9, cd: 0.52, kb: 320 },
-    shot: { k: 'rock', dmg: 14, spd: 430, cd: 0.8, r: 12, life: 0.95, kb: 240 },
+  { id: 'rock', name: '岩爺', el: 'earth', role: '坦克', hp: 140, spd: 160, turn: 1, acc: 1,
+    mel: { dmg: 17, range: 58, arc: 1.9, cd: 0.52, kb: 320 },
+    shot: { k: 'rock', dmg: 14, spd: 430, cd: 0.8, r: 12, life: 0.95, kb: 240, mp: 12 },
     sk: { id: 'quake', name: '大地震', desc: '跳起踩地，震暈身邊敵人，之後兩秒減傷' },
     look: { skin: '#f2c9a0', hair: '#8a5a2b', body: '#8f6a3a', acc: 'helmet', wpn: 'hammer' }, price: 0 },
-  { id: 'thorn', name: '蕾蕾', el: 'earth', role: '陷阱', hp: 122, spd: 178,
-    shot: { k: 'thorn', dmg: 12, spd: 560, cd: 0.45, r: 8, life: 0.82 },
+  { id: 'thorn', name: '蕾蕾', el: 'earth', role: '陷阱', hp: 122, spd: 178, turn: 3, acc: 4,
+    shot: { k: 'thorn', dmg: 18, spd: 560, cd: 0.5, r: 26, life: 1.6, mp: 14, prof: 'mine', range: 220, arm: 0.15 },
     sk: { id: 'spikes', name: '地刺突擊', desc: '地面一路向前爆出尖石，打中嘅敵人會彈上半空' },
     look: { skin: '#ffe0c8', hair: '#e8b06a', body: '#a3713a', acc: 'flower', wpn: 'staff2' }, price: 300 },
 ];
@@ -552,58 +569,61 @@ function actRate(c, ch, eq) {
 const fuseCost = c => ({ white: c.lv, coins: 40 * c.lv });
 const fuseRate = c => Math.min(100, (100 - 10 * c.lv) * (c.gold ? 2 : 1));
 const SKILL_COST = { white: 2, coins: 60 };
-const MODS0 = () => ({ mel: 1, shot: 1, skill: 1, melCd: 1, shotCd: 1, shotSpd: 1, takenMel: 1, takenRng: 1, kbDeal: 1, kbTaken: 1, ccTaken: 1,
-  spd: 1, hp: 1, sp: 1, regen: 0, dashCd: 1, dashInv: 1, fx: [] });
-// 卡片數值 → 呢隻遊戲嘅效果
+const MODS0 = () => ({ mel: 1, shot: 1, skill: 1, mag: 1, melTime: 1, shotTime: 1, magTime: 1, melDelay: 1, shotDelay: 1, magDelay: 1, magWait: 1,
+  shotSpd: 1, mpCost: 1, mpReg: 1, bpCost: 1, bpReg: 1, regen: 0, takenMel: 1, takenRng: 1, kbDeal: 1, kbTaken: 1, ccTaken: 1,
+  spd: 1, accel: 1, guardDur: 1, guardRec: 1, hp: 1, sp: 1, fx: [], magic: null });
+// 卡片數值 → 呢隻遊戲嘅效果（原作有 MP、BP、防禦，數值直接對應）
 function cardStatMods(m, c) {
   const st = CARD_DB[c.el + ':' + c.k] || {}, K = KIND[c.k], cat = K.cat;
   const typeDmg = (f) => { if (K.type === 'mel') m.mel *= f; else m.shot *= f; };
-  const typeCd = (f) => { if (K.type === 'mel') m.melCd *= f; else m.shotCd *= f; };
+  const typeTime = (f) => { if (K.type === 'mel') m.melTime *= f; else m.shotTime *= f; };
+  const typeDelay = (f) => { if (K.type === 'mel') m.melDelay *= f; else m.shotDelay *= f; };
   for (const key in st) {
     const v = lvScale(st[key], c.lv) / 100;
     switch (key) {
-      case 'ad': if (cat === 'wpn') typeDmg(1 + v); else if (cat === 'arm') { if (v > 0) { m.mel *= 1 + v; m.shot *= 1 + v; } } else m.skill *= 1 + v; break;
-      case 'at': if (cat === 'wpn') typeCd(1 + v); break;
-      case 'as': m.melCd /= 1 + v; m.shotCd /= 1 + v; break;
-      case 'dl': if (cat === 'wpn') typeCd(1 + v / 2); else if (cat === 'arm') { m.melCd *= 1 + v / 2; m.shotCd *= 1 + v / 2; } else m.sp /= 1 + v / 2; break;
-      case 'aw': m.sp *= 1 - v; break;
+      case 'ad': if (cat === 'wpn') typeDmg(1 + v); else if (cat === 'arm') { if (v > 0) { m.mel *= 1 + v; m.shot *= 1 + v; } } else m.mag *= 1 + v; break;
+      case 'at': if (cat === 'wpn') typeTime(1 + v); else if (cat === 'mag') m.magTime *= 1 + v; break;
+      case 'as': if (cat === 'mag') m.magTime /= 1 + v; else { m.melTime /= 1 + v; m.shotTime /= 1 + v; } break;
+      case 'dl': if (cat === 'wpn') typeDelay(1 + v); else if (cat === 'arm') { m.melDelay *= 1 + v; m.shotDelay *= 1 + v; } else m.magDelay *= 1 + v; break;
+      case 'aw': m.magWait *= 1 + v; break;
       case 'ws': if (K.type === 'rng') m.shotSpd *= 1 + v; break;
-      case 'mc': m.sp *= 1 - v / 2; break;
+      case 'mc': m.mpCost *= 1 + v; break;
       case 'ms': m.spd *= 1 + v / 3; break;
-      case 'ac': m.spd *= 1 + v / 9; break;
-      case 'bc': m.dashCd *= 1 + v / 1.5; break;
-      case 'br': m.dashCd /= 1 + v / 1.5; break;
+      case 'ac': m.accel *= 1 + v; break;
+      case 'bc': m.bpCost *= 1 + v; break;
+      case 'br': m.bpReg *= 1 + v; break;
       case 'hr': m.regen += v * 100 / 60; break;
-      case 'mr': m.sp *= 1 + v / 2; break;
-      case 'dt': m.takenMel *= 1 - v / 3; m.takenRng *= 1 - v / 3; break;
-      case 'et': m.dashInv *= 1 + v; break;
+      case 'mr': m.mpReg *= 1 + v; break;
+      case 'dt': m.guardDur *= 1 + v; break;
+      case 'et': m.guardRec *= 1 - v; break;
       case 'vr': m.kbTaken *= 1 + v / 2; break;
     }
   }
-  // 第一格被動
   const sk = c.s1;
   if (isPass(sk)) {
     const x = sk.v * c.lv / 100;
     switch (sk.id) {
-      case 'dmgUp': typeDmg(1 + x); break; case 'dmgDn': typeDmg(1 - x); break; case 'timeDn': typeCd(1 - x); break;
-      case 'kbUp': m.kbDeal *= 1 + x; break; case 'mcDn': m.sp *= 1 + x / 2; break;
+      case 'dmgUp': typeDmg(1 + x); break; case 'dmgDn': typeDmg(1 - x); break; case 'timeDn': typeTime(1 - x); break;
+      case 'kbUp': m.kbDeal *= 1 + x; break; case 'mcDn': m.mpCost *= 1 - x; break;
       case 'takenDn': m.takenMel *= 1 - x; m.takenRng *= 1 - x; break; case 'takenUp': m.takenMel *= 1 + x; m.takenRng *= 1 + x; break;
       case 'kbTakenDn': m.kbTaken *= 1 - x; break; case 'hurtDn': m.ccTaken *= 1 - x; break;
       case 'hpReg': m.regen += sk.v * c.lv / 30; break; case 'hpRegDn': m.regen -= sk.v * c.lv / 30; break;
-      case 'mpReg': m.sp *= 1 + x; break; case 'bpReg': m.dashCd *= 1 - x; break;
-      case 'accel': m.spd *= 1 + x / 4; break; case 'maxSpd': m.spd *= 1 + x / 3; break; case 'maxSpdDn': m.spd *= 1 - x / 3; break;
-      case 'bpDn': m.dashCd *= 1 - x / 2; break;
+      case 'mpReg': m.mpReg *= 1 + x; break; case 'bpReg': m.bpReg *= 1 + x; break;
+      case 'accel': m.accel *= 1 + x; break; case 'maxSpd': m.spd *= 1 + x / 3; break; case 'maxSpdDn': m.spd *= 1 - x / 3; break;
+      case 'bpDn': m.bpCost *= 1 - x; break;
     }
   }
+  if (c.k === 'magic') m.magic = { el: c.el, lv: c.lv };
   for (const s of [c.s1, c.s2]) if (s && FXD[s.id]) m.fx.push({ id: s.id, v: s.v, ch: s.ch, src: cat, type: K.type || c.k });
 }
 function equipMods(cards) {
   const m = MODS0();
   for (const c of cards) cardStatMods(m, c);
-  m.melCd = Math.max(0.4, m.melCd); m.shotCd = Math.max(0.4, m.shotCd); m.dashCd = clamp(m.dashCd, 0.4, 2);
-  m.kbTaken = clamp(m.kbTaken, 0.15, 2); m.ccTaken = clamp(m.ccTaken, 0.3, 1.5); m.sp = clamp(m.sp, 0.3, 3);
-  m.spd = clamp(m.spd, 0.7, 1.6); m.takenMel = clamp(m.takenMel, 0.4, 1.5); m.takenRng = clamp(m.takenRng, 0.4, 1.5); m.regen = Math.max(0, m.regen);
-  m.shotSpd = clamp(m.shotSpd, 0.6, 1.8);
+  for (const k of ['melTime', 'shotTime', 'magTime', 'melDelay', 'shotDelay', 'magDelay', 'magWait']) m[k] = clamp(m[k], 0.4, 2.5);
+  m.mpCost = clamp(m.mpCost, 0.3, 2); m.bpCost = clamp(m.bpCost, 0.3, 2); m.mpReg = clamp(m.mpReg, 0.4, 3); m.bpReg = clamp(m.bpReg, 0.4, 3);
+  m.kbTaken = clamp(m.kbTaken, 0.15, 2); m.ccTaken = clamp(m.ccTaken, 0.3, 1.5); m.guardDur = clamp(m.guardDur, 0.5, 3); m.guardRec = clamp(m.guardRec, 0.5, 2.5);
+  m.spd = clamp(m.spd, 0.7, 1.6); m.accel = clamp(m.accel, 0.5, 2.5); m.takenMel = clamp(m.takenMel, 0.4, 1.5); m.takenRng = clamp(m.takenRng, 0.4, 1.5);
+  m.regen = Math.max(0, m.regen); m.shotSpd = clamp(m.shotSpd, 0.6, 1.8);
   return m;
 }
 // 開波擲發動
@@ -742,6 +762,8 @@ function sfx(n, k) {
     case 'click': tone(880, 660, 0.04, 'triangle', 0.08); break;
     case 'heal': tone(520, 1040, 0.3, 'sine', 0.1); break;
     case 'dash': noise(0.16, 0.25, 'bandpass', 900, 0, 0.6); break;
+    case 'guard': sweep(0.12, 0.25, 1800, 700); break;
+    case 'block': tone(1250, 900, 0.09, 'square', 0.09); noise(0.07, 0.4, 'bandpass', 3200, 0, 2); tone(160, 90, 0.08, 'sine', 0.35); break;
     case 'freeze': tone(1800, 2600, 0.2, 'triangle', 0.06); noise(0.2, 0.15, 'highpass', 4000); break;
     case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.3, 'triangle', 0.12, i * 0.12)); break;
     case 'lose': [440, 392, 349, 262].forEach((f, i) => tone(f, f, 0.35, 'triangle', 0.1, i * 0.18)); break;
@@ -888,7 +910,7 @@ function addFighter(def, team, x, y, o = {}) {
   const isMon = !!def.mon;
   const hpMax = Math.round((def.hp || 100) * mods.hp * (o.player || isMon ? 1 : G.diff.hp) * (o.hpMul || 1));
   const f = { id: G.uid++, def, team, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: def.r || 18, face: o.face || 0, aim: o.face || 0,
-    hp: hpMax, maxHp: hpMax, sp: o.sp || 0, st: {}, cdM: 0, cdS: 0, cdD: 0, dashT: 0, dax: 0, day: 0, atkT: 0,
+    hp: hpMax, maxHp: hpMax, sp: o.sp || 0, st: {}, mp: 100, bp: 100, bpWait: 0, running: false, wantRun: false, turnTo: null, turnHold: 0, shotT: 0, shotMax: 0.33, shotPend: 0, magT: 0, magMax: 0.45, magPend: 0, cdG: 0, guardT: 0, grecT: 0, hitsLeft: 0, hitGap: 0, arcSign: 1, noMpT: 0, cdM: 0, cdS: 0, cdD: 0, dashT: 0, dax: 0, day: 0, atkT: 0,
     inv: 0, stun: 0, slow: 0, frz: 0, flash: 0, swing: 0, swMax: 0.24, mstep: 1, pendHit: 0, combo: 0, comboT: 0, z: 0, vz: 0, downT: 0, hs: 0, hurt: 0, hurtA: 0, recoil: 0, ghostT: 0, dieT: 0, walk: Math.random() * 6, moving: false, armor: 0,
     kills: 0, deaths: 0, dead: false, resp: 0, gone: 0, lastHit: null, lastHitT: -99, player: !!o.player, name: o.name || def.name,
     wantX: 0, wantY: 0, mods, sk: null, skSpd: 1, lives: o.lives || 0, goals: 0, dmgDone: 0, slot: o.slot || 0, spawnT: 0,
@@ -904,6 +926,8 @@ function aiPref(def) {
 }
 const enemy = (a, b) => b !== a && !b.dead && b.team !== a.team;
 const locked = f => f.stun > 0 || f.frz > 0 || f.z > 0 || f.downT > 0;
+const busy = f => f.guardT > 0 || f.grecT > 0 || f.shotPend > 0 || f.magPend > 0;
+const turnRate = f => 3.8 + (f.def.turn || 3) * 0.6; // 原作：每秒轉幾多（弧度）
 
 /* ---------- 每格更新 ---------- */
 function update(dt) {
@@ -970,8 +994,15 @@ function updateFighter(f, dt) {
       else { f.vz = 0; f.downT = 0.42; landFx(f, 1); }
     }
   } else if (f.downT > 0) { f.downT -= dt; if (f.downT <= 0) f.inv = Math.max(f.inv, 0.22); }
-  if (locked(f)) f.pendHit = 0;
+  if (locked(f)) { f.pendHit = 0; f.shotPend = 0; f.magPend = 0; f.guardT = 0; }
   if (f.pendHit > 0) { f.pendHit -= dt; if (f.pendHit <= 0) meleeStrike(f); }
+  f.shotT -= dt; f.magT -= dt; f.cdG -= dt; f.noMpT -= dt; f.turnHold -= dt;
+  if (f.shotPend > 0) { f.shotPend -= dt; if (f.shotPend <= 0) fireShot(f); }
+  if (f.magPend > 0) { f.magPend -= dt; if (f.magPend <= 0) castMagic(f); }
+  if (f.guardT > 0) { f.guardT -= dt; if (f.guardT <= 0) f.grecT = 0.06 * f.mods.guardRec; } else if (f.grecT > 0) f.grecT -= dt;
+  // MP、BP 回復
+  f.mp = Math.min(100, f.mp + 14 * f.mods.mpReg * dt);
+  if (f.bpWait > 0) f.bpWait -= dt; else if (!f.running) f.bp = Math.min(100, f.bp + 18 * f.mods.bpReg * dt);
   if (!G.headless && (f.dashT > 0 || (f.sk && f.sk.id === 'dash'))) {
     f.ghostT -= dt;
     if (f.ghostT <= 0) { f.ghostT = 0.035; G.ghosts.push({ o: Object.assign({}, f, { flash: 0, swing: 0, sk: null }), life: 0.22 }); }
@@ -995,26 +1026,37 @@ function updateFighter(f, dt) {
   if (f.sk) skillTick(f, dt);
   const spd = (f.def.spd || 0) * f.mods.spd * (f.slow > 0 ? 0.6 : 1) * (f.st.haste > 0 ? 1.35 : 1);
   let tvx = 0, tvy = 0;
-  const lockMove = locked(f) || (f.sk && f.sk.lockMove) || f.st.root > 0;
+  const lockMove = locked(f) || (f.sk && f.sk.lockMove) || f.st.root > 0 || f.guardT > 0 || f.grecT > 0;
+  const tank = !f.def.mon;
+  f.running = false;
   if (!lockMove) {
     if (f.dashT > 0) { f.dashT -= dt; tvx = f.dax * spd * 3.1; tvy = f.day * spd * 3.1; }
     else {
       let mx = f.wantX, my = f.wantY;
       if (f.st.reverse > 0) { mx = -mx; my = -my; }
       if (f.st.confuse > 0) { const a = f.id * 1.7 + Math.floor(G.t * 2.5) * 2.3; mx = Math.cos(a); my = Math.sin(a); }
-      const m = hyp(mx, my);
-      if (m > 1) { mx /= m; my /= m; }
-      tvx = mx * spd * f.skSpd; tvy = my * spd * f.skSpd;
+      let m = hyp(mx, my);
+      if (m > 1) { mx /= m; my /= m; m = 1; }
+      if (tank) {
+        // 原作：轉身要時間（出招、防禦嗰陣唔轉得），只可以向前行
+        const hd = f.turnHold > 0 && f.turnTo !== null ? f.turnTo : m > 0.15 ? Math.atan2(my, mx) : null;
+        if (hd !== null && f.swing <= 0 && !busy(f)) { const r = turnRate(f) * dt; f.face += clamp(angDiff(f.face, hd), -r, r); }
+        const k = m > 0.05 ? Math.max(0, Math.cos(angDiff(f.face, Math.atan2(my, mx)))) : 0;
+        f.running = f.wantRun && f.bp > 1 && k > 0.6 && !(f.st.noDash > 0) && !f.sk;
+        if (f.running) { f.bp = Math.max(0, f.bp - 22 * f.mods.bpCost * dt); f.bpWait = 0.4; }
+        const sp = (f.running ? spd : spd / 1.65) * f.skSpd * m * k;
+        tvx = Math.cos(f.face) * sp; tvy = Math.sin(f.face) * sp;
+      } else { tvx = mx * spd * f.skSpd; tvy = my * spd * f.skSpd; }
     }
   }
-  const acc = f.dashT > 0 ? 1 : 1 - Math.exp(-dt * 14);
+  const acc = f.dashT > 0 ? 1 : 1 - Math.exp(-dt * (tank ? (7 + (f.def.acc || 3) * 2) * f.mods.accel : 14));
   f.vx += (tvx - f.vx) * acc; f.vy += (tvy - f.vy) * acc;
   const kd = Math.exp(-dt * (f.z > 0 ? 3.6 : 6.5)); f.kx *= kd; f.ky *= kd;
   moveWithWalls(f, (f.vx + f.kx) * dt, (f.vy + f.ky) * dt);
   const sp2 = f.vx * f.vx + f.vy * f.vy;
   f.moving = sp2 > 500;
   if (f.moving) f.walk += dt * Math.sqrt(sp2) * 0.055;
-  if (f.atkT <= 0 && f.moving && f.dashT <= 0 && !lockMove) f.face = Math.atan2(f.vy, f.vx);
+  if (!tank && f.atkT <= 0 && f.moving && f.dashT <= 0 && !lockMove) f.face = Math.atan2(f.vy, f.vx);
 }
 
 function moveWithWalls(f, dx, dy) {
@@ -1076,35 +1118,42 @@ function collideFighters() {
 }
 
 /* ---------- 玩家操控 ---------- */
-const IN = { jx: 0, jy: 0, kx: 0, ky: 0, atk: false, shot: false, skillQ: false, dashQ: false, mouse: false, msx: 0, msy: 0, mt: 0, kAtk: false, kShot: false };
+const IN = { jx: 0, jy: 0, atk: false, shot: false, guard: false, skillQ: false, magicQ: false, kTurn: 0, kFwd: 0, kRun: false, kAtk: false, kShot: false, kGuard: false };
 function controlPlayer(f, dt) {
-  let mx = IN.jx + IN.kx, my = IN.jy + IN.ky;
+  let mx = IN.jx, my = IN.jy;
+  const jm = hyp(mx, my);
+  if (jm > 1) { mx /= jm; my /= jm; }
+  if (IN.kTurn || IN.kFwd) {
+    // 鍵盤（原作鍵位）：←→ 轉身、↑ 前進
+    if (!busy(f) && f.swing <= 0 && !locked(f)) f.face += IN.kTurn * turnRate(f) * dt;
+    mx = Math.cos(f.face) * IN.kFwd; my = Math.sin(f.face) * IN.kFwd;
+  }
   const m = hyp(mx, my);
-  if (m > 1) { mx /= m; my /= m; }
   f.wantX = m > 0.12 ? mx : 0; f.wantY = m > 0.12 ? my : 0;
-  let base = m > 0.25 ? Math.atan2(my, mx) : f.face;
-  const useMouse = IN.mouse && performance.now() - IN.mt < 4000;
-  if (useMouse) { const [wx, wy] = screenToWorld(IN.msx, IN.msy); base = Math.atan2(wy - (f.y - 20), wx - f.x); }
-  let aim = base;
+  f.wantRun = IN.kRun || jm > 0.85; // 搖桿推到盡就跑
   const nearBall = G.ball && hyp(G.ball.x - f.x, G.ball.y - f.y) < melOf(f.def).range + 40;
-  if (S.set.assist && !useMouse && !nearBall) aim = assistAim(f, base);
-  f.aim = aim;
+  f.aim = S.set.assist && !nearBall ? assistAim(f, f.face, 0.35) : f.face;
+  if (IN.guard || IN.kGuard) tryGuard(f);
   if (IN.atk || IN.kAtk) tryMelee(f);
   if (IN.shot || IN.kShot) tryShoot(f);
   if (IN.skillQ) { IN.skillQ = false; trySkill(f); }
-  if (IN.dashQ) {
-    IN.dashQ = false;
-    if (m > 0.25) tryDash(f, mx / m, my / m); else tryDash(f, Math.cos(f.face), Math.sin(f.face));
-  }
+  if (IN.magicQ) { IN.magicQ = false; tryMagic(f); }
 }
-function assistAim(f, base) {
+// 電腦：要轉到對準先出到招
+function aligned(f) {
+  if (f.player || f.def.mon) return true;
+  if (Math.abs(angDiff(f.face, f.aim)) <= 0.35) return true;
+  f.turnTo = f.aim; f.turnHold = 0.35;
+  return false;
+}
+function assistAim(f, base, maxA = 0.75) {
   let best = null, bs = 1e9;
   for (const t of G.fighters) {
     if (!enemy(f, t)) continue;
     const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy);
     if (d > 560) continue;
     const ad = Math.abs(angDiff(base, Math.atan2(dy, dx)));
-    if (ad > 0.75) continue;
+    if (ad > maxA || (t.st && t.st.cloak > 0)) continue;
     const sc = ad * 320 + d * 0.45;
     if (sc < bs) { bs = sc; best = t; }
   }
@@ -1115,34 +1164,32 @@ function assistAim(f, base) {
 
 /* ---------- 攻擊 ---------- */
 function tryMelee(f) {
-  if (f.cdM > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || f.pendHit > 0 || f.st.noMelee > 0) return false;
-  const m = melOf(f.def);
-  if (f.comboT > 0) f.combo++; else f.combo = 1;
-  f.comboT = 0.85;
-  const fin = f.combo >= 3; if (fin) f.combo = 0;
-  f.fin = fin; f.mstep = fin ? 3 : f.combo;
-  f.cdM = m.cd * (fin ? 1.25 : 1) * f.mods.melCd * (f.st.slowAtk > 0 ? 1.5 : 1);
-  f.swMax = fin ? 0.34 : 0.24; f.swing = f.swMax; f.atkT = f.swMax + 0.12; f.face = f.aim;
-  f.pendHit = fin ? 0.15 : 0.085; // 拉刀之後先打中（同刀光對準）
-  sfx(fin ? 'swingFin' : 'swing');
+  if (f.cdM > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || f.pendHit > 0 || f.swing > 0 || busy(f) || f.st.noMelee > 0) return false;
+  if (!aligned(f)) return false;
+  const m = melOf(f.def), T = 0.574 * f.mods.melTime * (f.st.slowAtk > 0 ? 1.5 : 1);
+  f.mstep = f.mstep === 1 ? 2 : 1; f.fin = false;
+  f.swMax = T; f.swing = T; f.atkT = T + 0.1; f.face = f.aim;
+  f.hitsLeft = m.hits || 1; f.pendHit = T * 3 / 7; f.hitGap = T * 2 / 7;
+  f.cdM = T + 0.12 * f.mods.melDelay;
+  sfx('swing');
   return true;
 }
 function meleeStrike(f) {
-  const m = melOf(f.def), fin = f.fin;
-  const lunge = (fin ? 300 : 150) * (f.def.heavy ? 0.5 : 1); // 踏前一步
-  f.kx += Math.cos(f.aim) * lunge; f.ky += Math.sin(f.aim) * lunge;
+  const m = melOf(f.def);
+  // 原作：郁緊出招傷害高啲（最多 +20%）
+  const mv = 1 + 0.2 * Math.min(1, hyp(f.vx, f.vy) / Math.max(1, (f.def.spd || 1) * f.mods.spd));
   let hit = 0;
   for (const t of G.fighters) {
     if (!enemy(f, t)) continue;
     const dx = t.x - f.x, dy = t.y - f.y, d = hyp(dx, dy);
     if (d > m.range + t.r + 6) continue;
     if (d > 10 && Math.abs(angDiff(f.aim, Math.atan2(dy, dx))) > m.arc / 2 + 0.1) continue;
-    damage(t, m.dmg * (fin ? 1.6 : 1), f, f.def.el, { kb: m.kb * (fin ? 1.8 : 1), ka: Math.atan2(dy, dx), melee: true, fin, launch: fin ? 400 : 0 });
+    damage(t, m.dmg * mv, f, f.def.el, { kb: m.kb, ka: Math.atan2(dy, dx), melee: true });
     hit++;
   }
   if (G.ball) kickBall(f, m);
   if (!G.headless && !hit) for (let i = 0; i < 5 * G.q; i++) { const a = f.aim + rand(-m.arc / 2, m.arc / 2), rr = m.range * rand(0.6, 1); part(f.x + Math.cos(a) * rr, f.y + Math.sin(a) * rr, 16, Math.cos(a) * 60, Math.sin(a) * 60, 30, 0.25, 7, EL[f.def.el].c2, true); }
-  if (!G.headless && fin && f.player) { G.zoomP = Math.max(G.zoomP, 0.035); }
+  if (--f.hitsLeft > 0) f.pendHit = f.hitGap;
 }
 function landFx(f, k) {
   if (G.headless) return;
@@ -1155,37 +1202,91 @@ function addFx(k, x, y, z, a, size, col, life) {
   const rays = []; for (let i = 0; i < 8; i++) rays.push([i * TAU / 8 + rand(-0.25, 0.25), rand(0.6, 1.15)]);
   G.fx.push({ k, x, y, z, a, size, col, life, max: life, rays });
 }
+function noMp(f) { if (f.player && f.noMpT <= 0) { f.noMpT = 1; sfx('click'); if (!G.headless) addText(f.x, f.y - 74, 'MP 唔夠', '#7fb2ff', 0.9, 0.8); } }
 function tryShoot(f) {
-  if (f.cdS > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || !f.def.shot || f.st.noShot > 0) return false;
+  if (f.cdS > 0 || locked(f) || (f.sk && f.sk.noAtk) || f.dashT > 0 || !f.def.shot || f.swing > 0 || busy(f) || f.st.noShot > 0) return false;
+  if (!aligned(f)) return false;
+  const cost = (f.def.shot.mp || 10) * f.mods.mpCost;
+  if (f.mp < cost) { noMp(f); return false; }
+  f.mp -= cost;
+  const T = 0.33 * f.mods.shotTime * (f.st.slowAtk > 0 ? 1.5 : 1);
+  f.shotT = T; f.shotMax = T; f.shotPend = T * 0.5; f.atkT = T + 0.1; f.face = f.aim;
+  f.cdS = T + f.def.shot.cd * 0.6 * f.mods.shotDelay;
+  return true;
+}
+function fireShot(f) {
   let s = f.def.shot;
   if (f.mods.shotSpd !== 1) s = Object.assign({}, s, { spd: s.spd * f.mods.shotSpd });
-  f.cdS = s.cd * f.mods.shotCd * (f.st.slowAtk > 0 ? 1.5 : 1); f.atkT = 0.3; f.face = f.aim; f.recoil = 0.1;
-  const pr = spawnProj(f, s, f.aim);
+  f.recoil = 0.1;
+  const shots = [f.aim];
+  let ghost = false;
   // 武器卡：三連射、幽靈射擊
   for (const e of f.mods.fx) {
     if (e.src !== 'wpn' || e.type !== 'rng' || Math.random() * 100 >= e.ch / 2) continue;
-    if (e.id === 'ghost') pr.ghost = true;
-    if (e.id === 'triple') { spawnProj(f, s, f.aim - 0.2).ghost = pr.ghost; spawnProj(f, s, f.aim + 0.2).ghost = pr.ghost; if (!G.headless) addText(f.x, f.y - 70, '三連射', '#fff6c8', 0.9, 0.7); }
+    if (e.id === 'ghost') ghost = true;
+    if (e.id === 'triple') { shots.push(f.aim - 0.2, f.aim + 0.2); if (!G.headless) addText(f.x, f.y - 70, '三連射', '#fff6c8', 0.9, 0.7); }
   }
-  addFx('muzzle', pr.x, pr.y, pr.h, f.aim, 22 + s.r * 1.6, EL[f.def.el].c2, 0.1);
+  // 地雷、拋物線：落點跟前面目標嘅距離
+  let td = null;
+  if (s.prof === 'mine' || s.prof === 'arc') {
+    const tg = f.ai ? f.ai.target : assistTarget(f, f.aim, 520);
+    if (tg && !tg.dead) td = hyp(tg.x + tg.vx * 0.3 - f.x, tg.y + tg.vy * 0.3 - f.y);
+  }
+  let pr = null;
+  for (const a of shots) {
+    const q = spawnProj(f, s, a); q.ghost = ghost; pr = pr || q;
+    if (s.prof === 'mine') { const r = td ? clamp(td, 70, s.range) : s.range; q.x = f.x + Math.cos(a) * r; q.y = f.y + Math.sin(a) * r; q.vx = q.vy = 0; q.h = 4; clampToMap(q); }
+    if (s.prof === 'arc') { q.arc = s.arc * f.arcSign; if (td) { q.range = clamp(td, 120, q.range); q.life = q.max = q.range / s.spd; } }
+  }
+  f.arcSign = -f.arcSign;
+  addFx('muzzle', f.x + Math.cos(f.aim) * (f.r + 4), f.y + Math.sin(f.aim) * (f.r + 4), 18, f.aim, 22 + Math.min(s.r, 12) * 1.6, EL[f.def.el].c2, 0.1);
   sfx('shoot', s.k);
+}
+function clampToMap(q) { q.x = clamp(q.x, 20, G.map.w - 20); q.y = clamp(q.y, 20, G.map.h - 20); }
+// 防禦：原作擋正面攻擊 250ms，之後 60ms 硬直
+function tryGuard(f) {
+  if (f.guardT > 0 || f.grecT > 0 || locked(f) || f.sk || f.swing > 0 || f.shotPend > 0 || f.magPend > 0 || f.bp < 6) return false;
+  f.bp -= 6; f.bpWait = 0.4;
+  f.guardT = 0.25 * f.mods.guardDur;
+  sfx('guard');
+  if (G.mode === 'tut') tutEvent('guard');
   return true;
+}
+// 魔法：要有魔法卡發動咗；用 MP
+function tryMagic(f) {
+  const mg = f.mods.magic;
+  if (!mg) { if (f.player && !G.headless && f.noMpT <= 0) { f.noMpT = 1; addText(f.x, f.y - 74, '冇魔法卡', '#c39bff', 0.9, 0.8); } return false; }
+  if (f.cdG > 0 || locked(f) || f.sk || f.swing > 0 || busy(f) || f.st.noSkill > 0) return false;
+  const cost = 40 * f.mods.mpCost;
+  if (f.mp < cost) { noMp(f); return false; }
+  f.mp -= cost;
+  const T = 0.45 * f.mods.magTime;
+  f.magT = T; f.magMax = T; f.magPend = T * 0.55; f.atkT = T + 0.1; f.face = f.aim;
+  f.cdG = T + 2.2 * f.mods.magWait * f.mods.magDelay;
+  sfx('skill');
+  return true;
+}
+function castMagic(f) {
+  const mg = f.mods.magic; if (!mg) return;
+  const el = mg.el, a = f.aim, dmg = 23 * f.mods.mag;
+  if (!G.headless) addText(f.x, f.y - 76, EL[el].name + '魔法', EL[el].c2, 1, 0.8);
+  if (el === 'fire') { const q = spawnProj(f, { k: 'fireball', dmg, spd: 480, r: 15, life: 0.9, kb: 200 }, a, { el }); q.magic = true; q.boom = 70; }
+  else if (el === 'water') { for (const o of [-0.25, 0, 0.25]) { const q = spawnProj(f, { k: 'bubble', dmg: dmg * 0.55, spd: 470, r: 13, life: 0.9, slow: 1.6 }, a + o, { el }); q.magic = true; } }
+  else if (el === 'wind') { const q = spawnProj(f, { k: 'blade', dmg: dmg * 0.85, spd: 900, r: 14, life: 0.7, pierce: true, kb: 160 }, a, { el }); q.magic = true; }
+  else {
+    for (const t of G.fighters) if (enemy(f, t) && hyp(t.x - f.x, t.y - f.y) < 130 + t.r) damage(t, dmg, f, 'earth', { kb: 260, ka: Math.atan2(t.y - f.y, t.x - f.x), stun: 0.6, magic: true });
+    addZone({ k: 'ring', x: f.x, y: f.y, r: 140, t: 0.45, max: 0.45, col: EL.earth.c2 });
+    if (!G.headless) { sfx('boom'); G.shake = Math.max(G.shake, 6); }
+  }
 }
 function spawnProj(f, s, ang, o = {}) {
   const ca = Math.cos(ang), sa = Math.sin(ang);
   const p = { x: f.x + ca * (f.r + 4), y: f.y + sa * (f.r + 4), vx: ca * s.spd, vy: sa * s.spd, r: s.r, dmg: s.dmg, k: s.k, life: s.life, max: s.life, skill: !!s.skill,
+    prof: s.prof || '', dir: ang, dist: 0, range: s.spd * s.life, arc: 0, steer: s.steer || 0, arm: s.arm || 0, ox: 0, oy: 0,
     owner: f, team: f.team, el: o.el !== undefined ? o.el : f.def.el, slow: s.slow || 0, frz: s.frz || 0, stun: s.stun || 0, kb: s.kb || 90, pierce: !!s.pierce, hit: [], ang, spin: 0, h: s.h || 18 };
+  p.ox = p.x; p.oy = p.y;
   G.projs.push(p);
   return p;
-}
-function tryDash(f, dx, dy) {
-  if (f.cdD > 0 || locked(f) || f.sk || f.dashT > 0 || f.st.noDash > 0) return false;
-  const m = hyp(dx, dy) || 1;
-  f.dax = dx / m; f.day = dy / m; f.dashT = 0.17; f.cdD = 1.1 * f.mods.dashCd; f.inv = Math.max(f.inv, 0.16 * f.mods.dashInv); f.face = Math.atan2(f.day, f.dax);
-  sfx('dash');
-  if (!G.headless) for (let i = 0; i < 8 * G.q; i++) part(f.x + rand(-10, 10), f.y + rand(-6, 6), rand(2, 14), -f.dax * rand(40, 120), -f.day * rand(40, 120), 0, 0.35, rand(5, 9), '#ffffff', false, 0.5);
-  if (G.mode === 'tut') tutEvent('dash');
-  return true;
 }
 
 function damage(t, amt, src, el, o = {}) {
@@ -1193,10 +1294,20 @@ function damage(t, amt, src, el, o = {}) {
   const em = elemMul(el, t.def.el);
   let d = amt * em;
   if (src) {
-    d *= o.melee ? src.mods.mel : o.skill ? src.mods.skill : src.mods.shot;
+    d *= o.melee ? src.mods.mel : o.skill ? src.mods.skill : o.magic ? 1 : src.mods.shot;
     if (o.melee && !o.reflect) for (const e of src.mods.fx) if (e.src === 'wpn' && (e.id === 'ignoreDef' || e.id === 'knock') && Math.random() * 100 < e.ch / 2) o[e.id] = true;
     if (!src.player && !src.def.mon) d *= G.diff.dmg;
     if (src.def.mon && src.def.mon !== 'dummy') d *= G.monDmg || 1;
+  }
+  // 防禦：擋正面嘅近攻、遠攻、魔法（忽略防禦擋唔到）
+  if (t.guardT > 0 && (o.melee || o.shot || o.magic) && !o.ignoreDef) {
+    const ka0 = o.ka !== undefined ? o.ka : (src ? Math.atan2(t.y - src.y, t.x - src.x) : 0);
+    if (Math.abs(angDiff(t.face, ka0 + Math.PI)) < 1.25) {
+      t.kx += Math.cos(ka0) * 70; t.ky += Math.sin(ka0) * 70;
+      if (!G.headless) { addText(t.x, t.y - 60, '防禦', '#9be0ff', 1, 0.7); addFx('guard', t.x + Math.cos(t.face) * 16, t.y + Math.sin(t.face) * 10, 24, t.face, 46, '#9be0ff', 0.22); sfx('block'); }
+      if (src && o.melee) src.hs = Math.max(src.hs, 0.08);
+      return 0;
+    }
   }
   if (!o.ignoreDef) d *= o.melee ? t.mods.takenMel : t.mods.takenRng;
   if (t.st.defDn > 0) d *= 1.5;
@@ -1250,7 +1361,7 @@ function damage(t, amt, src, el, o = {}) {
 function cardProcHit(src, t, o) {
   for (const e of src.mods.fx) {
     if (!ATK_FX.includes(e.id)) continue;
-    if (e.src === 'wpn' ? !((o.melee && e.type === 'mel') || (o.shot && e.type === 'rng')) : e.src === 'mag' ? !o.skill : true) continue;
+    if (e.src === 'wpn' ? !((o.melee && e.type === 'mel') || (o.shot && e.type === 'rng')) : e.src === 'mag' ? !o.magic : true) continue;
     if (Math.random() * 100 < e.ch / 2) applyStatus(t, e.id, e.v, src);
   }
 }
@@ -1334,7 +1445,7 @@ function respawn(f) {
     p = al ? { x: al.x + rand(-40, 40), y: al.y + rand(-40, 40) } : { x: G.map.w / 2, y: G.map.h / 2 };
   }
   f.x = p.x; f.y = p.y; resolveStatic(f);
-  f.dead = false; f.hp = f.maxHp; f.inv = 1.6; f.sp = f.sp * 0.5; f.spawnT = 0.5; f.lastHit = null; f.z = f.vz = f.downT = f.hs = f.pendHit = f.dieT = 0; f.st = {};
+  f.dead = false; f.hp = f.maxHp; f.inv = 1.6; f.sp = f.sp * 0.5; f.spawnT = 0.5; f.lastHit = null; f.z = f.vz = f.downT = f.hs = f.pendHit = f.dieT = 0; f.st = {}; f.mp = f.bp = 100; f.shotPend = f.magPend = f.guardT = f.grecT = 0;
   if (!G.headless) for (let i = 0; i < 14 * G.q; i++) part(f.x + rand(-16, 16), f.y + rand(-8, 8), rand(0, 10), 0, 0, rand(80, 200), rand(0.5, 0.9), rand(4, 8), EL[f.def.el].c2, true, 0);
 }
 function addFeed(k, t) {
@@ -1347,7 +1458,8 @@ function addFeed(k, t) {
 
 /* ---------- 技能 ---------- */
 function trySkill(f) {
-  if (f.sp < 100 || locked(f) || f.sk || f.dead || f.dashT > 0 || f.st.noSkill > 0) return false;
+  if (f.sp < 100 || locked(f) || f.sk || f.dead || f.dashT > 0 || f.swing > 0 || busy(f) || f.st.noSkill > 0) return false;
+  if (['lance', 'dash', 'tornado', 'spikes'].includes(f.def.sk.id) && !aligned(f)) return false;
   f.sp = 0; f.atkT = 0.45; f.face = f.aim;
   sfx('skill');
   const id = f.def.sk.id, a = f.aim, ca = Math.cos(a), sa = Math.sin(a);
@@ -1436,11 +1548,23 @@ function updateProjs(dt) {
   const M = G.map;
   for (const p of G.projs) {
     p.life -= dt; p.spin += dt * 12;
-    const sp = hyp(p.vx, p.vy), steps = Math.max(1, Math.ceil(sp * dt / Math.max(6, p.r)));
+    if (p.prof === 'steer') {
+      // 追蹤：轉向前面最近嘅敵人
+      let best = null, bd = 1e9;
+      for (const t of G.fighters) { if (t.dead || t.team === p.team || (t.st && t.st.cloak > 0)) continue; const d = hyp(t.x - p.x, t.y - p.y), ad = Math.abs(angDiff(p.dir, Math.atan2(t.y - p.y, t.x - p.x))); if (ad < 1.4 && d < bd) { bd = d; best = t; } }
+      if (best) { const w = Math.atan2(best.y - p.y, best.x - p.x), r = p.steer * dt; p.dir += clamp(angDiff(p.dir, w), -r, r); const v = hyp(p.vx, p.vy); p.vx = Math.cos(p.dir) * v; p.vy = Math.sin(p.dir) * v; }
+    }
+    if (p.prof === 'mine' && p.max - p.life < p.arm) continue; // 地雷：放低之後等一陣先生效
+    const sp = p.prof === 'mine' ? 0 : hyp(p.vx, p.vy), steps = Math.max(1, Math.ceil(sp * dt / Math.max(6, p.r)));
     for (let s = 0; s < steps && p.life > 0; s++) {
-      p.x += p.vx * dt / steps; p.y += p.vy * dt / steps;
+      if (p.prof === 'arc') {
+        const v = p.range / p.max; p.dist += v * dt / steps;
+        const off = Math.sin(Math.PI * Math.min(1, p.dist / p.range)) * p.arc;
+        const nx = p.ox + Math.cos(p.dir) * p.dist - Math.sin(p.dir) * off, ny = p.oy + Math.sin(p.dir) * p.dist + Math.cos(p.dir) * off;
+        p.vx = (nx - p.x) / (dt / steps); p.vy = (ny - p.y) / (dt / steps); p.x = nx; p.y = ny;
+      } else if (p.prof !== 'mine') { p.x += p.vx * dt / steps; p.y += p.vy * dt / steps; }
       if (p.x < -20 || p.y < -20 || p.x > M.w + 20 || p.y > M.h + 20) { p.life = 0; break; }
-      if (p.k !== 'lance' && !p.ghost) {
+      if (p.k !== 'lance' && !p.ghost && p.prof !== 'mine') {
         let blocked = false;
         for (const o of M.obs) if (hyp(p.x - o.x, p.y - o.y) < o.r + p.r * 0.6) { blocked = true; break; }
         if (blocked) { p.life = 0; projPop(p); break; }
@@ -1450,11 +1574,11 @@ function updateProjs(dt) {
         if (t.def.fly && p.h < 10) continue;
         if (hyp(t.x - p.x, t.y - p.y) < t.r + p.r) {
           p.hit.push(t.id);
-          damage(t, p.dmg, p.owner, p.el, { kb: p.kb, ka: Math.atan2(p.vy, p.vx), slow: p.slow, frz: p.frz, stun: p.stun, skill: p.skill, shot: !p.skill });
+          damage(t, p.dmg, p.owner, p.el, { kb: p.kb, ka: p.prof === 'mine' ? Math.atan2(t.y - p.y, t.x - p.x) : Math.atan2(p.vy, p.vx), slow: p.slow, frz: p.frz, stun: p.stun, skill: p.skill, magic: p.magic, shot: !p.skill && !p.magic });
           if (!p.pierce) { p.life = 0; projPop(p); break; }
         }
       }
-      if (p.life > 0 && G.ball && hyp(G.ball.x - p.x, G.ball.y - p.y) < G.ball.r + p.r && !p.hit.includes('ball')) {
+      if (p.life > 0 && sp > 0 && G.ball && hyp(G.ball.x - p.x, G.ball.y - p.y) < G.ball.r + p.r && !p.hit.includes('ball')) {
         p.hit.push('ball');
         const k = p.k === 'lance' ? 520 : p.k === 'rock' ? 380 : 260;
         G.ball.vx += p.vx / sp * k; G.ball.vy += p.vy / sp * k; G.ball.last = p.owner;
@@ -1467,9 +1591,17 @@ function updateProjs(dt) {
       part(p.x, p.y, p.h, rand(-20, 20), rand(-20, 20), 0, 0.25, p.r * 0.8, c, true, 0);
     }
   }
+  for (const p of G.projs) if (p.life <= 0 && p.boom && !p.boomed) projPop(p);
   G.projs = G.projs.filter(p => p.life > 0);
 }
 function projPop(p) {
+  if (p.boom && !p.boomed) {
+    // 火魔法：爆開打範圍
+    p.boomed = true;
+    for (const t of G.fighters) if (!t.dead && t.team !== p.team && !p.hit.includes(t.id) && hyp(t.x - p.x, t.y - p.y) < p.boom + t.r) damage(t, p.dmg * 0.7, p.owner, p.el, { kb: 220, ka: Math.atan2(t.y - p.y, t.x - p.x), magic: true });
+    addZone({ k: 'boom', x: p.x, y: p.y, r: p.boom, t: 0.45, max: 0.45, col: '#ff7a3a' });
+    if (!G.headless) { sfx('boom'); G.shake = Math.max(G.shake, 4); }
+  }
   if (G.headless) return;
   const c = p.el ? EL[p.el].c2 : '#c39bff';
   for (let i = 0; i < 6 * G.q; i++) part(p.x, p.y, p.h, rand(-120, 120), rand(-120, 120), rand(20, 120), rand(0.2, 0.4), rand(3, 7), c, true);
@@ -1588,25 +1720,31 @@ function steerAvoid(f, mx, my) {
   if (f.y < e) my += (e - f.y) / e * 1.5; if (f.y > M.h - e) my -= (f.y - (M.h - e)) / e * 1.5;
   return [mx, my];
 }
-function aiDodge(f) {
-  if (f.cdD > 0 || f.sk) return false;
+function aiDodge(f, dt) {
+  if (f.sk) return false;
+  // 遠攻飛過嚟：正面就防禦
   for (const p of G.projs) {
     if (p.team === f.team || f.ai.seen.has(p)) continue;
     const dx = f.x - p.x, dy = f.y - p.y, d = hyp(dx, dy);
-    if (d > 170) continue;
+    if (d > 150) continue;
     const sp = hyp(p.vx, p.vy) || 1, ux = p.vx / sp, uy = p.vy / sp;
     const along = dx * ux + dy * uy; if (along < 0) continue;
-    const perp = Math.abs(dx * uy - dy * ux);
-    if (perp > f.r + p.r + 8) continue;
+    if (Math.abs(dx * uy - dy * ux) > f.r + p.r + 8) continue;
     f.ai.seen.add(p);
-    if (Math.random() < G.diff.dodge) { const s = (dx * uy - dy * ux) > 0 ? 1 : -1; return tryDash(f, uy * s, -ux * s); }
+    if (Math.random() < G.diff.dodge && Math.abs(angDiff(f.face, Math.atan2(-uy, -ux))) < 1.1) return tryGuard(f);
+  }
+  // 近身敵人揮緊刀
+  for (const e of G.fighters) {
+    if (!enemy(f, e) || e.pendHit <= 0) continue;
+    if (hyp(e.x - f.x, e.y - f.y) > melOf(e.def).range + f.r + 20) continue;
+    if (Math.abs(angDiff(f.face, Math.atan2(e.y - f.y, e.x - f.x))) < 1.1 && Math.random() < dt * 8 * G.diff.dodge) return tryGuard(f);
   }
   // 地上有預告圈就走開
   for (const z of G.zones) {
     if (z.delay > 0 && z.owner && z.owner.team !== f.team && hyp(f.x - z.x, f.y - z.y) < z.r + f.r) {
       if (f.ai.seen.has(z)) continue;
       f.ai.seen.add(z);
-      if (Math.random() < G.diff.dodge * 1.5) { const a = Math.atan2(f.y - z.y, f.x - z.x); return tryDash(f, Math.cos(a), Math.sin(a)); }
+      if (Math.random() < G.diff.dodge * 1.5) { const a = Math.atan2(f.y - z.y, f.x - z.x); f.ai.flee = { a, t: 0.7 }; }
     }
   }
   if (f.ai.seen.size > 60) f.ai.seen.clear();
@@ -1651,19 +1789,26 @@ function aiFighter(f, dt) {
   } else {
     ai.wander += rand(-1, 1) * dt; mx = Math.cos(ai.wander) * 0.5; my = Math.sin(ai.wander) * 0.5;
   }
+  if (ai.flee && ai.flee.t > 0) { ai.flee.t -= dt; mx = Math.cos(ai.flee.a); my = Math.sin(ai.flee.a); }
   [mx, my] = steerAvoid(f, mx, my);
   const m = hyp(mx, my); if (m > 1) { mx /= m; my /= m; }
   f.wantX = mx; f.wantY = my;
+  f.wantRun = !!(ai.flee && ai.flee.t > 0);
   if (!tg || tg.dead) return;
   const dx = tg.x - f.x, dy = tg.y - f.y, d = hyp(dx, dy);
   const lead = f.def.shot ? d / f.def.shot.spd * D.lead : 0;
   f.aim = Math.atan2(tg.y + tg.vy * lead - f.y, tg.x + tg.vx * lead - f.x) + ai.err;
-  aiDodge(f);
-  if (f.sp >= 100 && aiSkillOK(f, tg, d) && Math.random() < dt * 2.5 * D.skill) { trySkill(f); return; }
   const mr = melOf(f.def).range + tg.r;
+  const range = f.def.shot && f.def.shot.prof === 'mine' ? f.def.shot.range + 40 : shotRange(f.def) * 0.95;
+  const canShoot = f.mp >= (f.def.shot.mp || 10) * f.mods.mpCost && d < range && losClear(f.x, f.y, tg.x, tg.y);
+  const engage = d < mr + 50 || (canShoot && (!f.def.mel || d > 160));
+  // 原作：要轉身對準目標；追人就跑
+  if (engage) { f.turnTo = f.aim; f.turnHold = 0.15; }
+  else if (d > 220 && f.bp > 25) f.wantRun = true;
+  aiDodge(f, dt);
+  if (f.sp >= 100 && aiSkillOK(f, tg, d) && Math.random() < dt * 2.5 * D.skill) { trySkill(f); return; }
   if (d < mr + 4) tryMelee(f);
-  else if (f.cdS <= 0 && d < shotRange(f.def) * 0.95 && Math.random() < dt * D.fire * (f.def.mel ? 1 : 1.5) && losClear(f.x, f.y, tg.x, tg.y)) tryShoot(f);
-  if (f.def.mel && d > 160 && d < 300 && Math.random() < dt * 0.3 * D.skill) tryDash(f, dx / d, dy / d);
+  else if (canShoot && f.cdS <= 0 && Math.random() < dt * D.fire * (f.def.mel ? 1 : 1.5)) tryShoot(f);
 }
 
 /* ---------- 足球 ---------- */
@@ -1764,7 +1909,9 @@ function aiSoccer(f, dt) {
       const px = -gy, py = gx, sg = ((f.x - bx) * px + (f.y - by) * py) > 0 ? 1 : -1;
       goal = { x: bx - gx * 38 + px * sg * 44, y: by - gy * 38 + py * sg * 44 };
     } else goal = { x: bx - gx * 6, y: by - gy * 6 };
+    if (dB < mr + b.r + 30) { f.turnTo = Math.atan2(tgy - b.y, tgx - b.x); f.turnHold = 0.15; }
     if (dB < mr + b.r + 2 && side < 4) { f.aim = Math.atan2(tgy - b.y, tgx - b.x) + ai.err; tryMelee(f); }
+    f.wantRun = dB > 200;
   } else if (ai.role === 'def') {
     goal = { x: lerp(owx, bx, 0.3), y: lerp(M.h / 2, by, 0.5) };
   } else {
@@ -1783,7 +1930,7 @@ function aiSoccer(f, dt) {
     else if (Math.random() < dt * D.fire * 0.35 && dB > 120) { f.aim = Math.atan2(en.y - f.y, en.x - f.x) + ai.err; tryShoot(f); }
   }
   if (f.def.sk.id === 'heal' && f.sp >= 100 && aiSkillOK(f, en, 0)) trySkill(f);
-  aiDodge(f);
+  aiDodge(f, dt);
 }
 
 /* ---------- 生存模式 ---------- */
@@ -1943,7 +2090,8 @@ function computeReward() {
 /* ============================================================
    畫面
    ============================================================ */
-const cv = $('#cv'), ctx = cv.getContext('2d');
+const cv = $('#cv');
+let ctx = cv.getContext('2d'); // 匯出範本時會暫時換去另一張畫布
 let W = 0, H = 0, DPR = 1;
 const cam = { x: 0, y: 0, z: 1 };
 
@@ -2109,7 +2257,238 @@ function drawObs(o) {
 }
 
 /* ---------- 角色 ---------- */
+function artTemplate(id) {
+  const slot = ART_SLOTS().find(x => x.id === id), CELL = id === 'boss' ? 192 : id === 'golem' ? 128 : 96;
+  const kind = slot.kind;
+  const savePack = ART.packs[id], saveFx = ART.fx, saveNow = NOW, saveCtx = ctx;
+  delete ART.packs[id]; if (id === 'fx') ART.fx = null; // 一定用內置畫法
+  const rows = []; let atlas;
+  if (kind === 'fx') {
+    const list = [['spark', 6, 60, 'lighter', true], ['slash', 4, 60, 'lighter', true], ['ring', 6, 90, 'lighter', false], ['muzzle', 3, 30, 'lighter', false], ['guard', 4, 46, 'lighter', true], ['boom', 6, 120, 'lighter', false],
+      ['meteor', 1, 26, 'normal', false], ['tornado', 6, 190, 'normal', false], ['spike', 6, 80, 'normal', false],
+      ...['fireball', 'flame', 'bubble', 'needle', 'blade', 'whirl', 'rock', 'thorn', 'lance', 'mon', 'mine'].map(k => ['shot_' + k, 4, 0, 'normal', true])];
+    atlas = { id, image: 'sheet.png', actions: {} };
+    const CF = 160, cols = 6, cv2 = document.createElement('canvas'); cv2.width = cols * CF; cv2.height = list.length * CF;
+    const FSC = { ring: 0.7, boom: 0.5, tornado: 0.8 }, FOY = { tornado: 40, spike: 20 };
+    ctx = cv2.getContext('2d');
+    list.forEach(([name, n, size, blend, rotate], row) => {
+      const frames = [];
+      for (let i = 0; i < n; i++) {
+        const cx = i * CF + CF / 2, cy = row * CF + CF / 2, q = (i + 0.5) / n;
+        ctx.save(); ctx.beginPath(); ctx.rect(i * CF, row * CF, CF, CF); ctx.clip();
+        const sc = FSC[name] || 1;
+        ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+        if (name.startsWith('shot_')) {
+          const k = name.slice(5), pr = { x: cx, y: cy + 18, h: 18, r: k === 'lance' ? 16 : k === 'mine' ? 14 : 9, vx: 1, vy: 0, k: k === 'mine' ? 'thorn' : k, el: k === 'mon' ? null : { fireball: 'fire', flame: 'fire', bubble: 'water', needle: 'water', lance: 'water', blade: 'wind', whirl: 'wind', rock: 'earth', thorn: 'earth', mine: 'earth' }[k], spin: i * 0.8, prof: '' };
+          drawProj(pr);
+        } else if (['meteor', 'tornado', 'spike', 'boom'].includes(name)) {
+          const z = { k: name === 'spike' ? 'spikefx' : name, x: cx, y: cy + (name === 'tornado' ? 40 : name === 'spike' ? 20 : 0), r: name === 'boom' ? 62 : 95, t: (1 - q) * 0.7, max: 0.7, delay: name === 'meteor' ? 0.0001 : 0, col: '#ff7a3a' };
+          if (name === 'meteor') { ctx.fillStyle = '#5a2a1a'; circ(ctx, cx, cy, 13); ctx.fillStyle = '#ffb04a'; circ(ctx, cx - 3, cy - 3, 6); }
+          else drawZoneTop(z);
+        } else {
+          const e = { k: name === 'ring' ? 'ring2' : name, x: cx, y: cy, z: 0, a: 0, size, col: '#ffc04a', life: (1 - q) * 0.3, max: 0.3, rays: Array.from({ length: 8 }, (_, j) => [j * TAU / 8, 0.9]) };
+          drawFx(e);
+        }
+        ctx.restore();
+        frames.push([i * CF, row * CF, CF, CF, CF / 2, CF / 2 + (FOY[name] || 0) * sc]);
+      }
+      const act = { fps: 12, frames };
+      if (blend !== 'normal') act.blend = blend;
+      if (rotate) act.rotate = true;
+      if (size) act.size = size;
+      if (FSC[name]) act.scale = Math.round(1 / FSC[name] * 100) / 100;
+      atlas.actions[name] = act;
+    });
+    ctx = saveCtx; ART.fx = saveFx; NOW = saveNow;
+    return { canvas: cv2, atlas };
+  }
+  // 角色、怪物：每行一格，8 列 = 8 個方向
+  const ACTS = kind === 'char' ? CHAR_ACTIONS : MON_ACTIONS;
+  const total = Object.values(ACTS).reduce((a, b) => a + b, 0);
+  const cv2 = document.createElement('canvas'); cv2.width = 8 * CELL; cv2.height = total * CELL;
+  const c = cv2.getContext('2d');
+  atlas = { id, image: 'sheet.png', scale: kind === 'char' ? 1 : 1, shadow: true, actions: {} };
+  let row = 0;
+  const base = kind === 'char' ? CHM[id] : Object.assign({}, MON[id], { mon: id, el: 'fire' });
+  for (const [name, n] of Object.entries(ACTS)) {
+    const frames = [];
+    for (let i = 0; i < n; i++) {
+      const fr = [], q = (i + 0.5) / n;
+      for (let d = 0; d < 8; d++) {
+        const face = -d * TAU / 8, cx = d * CELL + CELL / 2, cy = row * CELL + CELL - 14;
+        const f = Object.assign(fakeFighter(base), { x: cx, y: cy, face, aim: face, r: kind === 'char' ? 18 : (MON[id].r || 16), mods: MODS0(), st: {}, hurtA: face + Math.PI });
+        NOW = i * 0.25;
+        if (kind === 'char') {
+          if (name === 'walk' || name === 'run') { f.moving = true; f.walk = q * TAU; f.running = name === 'run'; }
+          if (name === 'melee') { f.swMax = 0.574; f.swing = 0.574 * (1 - q); f.mstep = 1; f.atkT = 0.2; }
+          if (name === 'shot') { f.atkT = 0.2; f.recoil = 0.1 * (1 - q); }
+          if (name === 'magic') { f.magT = 0.45 * (1 - q); f.magMax = 0.45; f.atkT = 0.2; f.mods = Object.assign(MODS0(), { magic: { el: base.el } }); }
+          if (name === 'skill') { f.atkT = 0.2; f.magT = 0.45; f.magMax = 0.45; f.mods = Object.assign(MODS0(), { magic: { el: base.el } }); }
+          if (name === 'guard') { f.guardT = i === 0 ? 0.2 : 0; f.grecT = i === 0 ? 0 : 0.05; }
+          if (name === 'hurt') { f.hurt = 0.24 * (1 - q); f.flash = 0; }
+          if (name === 'down') { f.rot = (i === 0 ? 0.6 : 1.35); f.hurt = 0.1; }
+          drawCharProc(c, f, 1);
+        } else {
+          const save = G;
+          G = G || { t: 0 }; const gt = G.t; G.t = i * 0.2;
+          if (name === 'walk') { f.moving = true; f.walk = q * TAU; }
+          if (name === 'attack') f.swing = 0.25 * (1 - q);
+          if (name === 'hurt') f.flash = 0.1;
+          if (name === 'down') { f.dead = true; f.gone = 0.5 * (1 - q); }
+          f.aim = face; drawMonProc(c, f);
+          G.t = gt; if (!save) G = null;
+        }
+        fr.push([d * CELL, row * CELL, CELL, CELL, CELL / 2, CELL - 14]);
+      }
+      frames.push(fr); row++;
+    }
+    atlas.actions[name] = { fps: name === 'idle' ? 4 : 10, frames };
+  }
+  NOW = saveNow; if (savePack) ART.packs[id] = savePack;
+  return { canvas: cv2, atlas };
+}
+/* ============================================================
+   美術包：角色、怪物、特效可以換做自己畫嘅圖
+   一個美術包 = 一張 PNG ＋ 一個 atlas.json（格式見 art/README.md）
+   來源：repo 嘅 art/ 資料夾（art/manifest.json），或者 App「自訂美術」匯入（存喺手機 IndexedDB，優先）
+   ============================================================ */
+const ART = { packs: {}, fx: null };
+const ART_SLOTS = () => [...CH.map(c => ({ id: c.id, name: c.name, kind: 'char' })), ...['slime', 'bat', 'shroom', 'golem', 'boss', 'dummy'].map(k => ({ id: k, name: MON[k].name, kind: 'mon' })), { id: 'fx', name: '特效', kind: 'fx' }];
+const CHAR_ACTIONS = { idle: 4, walk: 6, run: 6, melee: 7, shot: 4, magic: 4, skill: 4, guard: 2, hurt: 2, down: 3 };
+const MON_ACTIONS = { idle: 4, walk: 4, attack: 4, hurt: 2, down: 3 };
+const ACT_FALLBACK = { run: ['walk', 'idle'], walk: ['idle'], melee: ['attack', 'idle'], shot: ['attack', 'idle'], magic: ['shot', 'attack', 'idle'], skill: ['magic', 'shot', 'attack', 'idle'],
+  guard: ['idle'], hurt: ['idle'], down: ['hurt', 'idle'], attack: ['melee', 'idle'], idle: [] };
+function validAtlas(a) {
+  if (!a || typeof a !== 'object' || !a.actions || typeof a.actions !== 'object') return 'atlas.json 冇 actions';
+  for (const [n, act] of Object.entries(a.actions)) {
+    if (!Array.isArray(act.frames) || !act.frames.length) return `動作「${n}」冇 frames`;
+    for (const fr of act.frames) {
+      const list = Array.isArray(fr[0]) ? fr : [fr];
+      if (![1, 5, 8].includes(list.length)) return `動作「${n}」每格要有 1、5 或者 8 個方向`;
+      for (const r of list) if (!Array.isArray(r) || r.length < 6 || r.some(v => typeof v !== 'number')) return `動作「${n}」有格唔係 [x, y, 闊, 高, 腳底x, 腳底y]`;
+    }
+  }
+  return '';
+}
+function setPack(id, atlas, img, src) { const pk = { atlas, img, src }; if (id === 'fx') ART.fx = pk; else ART.packs[id] = pk; }
+function loadImg(url) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; }); }
+// IndexedDB（WEB-08：大資料唔放 localStorage）
+function artDB() { return new Promise((ok, no) => { try { const r = indexedDB.open('eb_art', 1); r.onupgradeneeded = () => r.result.createObjectStore('packs', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); }
+async function artDBdo(mode, fn) { const db = await artDB(); return new Promise((ok, no) => { const tx = db.transaction('packs', mode), st = tx.objectStore('packs'), r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }); }
+const artLocalAll = () => artDBdo('readonly', st => st.getAll()).catch(() => []);
+const artLocalPut = rec => artDBdo('readwrite', st => st.put(rec));
+const artLocalDel = id => artDBdo('readwrite', st => st.delete(id));
+async function loadArt() {
+  ART.packs = {}; ART.fx = null;
+  if (location.protocol !== 'file:') {
+    try {
+      const r = await fetch('art/manifest.json', { cache: 'no-cache' });
+      if (r.ok) {
+        const m = await r.json();
+        for (const id of (m.packs || [])) {
+          try {
+            const a = await (await fetch(`art/${id}/atlas.json`, { cache: 'no-cache' })).json();
+            if (validAtlas(a)) continue;
+            setPack(id, a, await loadImg(`art/${id}/${a.image || 'sheet.png'}`), 'repo');
+          } catch (e) {}
+        }
+      }
+    } catch (e) {}
+  }
+  for (const rec of (await artLocalAll()) || []) {
+    try { const url = URL.createObjectURL(rec.blob); setPack(rec.id, rec.atlas, await loadImg(url), 'local'); } catch (e) {}
+  }
+  PV.f = null; needDraw = true;
+}
+const dir8 = a => (Math.round(-Math.atan2(Math.sin(a), Math.cos(a)) / (TAU / 8)) + 8) % 8; // 0 右、1 右上、2 上…（同原作一樣逆時針）
+function artPick(atlas, name) {
+  let n = name;
+  if (!atlas.actions[n]) n = (ACT_FALLBACK[name] || []).find(x => atlas.actions[x]) || (atlas.actions.idle ? 'idle' : Object.keys(atlas.actions)[0]);
+  return [n, atlas.actions[n]];
+}
+// 由一格（1、5 或 8 個方向）攞返啱方向嘅框；5 方向 = 右、右上、上、下、右下，左邊自動反轉
+function artRect(frame, d, flipOne) {
+  const list = Array.isArray(frame[0]) ? frame : [frame];
+  if (list.length === 8) return [list[d], false];
+  if (list.length === 5) { const map = [[0, 0], [1, 0], [2, 0], [1, 1], [0, 1], [4, 1], [3, 0], [4, 0]][d]; return [list[map[0]], !!map[1]]; }
+  return [list[0], !!flipOne && (d >= 3 && d <= 5)];
+}
+function blitRect(c, img, r, x, y, sc, flip, alpha, flash) {
+  const [sx, sy, w, h, ax, ay] = r;
+  c.save(); c.translate(x, y); if (flip) c.scale(-1, 1);
+  c.globalAlpha *= alpha;
+  c.drawImage(img, sx, sy, w, h, -ax * sc, -ay * sc, w * sc, h * sc);
+  if (flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; c.drawImage(img, sx, sy, w, h, -ax * sc, -ay * sc, w * sc, h * sc); }
+  c.restore();
+}
+function charAction(f) {
+  if ((f.rot !== undefined && f.rot !== 0) || f.z > 0 || f.downT > 0) return ['down', f.downT > 0 ? 1 : 0.5];
+  if (f.hurt > 0) return ['hurt', 1 - f.hurt / 0.24];
+  if (f.guardT > 0 || f.grecT > 0) return ['guard', f.guardT > 0 ? 0 : 0.99];
+  if (f.swing > 0) return ['melee', 1 - f.swing / (f.swMax || 0.574)];
+  if (f.magT > 0) return ['magic', 1 - f.magT / (f.magMax || 0.45)];
+  if (f.shotT > 0) return ['shot', 1 - f.shotT / (f.shotMax || 0.33)];
+  if (f.sk) return ['skill', -1];
+  if (f.moving) return [f.running ? 'run' : 'walk', -2];
+  return ['idle', -1];
+}
+function frameIndex(act, prog, f) {
+  const n = act.frames.length;
+  if (prog >= 0) return Math.min(n - 1, Math.floor(prog * n));
+  if (prog === -2) return Math.floor((f.walk || 0) / TAU * n) % n; // 行路跟步數
+  return Math.floor(NOW * (act.fps || 6) + (f.id || 0) * 0.37) % n;
+}
+function drawCharArt(c, f, alpha, pk) {
+  const A = pk.atlas, s = (A.scale || 1) * f.r / 18;
+  const [want, prog] = charAction(f), [name, act] = artPick(A, want);
+  const fi = frameIndex(act, prog, f), [r, flip] = artRect(act.frames[fi], dir8(f.face), A.flipOne);
+  const lift = (f.z || 0) + (f.spawnT > 0 ? f.spawnT * 30 : 0);
+  c.save(); c.translate(f.x, f.y);
+  if (alpha < 1) c.globalAlpha = alpha;
+  if (A.shadow !== false) { c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, 0, 2, Math.max(7, 16 - lift * 0.12) * f.r / 18, Math.max(3, 6.5 - lift * 0.05) * f.r / 18); }
+  c.translate(0, -lift);
+  if (want === 'down' && name !== 'down') { const sd = Math.cos(f.hurtA || 0) >= 0 ? 1 : -1; c.rotate(f.rot !== undefined ? f.rot : (f.downT > 0 ? 1.35 : 0.8) * sd); }
+  blitRect(c, pk.img, r, 0, 0, s, flip, 1, f.flash > 0);
+  if (f.frz > 0) { c.fillStyle = 'rgba(170,225,255,.55)'; rrect(c, -16, -58, 32, 58, 6); c.fill(); }
+  if (f.stun > 0) for (let i = 0; i < 3; i++) { const a = NOW * 5 + i * TAU / 3; drawStar(c, Math.cos(a) * 13, -64 + Math.sin(a) * 4, 4, '#ffe36b'); }
+  if (f.guardT > 0) { c.strokeStyle = 'rgba(200,240,255,.8)'; c.lineWidth = 2.5; c.beginPath(); c.arc(Math.cos(f.face) * 14, -22 + Math.sin(f.face) * 8, 22, f.face - 0.9, f.face + 0.9); c.stroke(); }
+  c.restore();
+}
 function drawChar(c, f, alpha = 1) {
+  const pk = f.def && ART.packs[f.def.id];
+  if (pk) return drawCharArt(c, f, alpha, pk);
+  return drawCharProc(c, f, alpha);
+}
+function drawMon(c, f) {
+  const pk = ART.packs[f.def.mon];
+  if (!pk) return drawMonProc(c, f);
+  const A = pk.atlas, s = (A.scale || 1) * f.r / (MON[f.def.mon].r || 16);
+  const want = f.dead ? 'down' : f.hurt > 0 ? 'hurt' : f.swing > 0 || f.atkT > 0 ? 'attack' : f.moving ? 'walk' : 'idle';
+  const [, act] = artPick(A, want);
+  const prog = f.dead ? 1 - Math.max(0, f.gone / 0.5) : want === 'hurt' ? 1 - f.hurt / 0.24 : -1;
+  const fi = frameIndex(act, prog, f), [r, flip] = artRect(act.frames[fi], dir8(f.aim), A.flipOne);
+  const lift = f.def.fly ? 26 + Math.sin(G.t * 4 + f.id) * 5 : 0;
+  c.save(); c.translate(f.x, f.y);
+  if (f.dead) c.globalAlpha = Math.max(0, f.gone / 0.5);
+  if (A.shadow !== false) { c.fillStyle = 'rgba(0,0,0,.28)'; ell(c, 0, 2, f.r * 0.9, f.r * 0.35); }
+  blitRect(c, pk.img, r, 0, -lift, s, flip, 1, f.flash > 0);
+  c.restore();
+}
+// 特效：有美術包就用圖，冇就用內置畫法
+function fxAnim(name) { return ART.fx && ART.fx.atlas.actions[name] ? ART.fx.atlas.actions[name] : null; }
+function drawFxArt(name, x, y, prog, ang, size) {
+  const act = fxAnim(name); if (!act) return false;
+  const n = act.frames.length, fi = prog >= 0 ? Math.min(n - 1, Math.floor(prog * n)) : Math.floor(NOW * (act.fps || 12)) % n;
+  const fr = act.frames[fi], r = Array.isArray(fr[0]) ? fr[0] : fr;
+  const sc = (act.scale || 1) * (act.size && size ? size / act.size : 1);
+  ctx.save();
+  if (act.blend === 'screen' || act.blend === 'lighter') ctx.globalCompositeOperation = act.blend;
+  ctx.translate(x, y); if (act.rotate && ang !== undefined) ctx.rotate(ang);
+  ctx.drawImage(ART.fx.img, r[0], r[1], r[2], r[3], -r[4] * sc, -r[5] * sc, r[2] * sc, r[3] * sc);
+  ctx.restore();
+  return true;
+}
+function drawCharProc(c, f, alpha = 1) {
   const L = f.def.look, el = EL[f.def.el], s = f.r / 18;
   const fl = f.flash > 0 ? 0.7 : 0;
   const col = h => fl ? mix(h, '#ffffff', fl) : h;
@@ -2173,6 +2552,13 @@ function drawChar(c, f, alpha = 1) {
   drawAcc(c, L, hy, fx, back, col, el);
   if (!wBehind) drawWeapon(c, f, wa, bob, col);
   if (f.armor > 0) { c.strokeStyle = rgba('#e0a050', 0.5 + 0.2 * Math.sin(NOW * 8)); c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, -22, 22, 30, 0, 0, TAU); c.stroke(); }
+  if (f.guardT > 0 || f.grecT > 0) { // 防禦：前面一面光盾
+    const gx = Math.cos(fa) * 16, gy = -20 + Math.sin(fa) * 10, k = f.guardT > 0 ? 1 : 0.4;
+    c.save(); c.translate(gx, gy); c.rotate(Math.atan2(Math.sin(fa) * 0.75, Math.cos(fa)));
+    c.fillStyle = rgba('#9be0ff', 0.35 * k); c.strokeStyle = rgba('#e8f8ff', 0.9 * k); c.lineWidth = 2.5;
+    c.beginPath(); c.ellipse(0, 0, 6, 20, 0, 0, TAU); c.fill(); c.stroke(); c.restore();
+  }
+  if (f.magT > 0) { c.globalCompositeOperation = 'lighter'; glow(c, 0, -26, 70, f.mods && f.mods.magic ? EL[f.mods.magic.el].c : '#c39bff', 0.6 * (f.magT / (f.magMax || 0.45))); c.globalCompositeOperation = 'source-over'; }
   if (f.frz > 0) { c.fillStyle = 'rgba(170,225,255,.55)'; rrect(c, -16, -58, 32, 58, 6); c.fill(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-11, -54, 4, 30); }
   if (f.stun > 0) for (let i = 0; i < 3; i++) { const a = NOW * 5 + i * TAU / 3; drawStar(c, Math.cos(a) * 13, hy - 18 + Math.sin(a) * 4, 4, '#ffe36b'); }
   c.restore();
@@ -2180,9 +2566,8 @@ function drawChar(c, f, alpha = 1) {
 // 每段連招嘅刀路：[開始角, 完角, 出手開始, 出手完]（角度相對瞄準方向）
 function swingPath(f) {
   const m = melOf(f.def), h = m.arc / 2;
-  if (f.mstep === 3) return [-Math.PI * 0.95, 0.4, 0.35, 0.6]; // 第三下：舉高再大力劈
-  if (f.mstep === 2) return [h * 1.15, -h, 0.25, 0.55];        // 第二下：反手斬返轉頭
-  return [-h * 1.15, h, 0.25, 0.55];                            // 第一下：橫斬
+  if (f.mstep === 2) return [h * 1.15, -h, 3 / 7, 6 / 7];  // 反手斬
+  return [-h * 1.15, h, 3 / 7, 6 / 7];                      // 橫斬（第 3 至 6 格出手）
 }
 function weaponAngle(f) {
   if (f.swing > 0) {
@@ -2241,7 +2626,7 @@ function drawStar(c, x, y, r, colr) {
 }
 
 /* ---------- 怪物 ---------- */
-function drawMon(c, f) {
+function drawMonProc(c, f) {
   const k = f.def.mon, el = f.def.el ? EL[f.def.el] : null, s = f.r / (MON[k].r || 16);
   const fl = f.flash > 0 ? 0.7 : 0, col = h => fl ? mix(h, '#ffffff', fl) : h;
   const dying = f.dead ? Math.max(0, f.gone / 0.5) : 1;
@@ -2314,6 +2699,7 @@ function drawProj(p) {
   const el = p.el ? EL[p.el] : null, c1 = el ? el.c : '#a86bff', c2 = el ? el.c2 : '#e0c8ff';
   ctx.fillStyle = 'rgba(0,0,0,.2)'; ell(ctx, p.x, p.y, p.r * 0.9, p.r * 0.4);
   const x = p.x, y = p.y - p.h, a = Math.atan2(p.vy, p.vx);
+  if (drawFxArt(p.prof === 'mine' ? 'shot_mine' : 'shot_' + p.k, x, y, -1, a, p.r * 2)) return;
   ctx.globalCompositeOperation = 'lighter';
   glow(ctx, x, y, p.r * (p.k === 'lance' ? 7 : 4.5), c1, 0.85);
   ctx.globalCompositeOperation = 'source-over';
@@ -2344,6 +2730,11 @@ function drawZoneFloor(z) {
   }
 }
 function drawZoneTop(z) {
+  const zn = { meteor: 'meteor', boom: 'boom', tornado: 'tornado', spikefx: 'spike' }[z.k];
+  if (zn && fxAnim(zn)) {
+    if (z.k === 'meteor') { if (z.delay > 0 && z.delay < 0.4) { const h = z.delay * 1100; drawFxArt('meteor', z.x + h * 0.3, z.y - h, -1, undefined, 26); } return; }
+    if (drawFxArt(zn, z.x, z.y, z.k === 'tornado' ? -1 : 1 - z.t / z.max, undefined, z.r * 2)) return;
+  }
   switch (z.k) {
     case 'meteor': if (z.delay > 0 && z.delay < 0.4) { const h = z.delay * 1100; ctx.globalCompositeOperation = 'lighter'; glow(ctx, z.x + h * 0.3, z.y - h, 70, '#ff7a3a', 1); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#5a2a1a'; circ(ctx, z.x + h * 0.3, z.y - h, 13); ctx.fillStyle = '#ffb04a'; circ(ctx, z.x + h * 0.3 - 3, z.y - h - 3, 6); } break;
     case 'boom': { const t = 1 - z.t / z.max; ctx.globalCompositeOperation = 'lighter'; glow(ctx, z.x, z.y - 10, z.r * 3 * (0.5 + t), z.col || '#ff7a3a', 1 - t); ctx.globalCompositeOperation = 'source-over'; break; }
@@ -2446,6 +2837,7 @@ function drawSwing(f) {
 // 擊中火花、斬痕、衝擊圈、槍口火光
 function drawFx(e) {
   const q = 1 - e.life / e.max, y = e.y - e.z;
+  if (drawFxArt(e.k === 'ring2' ? 'ring' : e.k, e.x, y, q, e.a, e.size)) return;
   ctx.globalCompositeOperation = 'lighter';
   if (e.k === 'spark') {
     glow(ctx, e.x, y, e.size * (1.2 + q), e.col, 1 - q);
@@ -2465,6 +2857,12 @@ function drawFx(e) {
     const r = e.size * (0.25 + 0.85 * easeOut(q));
     ctx.strokeStyle = rgba(e.col, 0.9 * (1 - q)); ctx.lineWidth = 9 * (1 - q) + 1;
     ctx.beginPath(); ctx.ellipse(e.x, y, r, r * 0.72, 0, 0, TAU); ctx.stroke();
+  } else if (e.k === 'guard') {
+    const r = e.size * 0.5 * (0.8 + 0.5 * easeOut(q));
+    glow(ctx, e.x, y, e.size * 1.4, e.col, 0.8 * (1 - q));
+    ctx.strokeStyle = rgba('#ffffff', 1 - q); ctx.lineWidth = 5 * (1 - q) + 1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(e.x, y, r * 0.55, r, e.a, -1.1, 1.1); ctx.stroke();
+    for (let i = -1; i <= 1; i++) { const a = e.a + i * 0.6; ctx.beginPath(); ctx.moveTo(e.x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6); ctx.lineTo(e.x + Math.cos(a) * r * 1.2, y + Math.sin(a) * r * 1.2); ctx.stroke(); }
   } else if (e.k === 'muzzle') {
     glow(ctx, e.x, y, e.size * 1.6, e.col, 1 - q);
     ctx.fillStyle = rgba('#ffffff', 1 - q); circ(ctx, e.x, y, e.size * 0.25 * (1 - q));
@@ -2678,11 +3076,14 @@ const HUD = {
     this.acc += dt; if (this.acc < 1 / 30 || !G) return; this.acc = 0;
     const p = G.player; if (!p) return;
     $('#hHp').style.transform = `scaleX(${clamp(p.hp / p.maxHp, 0, 1)})`;
-    $('#hSp').style.transform = `scaleX(${clamp(p.sp / 100, 0, 1)})`;
+    $('#hMp').style.transform = `scaleX(${clamp(p.mp / 100, 0, 1)})`;
+    $('#hBp').style.transform = `scaleX(${clamp(p.bp / 100, 0, 1)})`;
     const full = p.sp >= 100;
-    $('#hSpB').classList.toggle('full', full);
+    $('#knob').classList.toggle('run', p.running);
+    $('#bMagic').classList.toggle('cd', !p.mods.magic || p.cdG > 0 || p.mp < 40 * p.mods.mpCost);
     const bs = $('#bSkill'); bs.style.setProperty('--p', Math.floor(p.sp)); bs.classList.toggle('rdy', full);
-    $('#bDash').classList.toggle('cd', p.cdD > 0);
+    $('#bGuard').classList.toggle('cd', p.bp < 6);
+    $('#bShot').classList.toggle('cd', p.mp < (p.def.shot.mp || 10) * p.mods.mpCost);
     if (G.mode === 'surv') {
       const s = G.wave;
       if (s !== this.lastSec) { this.lastSec = s; $('#hTime').textContent = s ? `第 ${s} 波` : '準備'; }
@@ -2872,7 +3273,7 @@ function cardInfo(c) {
   return `<b>${cardName(c)} Lv${c.lv}</b>${c.gold ? '　金卡' : ''}<br>${cardStats(c).join('<br>')}<br>技能1：${skillText(c.s1, c)}<br>技能2：${skillText(c.s2, c)}<br>${ch.name} 用嘅發動率：<b>${actRate(c, ch, equipped())}%</b>`;
 }
 function renderCards() {
-
+  S.cards = S.cards.filter(c => c && KIND[c.k] && c.s1 !== undefined); // 唔認得嘅卡唔顯示（防止畫面壞）
   const ch = CHM[S.ch];
   $('#coinN2').textContent = S.coins; $('#coinN').textContent = S.coins;
   $$('#cTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === CV.tab));
@@ -2981,6 +3382,41 @@ function dailyGift() {
   setTimeout(() => toast('🎁 每日登入：白卡 ×3（' + got.map(e => EL[e].name).join('、') + '）', 2600), 400);
 }
 
+/* ---------- 自訂美術畫面 ---------- */
+let artTarget = null;
+function renderArt() {
+  const rows = ART_SLOTS().map(sl => {
+    const pk = sl.id === 'fx' ? ART.fx : ART.packs[sl.id];
+    const st = pk ? (pk.src === 'local' ? '<span class="st local">自訂（本機）</span>' : '<span class="st repo">GitHub 美術包</span>') : '<span class="st">內置</span>';
+    return `<div class="artrow"><span class="nm">${sl.name}</span>${st}
+      <button class="btn b2" data-ex="${sl.id}">匯出範本</button><button class="btn" data-im="${sl.id}">匯入</button>${pk && pk.src === 'local' ? `<button class="btn b3" data-rm="${sl.id}">還原</button>` : ''}</div>`;
+  }).join('');
+  $('#artB').innerHTML = `<div class="arthelp">1. 撳「匯出範本」拎現有美術（一張 PNG ＋ 一個 atlas.json）<br>2. 喺 PNG 上面照格仔畫自己嘅圖（位置、大細唔好郁）<br>3. 撳「匯入」，揀返 PNG 同 atlas.json 兩個檔<br>想全部人都見到：將兩個檔放上 GitHub 嘅 art/角色名/，再喺 art/manifest.json 加個名（睇 art/README.md）</div>${rows}`;
+  $$('#artB [data-ex]').forEach(b => b.addEventListener('click', () => artExport(b.dataset.ex)));
+  $$('#artB [data-im]').forEach(b => b.addEventListener('click', () => { artTarget = b.dataset.im; $('#artFile').value = ''; $('#artFile').click(); }));
+  $$('#artB [data-rm]').forEach(b => b.addEventListener('click', async () => { await artLocalDel(b.dataset.rm).catch(() => {}); await loadArt(); renderArt(); toast('已經還原'); }));
+}
+async function artExport(id) {
+  sfx('click');
+  const { canvas, atlas } = artTemplate(id);
+  const png = await new Promise(ok => canvas.toBlob(ok, 'image/png'));
+  const json = new Blob([JSON.stringify(atlas, null, 1)], { type: 'application/json' });
+  const files = [new File([png], `${id}-sheet.png`, { type: 'image/png' }), new File([json], `${id}-atlas.json`, { type: 'application/json' })];
+  try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 400)); }
+}
+$('#artFile').addEventListener('change', async e => {
+  const fs = Array.from(e.target.files || []), id = artTarget;
+  const pngF = fs.find(f => /png$/i.test(f.type) || /\.png$/i.test(f.name)), jsonF = fs.find(f => /json/i.test(f.type) || /\.json$/i.test(f.name));
+  if (!pngF || !jsonF) { toast('要同時揀 PNG 同 atlas.json 兩個檔'); return; }
+  let atlas; try { atlas = JSON.parse(await jsonF.text()); } catch (er) { toast('atlas.json 唔係正確格式'); return; }
+  const bad = validAtlas(atlas); if (bad) { toast(bad, 3000); return; }
+  try { await loadImg(URL.createObjectURL(pngF)); } catch (er) { toast('PNG 開唔到'); return; }
+  try { await artLocalPut({ id, atlas, blob: pngF }); } catch (er) { toast('存唔到（瀏覽器唔俾用 IndexedDB）'); return; }
+  await loadArt(); renderArt(); sfx('win'); toast('換咗新美術！');
+});
+$('#bArt').addEventListener('click', () => { sfx('click'); renderArt(); openOl('#olArt'); });
+
 /* ---------- 設定 ---------- */
 function renderSet() { $$('#olSet .tg').forEach(t => t.classList.toggle('on', !!S.set[t.dataset.set])); $$('[data-ver]').forEach(e => e.textContent = 'v' + VER); }
 $$('#olSet .tg').forEach(t => t.addEventListener('click', () => {
@@ -2995,7 +3431,7 @@ $('#bReset').addEventListener('click', () => {
 });
 
 /* ---------- 新手教學（玩一次學識，唔用文字；GAME-17） ---------- */
-const TUT_STEPS = ['move', 'melee', 'shot', 'dash', 'skill', 'elem'];
+const TUT_STEPS = ['move', 'melee', 'shot', 'guard', 'skill', 'elem'];
 function tutHide() { $('#tFinger').className = ''; $('#tRing').classList.remove('on'); $('#tElem').classList.remove('on'); $('#bSkip').classList.remove('on'); }
 function tutClearDummies() { G.fighters = G.fighters.filter(f => f.def.mon !== 'dummy'); }
 function tutDummy(x, y) {
@@ -3019,7 +3455,7 @@ function tutNext() {
   if (st === 'melee') { const a = tutOpenDir(p, 120); T.targets = [tutDummy(p.x + Math.cos(a) * 95, p.y + Math.sin(a) * 95)]; }
   if (st === 'shot') { const a = tutOpenDir(p, 340); T.targets = [tutDummy(p.x + Math.cos(a) * 320, p.y + Math.sin(a) * 320)]; }
   if (st === 'skill') { p.sp = 100; const a = tutOpenDir(p, 160); T.targets = [-0.5, 0, 0.5].map(o => tutDummy(p.x + Math.cos(a + o) * 110, p.y + Math.sin(a + o) * 110)); }
-  if (st === 'dash') T.targets = [];
+  if (st === 'guard') T.targets = [];
   if (st === 'elem') { T.targets = []; $('#tElem').innerHTML = elemCycleSVG(260); $('#tElem').classList.add('on'); T.wait = 4.2; T.last = true; }
   tutPoint(st);
 }
@@ -3042,7 +3478,7 @@ function tutPoint(st) {
   }
   if (st === 'melee') on('#bAtk');
   if (st === 'shot') on('#bShot');
-  if (st === 'dash') on('#bDash');
+  if (st === 'guard') on('#bGuard');
   if (st === 'skill') on('#bSkill');
 }
 function tutDone() {
@@ -3067,7 +3503,7 @@ function tutEvent(kind) {
   const st = TUT_STEPS[T.step];
   if (st === 'melee' && kind === 'mhit' && ++T.n >= 3) tutDone();
   if (st === 'shot' && kind === 'phit' && ++T.n >= 3) tutDone();
-  if (st === 'dash' && kind === 'dash' && ++T.n >= 2) tutDone();
+  if (st === 'guard' && kind === 'guard' && ++T.n >= 2) tutDone();
   if (st === 'skill' && kind === 'skill') T.used = true;
 }
 function tutFinish() {
@@ -3108,7 +3544,7 @@ function elemCycleSVG(size) {
 /* ---------- 操控：搖桿、掣、鍵盤、滑鼠 ---------- */
 const JOY = { id: null, x0: 0, y0: 0 };
 function resetInput() {
-  IN.jx = IN.jy = IN.kx = IN.ky = 0; IN.atk = IN.shot = IN.skillQ = IN.dashQ = IN.kAtk = IN.kShot = false; KEYS.clear();
+  IN.jx = IN.jy = IN.kTurn = IN.kFwd = 0; IN.atk = IN.shot = IN.guard = IN.skillQ = IN.magicQ = IN.kRun = IN.kAtk = IN.kShot = IN.kGuard = false; KEYS.clear();
   JOY.id = null; $('#joy').classList.remove('on');
   $$('.cb').forEach(b => b.classList.remove('dn'));
 }
@@ -3156,30 +3592,25 @@ function holdBtn(sel, on, off) {
 holdBtn('#bAtk', () => IN.atk = true, () => IN.atk = false);
 holdBtn('#bShot', () => IN.shot = true, () => IN.shot = false);
 holdBtn('#bSkill', () => IN.skillQ = true);
-holdBtn('#bDash', () => IN.dashQ = true);
+holdBtn('#bGuard', () => IN.guard = true, () => IN.guard = false);
+holdBtn('#bMagic', () => IN.magicQ = true);
 const KEYS = new Set();
 function keyVec() {
-  IN.kx = (KEYS.has('d') || KEYS.has('arrowright') ? 1 : 0) - (KEYS.has('a') || KEYS.has('arrowleft') ? 1 : 0);
-  IN.ky = (KEYS.has('s') || KEYS.has('arrowdown') ? 1 : 0) - (KEYS.has('w') || KEYS.has('arrowup') ? 1 : 0);
-  if (IN.kx || IN.ky) IN.mt = 0; // 用鍵盤行就跟返行嘅方向瞄
+  IN.kTurn = (KEYS.has('arrowright') ? 1 : 0) - (KEYS.has('arrowleft') ? 1 : 0);
+  IN.kFwd = KEYS.has('arrowup') ? 1 : 0;
+  IN.kRun = KEYS.has('a'); IN.kAtk = KEYS.has('s'); IN.kShot = KEYS.has('d'); IN.kGuard = KEYS.has('arrowdown') || KEYS.has(' ');
 }
+// 原作鍵位：←→ 轉身、↑ 前進、A 跑、S 近攻、D 遠攻、↓／空白鍵 防禦、R 魔法、F 技能
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(k)) { e.preventDefault(); return; }
   if (!inMatch || !G) return;
   if (k === 'escape' || k === 'p') { pauseGame(); return; }
-  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { KEYS.add(k); keyVec(); e.preventDefault(); }
-  if (k === 'j' || k === 'z') IN.kAtk = true;
-  if (k === 'k' || k === 'x') IN.kShot = true;
-  if ((k === 'l' || k === 'c' || k === 'e') && !e.repeat) IN.skillQ = true;
-  if ((k === ' ' || k === 'shift') && !e.repeat) { IN.dashQ = true; e.preventDefault(); }
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'a', 's', 'd', ' '].includes(k)) { KEYS.add(k); keyVec(); e.preventDefault(); }
+  if (k === 'r' && !e.repeat) IN.magicQ = true;
+  if ((k === 'f' || k === 'q' || k === 'e') && !e.repeat) IN.skillQ = true;
 });
-window.addEventListener('keyup', e => {
-  const k = e.key.toLowerCase();
-  KEYS.delete(k); keyVec();
-  if (k === 'j' || k === 'z') IN.kAtk = false;
-  if (k === 'k' || k === 'x') IN.kShot = false;
-});
+window.addEventListener('keyup', e => { KEYS.delete(e.key.toLowerCase()); keyVec(); });
 window.addEventListener('blur', resetInput);
 // 擋放大同選字（WEB-26）
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -3257,10 +3688,11 @@ $('#bStart').addEventListener('click', () => {
 requestAnimationFrame(frame);
 verCheck();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { needDraw = true; });
+loadArt();
 
 /* ---------- 測試用：電腦對打模擬（GAME-06） ---------- */
 window.EB = {
-  get G() { return G; }, S: () => S, CH, startGame, newMatch, update,
+  get G() { return G; }, S: () => S, CH, startGame, newMatch, update, ART, artTemplate, loadArt, setPack,
   sim(mode, n = 10, secs = 180, extra = {}) {
     const res = {};
     for (let i = 0; i < n; i++) {
