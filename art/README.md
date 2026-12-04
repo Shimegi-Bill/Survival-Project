@@ -1,9 +1,12 @@
-# 美術包（自己換圖）
+# 本機資源包（自己換圖／音效／名稱）
 
-遊戲入面所有動作美術都可以換做自己畫嘅圖：8 個角色、6 種怪物、特效（刀光、火花、衝擊圈、子彈、隕石、龍捲風等）。冇換嘅就用內置畫法。
+遊戲入面所有角色動作圖、64×64 卡圖、怪物、特效、10 款音效 + 4 首 BGM、以及 12 角色／16 寵物／33 階級顯示名稱，都可以完全喺自己部機自由替換（絕不上傳至 GitHub）。冇換嘅就用內置原創高精圖繪與合成音效。
 
 ## 兩種換法
-1. **只係自己部機**：遊戲大廳 →「🎨 美術」→ 揀角色 →「匯入」，揀 PNG 同 atlas.json 兩個檔。存喺手機（IndexedDB），撳「還原」就變返內置。
+1. **只係自己部機（三個分頁）**：遊戲大廳 →「🎨 資源」：
+   - **🖼 圖片與精靈表**：支援動作精靈表（PNG + `atlas.json`）或**批量自動檔名配對單圖**（如 `blaze.png`、`fire_sword.png`、`pet_fox.png`、`rank_12.png`），存於本機 IndexedDB（`eb_art`），撳「還原」就變返內置。
+   - **🔊 音效與音樂**：支援本機 WAV / MP3 / OGG 替換 10 種音效與 4 首 BGM（附即時試聽按鈕），存於本機 IndexedDB（`eb_audio`）。
+   - **✏️ 自訂名稱**：直接修改 12 角色、16 寵物及 33 階級名稱（支援 JSON 匯出／匯入），僅儲存於本機存檔 `eb_save_v1`。
 2. **放上 GitHub，全部人都見到**：
    - 開資料夾 `art/角色名/`（角色名用下面嘅英文 id），放 `sheet.png` 同 `atlas.json`
    - 喺 `art/manifest.json` 嘅 `packs` 加個 id，例如 `{ "packs": ["blaze", "fx"] }`
@@ -14,12 +17,17 @@
 |---|---|---|---|
 | 烈仔 | blaze | 史萊姆 | slime |
 | 火花 | spark | 蝙蝠 | bat |
-| 泡泡 | bubble | 菇菇射手 | shroom |
-| 霜霜 | frost | 石巨人 | golem |
-| 飛翼 | gale | 元素魔王 | boss |
-| 小颯 | swirl | 木人 | dummy |
-| 岩爺 | rock | 特效 | fx |
-| 蕾蕾 | thorn | | |
+| 熾影 | ember | 菇菇射手 | shroom |
+| 泡泡 | bubble | 石巨人 | golem |
+| 霜霜 | frost | 元素魔王 | boss |
+| 滄瀾 | tide | 木人 | dummy |
+| 飛翼 | gale | 骷髏兵 | skel |
+| 小颯 | swirl | 骷髏弓手 | skel_archer |
+| 凌霄 | zephyr | 骷髏騎士 | skel_knight |
+| 岩爺 | rock | 石像鬼首領 | gargoyle |
+| 蕾蕾 | thorn | 古樹精魔王 | treant |
+| 玄盾 | titan | 炎龍領主 | dragon |
+| | | 特效 | fx |
 
 ## 最易嘅做法：由範本開始
 「🎨 美術」→「匯出範本」會出兩個檔：`角色名-sheet.png`（現有美術，每格 96×96）同 `角色名-atlas.json`（每格喺邊）。喺 PNG 上面照住格仔畫，**格仔位置同大細唔好郁**，再匯入就得。改名做 `sheet.png`、`atlas.json` 就可以放上 GitHub。
