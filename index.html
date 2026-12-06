@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>元素亂鬥</title>
-<script>window.__EB_VER='20261204-3';/* 上載前一定要改版本號 */</script>
+<script>window.__EB_VER='20261206-1';/* 上載前一定要改版本號 */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="四元素即時對戰動作遊戲：12角色、8張地圖、20種模式、裝備卡、16款寵物卡、33階級、戰術卷軸、飾品、本機自訂資源包與重播。由 Bill Chiu 開發。">
@@ -11,14 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="元素亂鬥">
-<meta name="theme-color" content="#090c1a">
+<meta name="theme-color" content="#0b62d0">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261204-3">
+<link rel="stylesheet" href="css/style.css?v=20261206-1">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -44,151 +44,171 @@
   <div class="credit">由 Bill Chiu 開發　·　原創作品　·　<span data-ver></span></div>
 </div>
 
-<!-- 頻道選擇畫面 -->
+<!-- 1. 頻道選擇畫面（1:1 左 3 直立章節卡＋伺服器名單 / 右 我的情報＋進入大廳） -->
 <div id="scrChannel" class="scr">
-  <div class="eb-topbar">
-    <div class="eb-brand">⚔️ 元素亂鬥</div>
-    <div class="eb-top-right">
-      <button class="eb-rankpill" id="chRankBadge" title="點擊查看 33 階級一覽表">碎石</button>
-      <div class="coins">💰 <b id="chCoinN">0</b></div>
-      <button class="ib" id="bChBackTitle" aria-label="返回標題" title="返回標題">🏠</button>
-    </div>
-  </div>
-  <div class="eb-chan-layout">
-    <div class="eb-chan-hero">
-      <div class="eb-chan-pvbox">
-        <canvas id="cvChPv" width="320" height="320"></canvas>
-        <div class="eb-chan-charmeta">
-          <span class="elb" id="chMainEl">火</span>
-          <b id="chMainName">烈仔</b>
-          <span class="eb-role" id="chMainRole">近戰</span>
-        </div>
-        <button class="btn b2 eb-btn-sm" id="bChChangeChar">更換主角色</button>
-        <div class="eb-ch-equip" id="chEquipRow"></div>
-        <button class="btn b2 eb-btn-sm" id="bChCards">🃏 我的卡片</button>
-      </div>
-    </div>
-    <div class="eb-chan-side">
-      <div class="eb-sec-hdr">選擇頻道（決定難度與獎勵倍率）</div>
+  <button class="eb-ch-util" id="bChArt" title="自訂美術 / 音效 / 名稱">🎨 資源包</button>
+  <div class="eb-arcade-title eb-ch-title">~ 頻道選擇 ~</div>
+  <div class="eb-chan-stage">
+    <div class="eb-chan-left">
       <div class="eb-chan-grid" id="channelGrid"></div>
+      <div class="eb-srv-box">
+        <div class="eb-srv-hdr"><span>🍄 伺服器名單</span><small>SERVER LIST</small></div>
+        <table class="eb-srv-tbl">
+          <thead><tr><th>號碼</th><th>伺服器名稱</th><th>狀態</th><th>推薦</th></tr></thead>
+          <tbody id="chServerRows"></tbody>
+        </table>
+      </div>
     </div>
-  </div>
-</div>
-
-<!-- 大廳畫面 -->
-<div id="scrLobby" class="scr">
-  <div class="eb-topbar">
-    <button class="eb-chanpill" id="bSwitchCh">🟢 新手 ×1 ▾</button>
-    <div class="eb-rankwrap">
-      <button class="eb-rankpill" id="lbRankBadge" title="點擊查看 33 階級一覽表">碎石</button>
-      <span class="eb-rptext" id="lbRpText">0 RP</span>
-    </div>
-    <div class="coins">💰 <b id="lbCoinN">0</b></div>
-    <div class="eb-whitepill" id="lbWhiteN" title="四屬性白卡總數">🤍 <b>0</b></div>
-    <div class="eb-top-actions">
-      <button class="ib" id="bReplays" aria-label="重播" title="對戰重播">📽️</button>
-      <button class="ib" id="bArt" aria-label="自訂資源包" title="自訂美術 / 音效 / 名稱">🎨</button>
-      <button class="ib" id="bHelp" aria-label="玩法" title="玩法說明">📖</button>
-      <button class="ib" id="bSet" aria-label="設定" title="設定">⚙️</button>
-    </div>
-  </div>
-  <div class="lmain">
-    <div class="eb-lobby-rooms">
-      <div class="eb-room-toolbar">
-        <span class="eb-sec-hdr">房間列表</span>
-        <div class="eb-room-toolbar-btns">
-          <button class="btn" id="bCreateRoom">➕ 建立房間</button>
-          <button class="btn b2" id="bQuickJoin">⚡ 快速開戰</button>
+    <div class="eb-chan-right">
+      <div class="eb-chan-info">
+        <div class="eb-info-hdr"><span>🍄 我的情報</span><small>MY INFORMATION</small></div>
+        <div class="eb-info-hero">
+          <canvas id="cvChPv" width="160" height="120"></canvas>
+          <div class="eb-info-hmeta">
+            <div class="eb-info-tags"><span class="elb" id="chMainEl">火</span><span class="eb-role" id="chMainRole">近戰</span></div>
+            <b id="chMainName">烈仔</b>
+            <small id="chMainBioTag">四元素戰士</small>
+          </div>
         </div>
+        <div class="eb-info-rows">
+          <div class="eb-ir"><span>ID</span><b id="chPlayerId">冒險者</b><button class="btn eb-btn-xs" id="bChChangeChar">主角色</button></div>
+          <div class="eb-ir"><span>階級</span><button class="eb-rankpill" id="chRankBadge" title="查看 33 階級一覽表">碎石</button></div>
+          <div class="eb-ir two">
+            <div><small>POINT</small><b id="chRpN">0</b></div>
+            <div><small>GOLD</small><b id="chCoinN">0</b></div>
+          </div>
+        </div>
+        <div class="eb-ch-equip" id="chEquipRow"></div>
+        <button class="btn b2 eb-btn-sm eb-w100" id="bChCards">顯示全部卡片</button>
       </div>
-      <div class="eb-room-filtbar">
-        <div class="seg eb-seg-sm" id="roomFilter"></div>
-        <button class="btn b2 eb-btn-xs" id="bRoomSort">↕ 預設</button>
-      </div>
-      <div class="eb-room-list" id="roomList"></div>
-    </div>
-    <div class="pvbox" id="pvBox">
-      <canvas id="pv"></canvas>
-      <div class="pvname"><span class="elb" id="pvEl">火</span><b id="pvName">烈仔</b><span class="eb-role" id="pvRank">新星 1</span></div>
-      <div class="pvsk" id="pvSk"></div>
-      <div class="eb-pv-mini" id="pvEquipRow"></div>
-      <div class="eb-pv-scrolls" id="pvScrollRow"></div>
+      <button class="btn eb-btn-hero eb-ch-enter" id="bChEnterLobby">🍄 馬上進入大廳</button>
     </div>
   </div>
-  <div class="lbar">
-    <button id="bChars">👤 角色圖鑑</button>
-    <button id="bCards">🃏 我的卡片</button>
-    <button id="bShop">🛒 卡片商店</button>
-    <button id="bFuse">✨ 合成工坊</button>
-    <button id="bTut">🎓 教學</button>
+  <button class="x eb-round-back" id="bChBackTitle" aria-label="返回標題" title="返回標題">←</button>
+</div>
+
+<!-- 2. 遊戲大廳（6x2 浮空島直接漂浮晴空 + 頂條 + 底部三段膠囊列 + 右側直立標籤 + 右上 X） -->
+<div id="scrLobby" class="scr">
+  <button class="eb-lb-float eb-f-rep" id="bReplays" title="對戰重播">重播</button>
+  <button class="eb-lb-float eb-f-art" id="bArt" title="自訂資源包">🎨</button>
+  <div class="eb-lb-topcoins coins">💰 <b id="lbCoinN">0</b></div>
+  <button class="x eb-lb-close" id="bSwitchCh" aria-label="返回頻道" title="返回頻道選擇">✕</button>
+
+  <div class="eb-lb-sidetabs">
+    <button id="bChars" title="角色圖鑑">角色</button>
+    <button id="bFuse" title="合成工坊">合成</button>
+    <button id="bHelp" title="玩法指南">指南</button>
+    <button id="bTut" title="新手教學">教學</button>
+  </div>
+
+  <div class="eb-arcade-title eb-lobby-title">~ 遊戲大廳 ~</div>
+  <div class="eb-lb-bar">
+    <span id="lbChanLabel">頻道 新手 - 伺服器 01</span>
+    <span class="eb-lb-sep">|</span>
+    <span id="lbRpText">0 RP</span>
+    <span class="eb-lb-sep">|</span>
+    <span class="eb-lb-whites" id="lbWhiteN" title="四屬性白卡總數">🤍 <b>0</b></span>
+    <button class="btn b2 eb-btn-xs eb-lb-rkbtn" id="lbRankBadge" title="查看 33 階級與經驗一覽表">檢視階級</button>
+  </div>
+
+  <div class="eb-room-list" id="roomList"></div>
+
+  <div class="eb-lb-dock">
+    <div class="eb-dock-pod">
+      <button class="btn" id="bShop">🃏 卡片商店</button>
+      <button class="btn b2" id="bCreateRoom">🍄 建立房間</button>
+    </div>
+    <div class="eb-dock-pod eb-dock-nav">
+      <button class="btn b2 eb-pg-btn" id="bPgFirst" title="第一頁">◀</button>
+      <button class="btn b2 eb-pg-btn" id="bPgPrev" title="上一頁">⬅</button>
+      <span class="eb-pg-ind" id="lbPageInd">1/2</span>
+      <button class="btn b2 eb-pg-btn" id="bPgNext" title="下一頁">➡</button>
+      <button class="btn b2 eb-pg-btn" id="bPgLast" title="最後頁">▶</button>
+    </div>
+    <div class="eb-dock-pod">
+      <button class="btn b2" id="bRoomSort">🍄 房間排序</button>
+      <button class="btn eb-btn-sky" id="bSet">⚙️ 選項</button>
+      <button class="btn" id="bCards">🃏 我的卡片</button>
+    </div>
   </div>
 </div>
 
-<!-- 房間準備畫面 -->
+<!-- 3. 房間準備畫面（全版等距浮空島舞台 + 左側點擊展開角色選單 / 右側錯落四卡槽點展開選卡 + 底部 F12 準備列） -->
 <div id="scrRoom" class="scr">
-  <div class="eb-topbar">
-    <div class="eb-room-hdr">
-      <span class="eb-rm-title" id="rmTitle">大亂鬥房間</span>
+  <canvas id="rmStageCv" width="900" height="560"></canvas>
+  <button class="x eb-rm-close" id="bLeaveRoom" aria-label="離開房間" title="離開房間">✕</button>
+
+  <div class="eb-rm-top">
+    <div class="eb-rm-title" id="rmTitle">~ 第 1 房 ~</div>
+    <div class="eb-rm-subbar">
+      <span id="rmSubTitle">熱血自由大亂鬥</span>
+      <button class="eb-badge" id="rmModeName">大亂鬥</button>
+      <span class="eb-badge eb-b-map" id="rmMapName">元素競技場</span>
       <span class="eb-badge" id="rmChanBadge">新手 ×1</span>
     </div>
-    <button class="btn b3 eb-btn-sm" id="bLeaveRoom">離開房間</button>
   </div>
-  <div class="eb-room-body">
-    <div class="eb-rm-left">
-      <div class="eb-rm-portrait-box">
-        <canvas id="cvRoomChar" width="320" height="280"></canvas>
+
+  <!-- 左側角色選擇區 -->
+  <div class="eb-rm-char-panel">
+    <div class="eb-rm-arch-hdr">角色選擇</div>
+    <canvas id="cvRoomChar" width="300" height="300"></canvas>
+    <div class="eb-rm-char-row">
+      <div class="eb-rm-char-trig">
+        <button class="eb-rm-charcard" id="rmCharCard" title="點擊展開或收合角色選擇列">
+          <canvas id="cvRoomCardThumb" width="76" height="92"></canvas>
+          <span class="eb-rm-cc-name" id="rmCharCardName">烈仔</span>
+          <i class="eb-rm-cc-arr">▶</i>
+        </button>
+        <button class="eb-rm-palbtn" id="bRmPalCycle" title="點擊切換角色配色">🎨 換色</button>
+      </div>
+      <div class="eb-rm-statsbox" id="rmStatsBox">
         <div class="eb-rm-charinfo">
           <span class="elb" id="rmCharEl">火</span>
           <b id="rmCharName">烈仔</b>
           <span class="eb-role" id="rmCharRole">近戰</span>
         </div>
         <div class="eb-grades" id="rmGrades"></div>
-        <div class="eb-pal-row" id="rmPalRow" title="換色"></div>
-        <div class="eb-rm-characts">
-          <button class="btn b2 eb-btn-xs" id="bRmCharPick">換角色</button>
-          <button class="btn b2 eb-btn-xs" id="bRmCharRand">🎲 隨機</button>
-          <button class="btn b2 eb-btn-xs" id="bRmCharInfo">詳情</button>
-        </div>
       </div>
-      <div class="eb-rm-gear">
-        <div class="eb-gear-ttl">裝備卡槽（點卡片可更換）</div>
-        <div class="eb-rm-cards" id="rmCardSlots"></div>
-        <div class="eb-gear-ttl">戰術卷軸（對戰中按 Q / W / E 使用）</div>
-        <div class="eb-rm-scrolls" id="rmScrollSlots"></div>
-      </div>
+      <div class="eb-rm-charstrip" id="rmCharStrip"></div>
     </div>
-    <div class="eb-rm-right">
-      <div class="eb-rm-mapcard">
-        <canvas id="rmMapThumb" width="150" height="100"></canvas>
-        <div class="eb-rm-mapmeta">
-          <div><span class="eb-badge" id="rmModeName">大亂鬥</span> <span class="eb-badge eb-b-map" id="rmMapName">元素競技場</span></div>
-          <div class="eb-rm-modedesc" id="rmModeDesc"></div>
-          <div class="eb-rm-mapacts">
-            <button class="btn b2 eb-btn-xs" id="bRmModeMap">換模式 / 地圖</button>
-          </div>
-        </div>
+  </div>
+
+  <!-- 右側選擇卡片錯落四槽 + 向左展開卡列 -->
+  <div class="eb-rm-card-panel">
+    <div class="eb-rm-arch-hdr">選擇卡片</div>
+    <div class="eb-rm-stagger" id="rmCardSlots"></div>
+    <div class="eb-rm-cardpicker" id="rmCardPicker"></div>
+  </div>
+
+  <!-- 底部 F12 準備 + 左右膠囊快捷鈕 -->
+  <div class="eb-rm-dock">
+    <div class="eb-rm-ready-wrap">
+      <span class="eb-fkey">F12</span>
+      <button class="btn eb-rm-ready-btn" id="bRmStart">準備</button>
+    </div>
+    <div class="eb-rm-pods">
+      <div class="eb-dock-pod">
+        <button class="eb-rm-iconbtn" id="bRmBots" title="F6 管理電腦隊員"><span class="eb-fkey">F6</span>🤖 電腦</button>
+        <button class="eb-rm-iconbtn" id="bRmDiff" title="F7 切換難度"><span class="eb-fkey">F7</span>⚡ <b id="rmDiffTxt">普通</b></button>
       </div>
-      <div class="eb-rm-opts">
-        <div class="eb-opt-row"><span>難度</span><div class="seg eb-seg-sm" id="rmDiffSeg"></div></div>
-        <div class="eb-opt-row" id="rmTeamWrap" style="display:none"><span>隊伍 / 規模</span><div class="seg eb-seg-sm" id="rmTeamSeg"></div></div>
-      </div>
-      <div class="eb-rm-slots-hdr"><span>參戰成員（點空位加電腦 / 點電腦換人）</span></div>
-      <div class="eb-rm-slots" id="rmSlots"></div>
-      <div class="eb-rm-go">
-        <button class="btn eb-btn-hero" id="bRmStart">⚔️ 開始對戰</button>
+      <div class="eb-dock-pod">
+        <button class="eb-rm-iconbtn" id="bRmSet" title="F2 遊戲設定"><span class="eb-fkey">F2</span>⚙️</button>
+        <button class="eb-rm-iconbtn" id="bRmModeMap" title="F3 模式／地圖"><span class="eb-fkey">F3</span>🗺️</button>
+        <button class="eb-rm-iconbtn" id="bRmScrolls" title="F4 戰術卷軸"><span class="eb-fkey">F4</span>📜</button>
+        <button class="eb-rm-iconbtn" id="bRmSnap" title="F5 儲存截圖"><span class="eb-fkey">F5</span>📷</button>
+        <button class="eb-rm-iconbtn" id="bRmCards" title="F8 我的卡片"><span class="eb-fkey">F8</span>🃏</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 對戰 HUD -->
+<!-- 4. 對戰 HUD + 底部完整動作條 + 右下金橙透明 2x2 觸控鍵 -->
 <div id="hud" class="scr">
   <div class="tl">
     <div class="hn"><span class="elb" id="hEl">火</span><span id="hName">烈仔</span><span class="eb-hrank" id="hRank"></span><span id="hLives"></span></div>
     <div class="bar"><u id="hHp"></u></div>
     <div class="bar mp"><u id="hMp"></u></div>
     <div class="bar bp"><u id="hBp"></u></div>
-    <div id="hCards"></div>
   </div>
   <div class="tc-wrap">
     <div class="tc"><span class="sc a" id="hSA">0</span><span id="hTime">3:00</span><span class="sc b" id="hSB">0</span></div>
@@ -198,20 +218,40 @@
   <div class="eb-tr">
     <div id="hFps"></div>
     <canvas id="mm" width="136" height="96"></canvas>
-    <div class="eb-tr-btns">
-      <button id="bBoard" aria-label="戰況表" title="戰況表 (Tab)">📊</button>
-      <button id="bEmote" aria-label="快捷表情" title="快捷表情 (F1-F4)">💬</button>
-      <button id="bPause" aria-label="暫停">⏸</button>
-    </div>
+    <div id="hFeed"></div>
   </div>
   <div id="emotePop"></div>
   <div id="tabBoard"></div>
-  <div id="hFeed"></div>
-  <div class="eb-scrollbar" id="scrollBar">
-    <button class="eb-scbtn" id="scBtn0" data-sc="0"><span class="eb-sck">Q</span><i class="eb-sci">🧪</i><b class="eb-scc">0</b><u class="eb-sccd"></u></button>
-    <button class="eb-scbtn" id="scBtn1" data-sc="1"><span class="eb-sck">W</span><i class="eb-sci">💧</i><b class="eb-scc">0</b><u class="eb-sccd"></u></button>
-    <button class="eb-scbtn" id="scBtn2" data-sc="2"><span class="eb-sck">E</span><i class="eb-sci">🛡️</i><b class="eb-scc">0</b><u class="eb-sccd"></u></button>
+
+  <div class="eb-hud-bar" id="hudBar">
+    <button class="eb-hb-chat" id="bHudChat" title="快捷表情">💬</button>
+    <div class="eb-hb-exp" title="段位經驗進度">
+      <div class="eb-hb-explbl">EXP</div>
+      <div class="eb-hb-expbar"><u id="hExpFill"></u><b id="hExpPct">0%</b></div>
+    </div>
+    <div class="eb-hb-cards" id="hCards"></div>
+    <div class="eb-scrollbar" id="scrollBar">
+      <button class="eb-scbtn" id="scBtn0" data-sc="0"><span class="eb-sck">Q</span><i class="eb-sci">🧪</i><b class="eb-scc">0</b><u class="eb-sccd"></u></button>
+      <button class="eb-scbtn" id="scBtn1" data-sc="1"><span class="eb-sck">W</span><i class="eb-sci">💧</i><b class="eb-scc">0</b><u class="eb-sccd"></u></button>
+      <button class="eb-scbtn" id="scBtn2" data-sc="2"><span class="eb-sck">E</span><i class="eb-sci">🛡️</i><b class="eb-scc">0</b><u class="eb-sccd"></u></button>
+    </div>
+    <button class="eb-hb-tab" id="bBoard" title="按住 TAB 查看房間情報"><span>TAB</span><b>房間<br>情報</b></button>
+    <div class="eb-hb-fns" id="hFnBar">
+      <button data-hf="1" title="F1 按鍵說明"><small>F1</small><i>📖</i></button>
+      <button data-hf="2" title="F2 設定"><small>F2</small><i>⚙️</i></button>
+      <button data-hf="3" title="F3 切換操控"><small>F3</small><i>🎮</i></button>
+      <button data-hf="4" title="F4 戰況表"><small>F4</small><i>📊</i></button>
+      <button data-hf="5" title="F5 截圖"><small>F5</small><i>📷</i></button>
+      <button data-hf="6" title="F6 靜音"><small>F6</small><i>🔊</i></button>
+      <button data-hf="7" id="bEmote" title="F7 快捷表情"><small>F7</small><i>❤️</i></button>
+      <button data-hf="8" disabled title="F8 對戰中不可更換卡片"><small>F8</small><i>🃏</i></button>
+      <button data-hf="9" title="F9 重新開始"><small>F9</small><i>🔁</i></button>
+      <button data-hf="10" title="F10 暫停選單"><small>F10</small><i>⏸</i></button>
+    </div>
+    <button class="eb-hb-fold" id="bHudFold" title="收合／展開快捷列">▼</button>
+    <button class="x eb-hb-exit" id="bPause" aria-label="暫停／退出" title="暫停 / 退出 (Esc)">✕</button>
   </div>
+
   <div class="eb-replaybar" id="replayBar">
     <button class="btn b2 eb-btn-xs" id="rpPlay">⏸</button>
     <button class="btn b2 eb-btn-xs" id="rpSpd">1x</button>
@@ -223,15 +263,15 @@
 </div>
 <div id="banner"></div>
 
-<!-- 手機觸控 -->
+<!-- 手機與觸控按鈕（右下原版 2×2 金橙半透明佈局＋必殺技蓄力環） -->
 <div id="ctrl" class="scr">
   <div id="joyHint"></div>
   <div id="joy"><div id="knob"></div></div>
-  <button class="cb" id="bShot" aria-label="遠攻"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="#fff"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><small>遠攻</small></button>
-  <button class="cb" id="bAtk" aria-label="近攻"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.5 2.5l-1 4.6L9.6 17l-2.6-2.6 9.9-9.9zM5.2 13.4l5.4 5.4-1.4 1.4-1.5-1.5-2.6 2.6c-.4.4-1 .4-1.4 0l-.1-.1c-.4-.4-.4-1 0-1.4l2.6-2.6-1.5-1.5z"/></svg><small>近攻</small></button>
-  <button class="cb" id="bSkill" aria-label="技能"><div class="in"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 1.8l2.7 6.4 6.9.6-5.2 4.6 1.6 6.8L12 16.6l-6 3.6 1.6-6.8L2.4 8.8l6.9-.6z"/></svg><small>技能</small></div></button>
-  <button class="cb" id="bGuard" aria-label="防禦"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg><small>防禦</small></button>
-  <button class="cb" id="bMagic" aria-label="魔法"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5l1.2 3.2L12 6l-1.2-1.3zM12 22.5l-1.2-3.2L12 18l1.2 1.3zM1.5 12l3.2-1.2L6 12l-1.3 1.2zM22.5 12l-3.2 1.2L18 12l1.3-1.2z"/></svg><small>魔法</small></button>
+  <button class="cb" id="bMagic" aria-label="魔法"><small>魔法</small></button>
+  <button class="cb" id="bGuard" aria-label="防禦"><small>防禦</small></button>
+  <button class="cb" id="bShot" aria-label="遠端"><small>遠端</small></button>
+  <button class="cb" id="bAtk" aria-label="攻擊"><small>攻擊</small></button>
+  <button class="cb" id="bSkill" aria-label="技能"><div class="in"><small>★ 技能</small></div></button>
 </div>
 
 <!-- 教學浮層 -->
@@ -243,25 +283,25 @@
 </div>
 <button id="bSkip" aria-label="略過教學">⏭</button>
 
-<!-- 建立房間／選模式與地圖（三欄） -->
-<div id="olCreateRoom" class="ol"><div class="panel eb-panel-xl">
-  <div class="ph"><h2>建立房間／選擇模式與地圖</h2><button class="x" data-close>✕</button></div>
-  <div class="seg ctabs" id="crCats"></div>
-  <div class="pb">
-    <div class="eb-cr-3col">
-      <div class="eb-cr-side" id="crModeInfo"></div>
-      <div class="eb-cr-mid">
-        <div class="eb-cr-namewrap"><label for="crTitleIn">房間名稱</label><input id="crTitleIn" class="eb-inp" type="text" maxlength="24" placeholder="輸入自訂房名…"></div>
-        <div class="eb-cr-modes" id="crModes"></div>
-        <div class="eb-sec-hdr" style="margin:8px 0 4px" id="crMapTitle">選擇地圖（8 款經典地形）</div>
-        <div class="eb-cr-maps" id="crMaps"></div>
-        <div class="eb-cr-opts" id="crOpts"></div>
-      </div>
-      <div class="eb-cr-side" id="crMapInfo"></div>
+<!-- 5. 製作房間（三窗翼式：左 遊戲模式 / 中 三分頁 / 右 地圖情報） -->
+<div id="olCreateRoom" class="ol">
+  <div class="eb-mk-wrap">
+    <div class="eb-mk-wing panel">
+      <div class="ph"><h2>🕹️ 遊戲模式</h2></div>
+      <div class="pb" id="crModeInfo"></div>
+    </div>
+    <div class="eb-mk-main panel">
+      <div class="ph"><h2>🍄 製作房間 <small>MAKE ROOM</small></h2><button class="x" data-close>✕</button></div>
+      <div class="eb-mk-tabs" id="crTabs"></div>
+      <div class="pb" id="crMain"></div>
+      <div class="eb-mk-foot"><button class="btn b2" id="bCrConfirm">關閉</button></div>
+    </div>
+    <div class="eb-mk-wing panel">
+      <div class="ph"><h2>🗺️ 地圖情報 <small>MAP INFO</small></h2></div>
+      <div class="pb" id="crMapInfo"></div>
     </div>
   </div>
-  <div class="rbtns"><button class="btn" id="bCrConfirm">進入房間準備</button></div>
-</div></div>
+</div>
 
 <!-- 首次新手歡迎＋操作習慣引導 -->
 <div id="olOnboard" class="ol"><div class="panel">
@@ -270,34 +310,85 @@
   <div class="rbtns"><button class="btn" id="bObGo">完成並出發 ⚔️</button></div>
 </div></div>
 
-<!-- 角色圖鑑 -->
-<div id="olChars" class="ol"><div class="panel eb-panel-lg">
-  <div class="ph"><h2>角色圖鑑（12 位）</h2><div class="coins">💰 <b id="coinNChars">0</b></div><button class="x" data-close>✕</button></div>
-  <div class="pb">
-    <div class="seg cfilter" id="chFilter"></div>
-    <div class="eb-ch-layout">
-      <div class="cgrid" id="cGrid"></div>
-      <div class="eb-ch-detail">
-        <canvas id="cvCharDet" width="260" height="220"></canvas>
-        <div class="cdet" id="cDet"></div>
+<!-- 6. 角色選擇（全幅鈷藍掃描線舞台＋左特寫＋右 4×3 頭像格＋選擇主角色＋底部資訊長條） -->
+<div id="olChars" class="ol">
+  <div class="eb-cs-stage">
+    <div class="eb-cs-top">
+      <div class="eb-arcade-title">~ 角色選擇 ~</div>
+      <div class="eb-cs-tools">
+        <div class="seg eb-seg-sm" id="chFilter"></div>
+        <div class="coins">💰 <b id="coinNChars">0</b></div>
       </div>
     </div>
+    <div class="eb-cs-main">
+      <div class="eb-cs-left">
+        <canvas id="cvCharDet" width="340" height="320"></canvas>
+        <div class="eb-pal-row" id="chPalRow"></div>
+      </div>
+      <div class="eb-cs-right">
+        <div class="eb-rm-arch-hdr">角色選擇</div>
+        <div class="cgrid" id="cGrid"></div>
+        <div class="eb-cs-cta" id="chSelectBtnWrap"></div>
+      </div>
+    </div>
+    <div class="eb-cs-bottom" id="cDet"></div>
+    <button class="x eb-cs-close" data-close aria-label="關閉">✕</button>
   </div>
-</div></div>
+</div>
 
-<!-- 我的卡片＆合成 -->
-<div id="olCards" class="ol"><div class="panel eb-panel-lg">
-  <div class="ph"><h2>我的卡片與合成</h2><div class="coins">💰 <b id="coinN2">0</b></div><button class="x" data-close>✕</button></div>
-  <div class="seg ctabs" id="cTabs"><button data-t="eq" class="on">裝備背包</button><button data-t="fuse">合成工坊</button><button data-t="scroll">卷軸配置</button></div>
-  <div class="pb" id="cBody"></div>
-</div></div>
+<!-- 7. 我的卡片（雙聯視窗：左 裝扮／外觀 + 右 我的卡片 6×4 卡格／合成／卷軸） -->
+<div id="olCards" class="ol">
+  <div class="eb-mc-wrap">
+    <div class="eb-mc-avatar panel">
+      <div class="ph"><h2>👤 裝扮 <small>AVATAR</small></h2></div>
+      <div class="pb eb-mc-avbody">
+        <div class="eb-mc-avstage"><canvas id="cvMyCardChar" width="210" height="190"></canvas></div>
+        <div class="eb-mc-cos" id="mcCosSlots"></div>
+        <div class="eb-mc-qlinks" id="cTabs">
+          <button data-t="eq" class="btn b2 eb-btn-xs on">🃏 卡片欄</button>
+          <button data-t="fuse" class="btn b2 eb-btn-xs">✨ 合成工坊</button>
+          <button data-t="scroll" class="btn b2 eb-btn-xs">📜 卷軸 Q/W/E</button>
+        </div>
+      </div>
+    </div>
+    <div class="eb-mc-box panel">
+      <div class="ph"><h2>🃏 我的卡片</h2><div class="coins">💰 <b id="coinN2">0</b></div><button class="x" data-close>✕</button></div>
+      <div class="pb" id="cBody"></div>
+    </div>
+  </div>
+  <div id="mcTip" class="eb-mctip"></div>
+</div>
 
-<!-- 卡片商店 -->
-<div id="olShop" class="ol"><div class="panel eb-panel-lg">
-  <div class="ph"><h2>卡片商店</h2><div class="coins">💰 <b id="coinN3">0</b></div><button class="x" data-close>✕</button></div>
-  <div class="seg ctabs" id="shTabs"></div>
-  <div class="pb" id="shBody"></div>
-</div></div>
+<!-- 8. 卡片商店（全屏金光聚光舞台 + 7 標籤頁 + 5×2 卡格 + 底部 LED 金幣與 ← BACK） -->
+<div id="olShop" class="ol">
+  <div class="eb-sh-stage">
+    <div class="eb-sh-top">
+      <div class="eb-arcade-title eb-sh-title">~ 卡片商店 ~</div>
+      <div class="eb-sh-tabs" id="shTabs"></div>
+      <div class="eb-sh-sub" id="shSubTabs"></div>
+    </div>
+    <div class="eb-sh-body" id="shBody"></div>
+    <div class="eb-sh-dock">
+      <div class="eb-sh-owned">我的卡片 <b id="shOwnedN">0</b></div>
+      <button class="btn b2 eb-btn-sm" id="bShShowCards">🃏 全部顯示</button>
+      <div class="eb-sh-led"><span>GOLD</span><b id="coinN3">0</b></div>
+      <div class="eb-sh-pager">
+        <button class="eb-tri-btn" id="bShPrev" title="上一頁">◀</button>
+        <button class="eb-tri-btn" id="bShNext" title="下一頁">▶</button>
+      </div>
+      <button class="x eb-sh-back" data-close title="返回大廳">← BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- 卡片商店：查看卡片詳情 CARD INFO 彈窗 -->
+<div id="olCardInfo" class="ol">
+  <div class="panel eb-ci-panel">
+    <div class="ph"><h2>🔍 查看卡片詳情 <small>CARD INFO</small></h2><button class="x" data-close>✕</button></div>
+    <div class="pb" id="ciBody"></div>
+    <div class="eb-mk-foot"><button class="btn" id="bCiBuy">購買</button></div>
+  </div>
+</div>
 
 <!-- 33 階級與經驗一覽表 -->
 <div id="olRanks" class="ol"><div class="panel eb-panel-lg">
@@ -376,12 +467,12 @@
 
 <div id="toast"></div>
 
-<script src="js/01-utils-audio.js?v=20261204-3"></script>
-<script src="js/02-data.js?v=20261204-3"></script>
-<script src="js/03-save-storage.js?v=20261204-3"></script>
-<script src="js/04-engine.js?v=20261204-3"></script>
-<script src="js/05-art-render.js?v=20261204-3"></script>
-<script src="js/06-ui-lobby.js?v=20261204-3"></script>
-<script src="js/07-main.js?v=20261204-3"></script>
+<script src="js/01-utils-audio.js?v=20261206-1"></script>
+<script src="js/02-data.js?v=20261206-1"></script>
+<script src="js/03-save-storage.js?v=20261206-1"></script>
+<script src="js/04-engine.js?v=20261206-1"></script>
+<script src="js/05-art-render.js?v=20261206-1"></script>
+<script src="js/06-ui-lobby.js?v=20261206-1"></script>
+<script src="js/07-main.js?v=20261206-1"></script>
 </body>
 </html>

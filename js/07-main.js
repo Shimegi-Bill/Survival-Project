@@ -125,9 +125,57 @@
     IN.kGuard = KEYS.has(kb.guard);
   }
 
+  EB.hudFn = function hudFn(fn) {
+    if (!EB.inMatch || !EB.G) return;
+    if (fn === 1) { EB.G.paused = true; if (EB.renderHelp) EB.renderHelp(); EB.openOl('#olHelp'); }
+    else if (fn === 2) { EB.G.paused = true; if (EB.renderSet) EB.renderSet(); EB.openOl('#olSet'); }
+    else if (fn === 3) {
+      EB.S.set.ctrlMode = EB.S.set.ctrlMode === 'type1' ? 'type2' : 'type1'; EB.save();
+      EB.toast(`操控已切換：${EB.S.set.ctrlMode === 'type1' ? '型別 1（八方向）' : '型別 2（經典轉身）'}`);
+    } else if (fn === 4) { if (EB.toggleBoard) EB.toggleBoard(); }
+    else if (fn === 5) {
+      const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'element-brawl-battle.png'; a.click();
+      EB.toast('已儲存對戰截圖！');
+    } else if (fn === 6) {
+      EB.S.set.sfx = !EB.S.set.sfx; EB.S.set.bgm = EB.S.set.sfx; EB.save(); EB.AU.apply();
+      EB.toast(EB.S.set.sfx ? '🔊 已開啟音效與音樂' : '🔇 已靜音');
+    } else if (fn === 7) { const ep = $('#emotePop'); if (ep) ep.classList.toggle('on'); }
+    else if (fn === 8) { EB.toast('對戰中無法開啟我的卡片'); }
+    else if (fn === 9) { if (EB.lastStart && !EB.G.replay) EB.startGame(EB.lastStart.mode, EB.lastStart.opts); }
+    else if (fn === 10) { EB.pauseGame(); }
+  };
+
   window.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(k)) { e.preventDefault(); return; }
+    const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+    if (typing) return;
+
+    // 彈窗開啟時按 Escape 關閉頂層彈窗
+    if (EB.anyOl()) {
+      if (k === 'escape') {
+        const ols = $$('.ol.on'); const top = ols[ols.length - 1];
+        if (top && !top.querySelector('[data-close]') && top.id !== 'olPause') return;
+        e.preventDefault();
+        if (top.id === 'olPause') { EB.closeOl('#olPause'); if (EB.G) EB.G.paused = false; }
+        else { EB.closeOl('#' + top.id); if (EB.inMatch && EB.G && !EB.anyOl()) EB.G.paused = false; }
+      }
+      return;
+    }
+
+    // 房間準備熱鍵（F12 準備、F2-F8 快捷列、Esc 離開）
+    if (!EB.inMatch && $('#scrRoom') && $('#scrRoom').classList.contains('on')) {
+      const rmMap = { f12: '#bRmStart', f2: '#bRmSet', f3: '#bRmModeMap', f4: '#bRmScrolls', f5: '#bRmSnap', f6: '#bRmBots', f7: '#bRmDiff', f8: '#bRmCards' };
+      if (rmMap[k]) { e.preventDefault(); const b = $(rmMap[k]); if (b) b.click(); return; }
+      if (k === 'escape') {
+        e.preventDefault();
+        const openPop = $('#rmCharStrip.open, #rmCardPicker.open');
+        if (openPop && $('#rmStageCv')) $('#rmStageCv').click();
+        else { const lb = $('#bLeaveRoom'); if (lb) lb.click(); }
+        return;
+      }
+    }
+
     if (!EB.inMatch || !EB.G) return;
     if (EB.G.replay) {
       if (k === ' ') { e.preventDefault(); EB.PLAY.paused = !EB.PLAY.paused; EB.HUD.updateReplayUI(); }
@@ -136,7 +184,11 @@
     }
     if (k === 'escape' || k === 'p') { EB.pauseGame(); return; }
     if (k === 'tab') { e.preventDefault(); if (!e.repeat && EB.toggleBoard) EB.toggleBoard(true); return; }
-    if (['f1', 'f2', 'f3', 'f4'].includes(k)) { e.preventDefault(); if (!e.repeat && EB.sayEmote) EB.sayEmote(['f1', 'f2', 'f3', 'f4'].indexOf(k)); return; }
+    if (/^f([1-9]|10)$/.test(k)) {
+      e.preventDefault();
+      if (!e.repeat) EB.hudFn(+k.slice(1));
+      return;
+    }
     const kb = keyBindings();
     const matchHeld = [kb.up, kb.down, kb.left, kb.right, kb.run, kb.melee, kb.shot, kb.guard];
     if (matchHeld.includes(k)) {
@@ -252,9 +304,14 @@
       }
     } else if (!EB.anyOl()) {
       const ch = CHM[EB.S.ch] || CH[0], pal = EB.S.palettes[ch.id] || 0;
-      if ($('#scrLobby').classList.contains('on')) EB.drawPortrait($('#pv'), ch, pal, EB.NOW);
-      else if ($('#scrChannel').classList.contains('on')) EB.drawPortrait($('#cvChPv'), ch, pal, EB.NOW);
-      else if ($('#scrRoom').classList.contains('on')) EB.drawPortrait($('#cvRoomChar'), ch, pal, EB.NOW);
+      if ($('#pv') && $('#scrLobby') && $('#scrLobby').classList.contains('on')) EB.drawPortrait($('#pv'), ch, pal, EB.NOW);
+      else if ($('#cvChPv') && $('#scrChannel') && $('#scrChannel').classList.contains('on')) EB.drawPortrait($('#cvChPv'), ch, pal, EB.NOW, null, { transparent: true });
+      else if ($('#scrRoom') && $('#scrRoom').classList.contains('on')) {
+        if ($('#cvRoomChar')) EB.drawPortrait($('#cvRoomChar'), ch, pal, EB.NOW, null, { transparent: true });
+        if (EB.renderRoomDiorama && $('#rmStageCv') && EB.curRoom) EB.renderRoomDiorama($('#rmStageCv'), EB.MAPM[EB.curRoom.map] || EB.MAPS[0], EB.curRoom, EB.NOW);
+      }
+    } else if (EB.drawActiveOverlayPortrait) {
+      EB.drawActiveOverlayPortrait(EB.NOW);
     }
 
     const work = performance.now() - t0;
@@ -297,6 +354,7 @@
 
   /* ---------- 開機啟動 ---------- */
   EB.loadSave();
+  if (EB.applySkyBackdrop) EB.applySkyBackdrop();
   document.documentElement.classList.toggle('lite', !!(EB.S.set && EB.S.set.lite));
   $$('[data-ver]').forEach(e => e.textContent = 'v' + EB.VER);
   EB.resize();
