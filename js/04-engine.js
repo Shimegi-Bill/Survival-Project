@@ -1132,7 +1132,7 @@
     EB.save();
     f.scrollCd[slotIdx] = sc.cd;
     sfx('scroll');
-    if (!G.headless) addText(f.x, f.y - 78, sc.icon + sc.name, '#ffe38a', 1.05, 0.9);
+    if (!G.headless) addText(f.x, f.y - 78, sc.name, '#ffe38a', 1.05, 0.9);
     switch (sid) {
       case 'hp': heal(f, f.maxHp * 0.45, true); break;
       case 'mp': f.mp = Math.min(100, f.mp + 60); break;
@@ -1453,7 +1453,7 @@
 
   function addFeed(k, t) {
     if (G.headless) return;
-    const n = k ? `${k.name} ➜ ${t.name}` : `${t.name} 倒下`;
+    const n = k ? `${k.name} -> ${t.name}` : `${t.name} 倒下`;
     G.feed.unshift({ n, t: 4, me: (k && k.player) || t.player });
     if (G.feed.length > 4) G.feed.length = 4;
     if (EB.HUD) EB.HUD.feedDirty = true;
@@ -1778,7 +1778,7 @@
           else if (p.k === 'magnet') {
             f.armor = Math.max(f.armor, 2.0);
             for (const o of G.orbs) o.magnet = true;
-            if (!G.headless) addText(f.x, f.y - 54, '🧲 吸取盾！', '#ffd34d', 1.1, 0.9);
+            if (!G.headless) addText(f.x, f.y - 54, '吸取盾！', '#ffd34d', 1.1, 0.9);
           } else { f.sp = Math.min(100, f.sp + 50); if (!G.headless) addText(f.x, f.y - 50, '+SP', '#7fd3ff', 1); }
           p.life = 0; if (f.player) sfx('pick');
           break;
@@ -2206,7 +2206,7 @@
         const md = MON[k];
         const def = Object.assign({}, md, { mon: k, el: md.boss ? null : el, spd: md.spd * rand(0.9, 1.1) * (elite ? 1.08 : 1) });
         const hpMul = (G.monHp || 1) * mulHp * (elite ? 1.5 : 1);
-        const f = addFighter(def, 1, x, y, { hpMul, elite, name: (elite ? '⭐精英 ' : '') + md.name });
+        const f = addFighter(def, 1, x, y, { hpMul, elite, name: (elite ? '精英 ' : '') + md.name });
         f.ai.atkCd = 0.8;
         sfx('spawn');
       },
@@ -2312,7 +2312,7 @@
       G.suctionT = 18;
       if (!G.pickups.some(p => p.k === 'magnet')) {
         addPickup('magnet', undefined, undefined, 22);
-        if (!G.headless) banner('🧲 吸取盾出現！');
+        if (!G.headless) banner('吸取盾出現！');
       }
     }
   }
@@ -2506,7 +2506,7 @@
     if (EB.S) { EB.S.tut = true; if (first) EB.S.coins += 100; EB.save(); }
     tutHide();
     if (EB.goLobby) EB.goLobby();
-    if (first) { sfx('win'); EB.toast('💰 +100'); }
+    if (first) { sfx('win'); EB.toast('+100 金幣'); }
   };
 
   /* ---------- 完場、結算、段位分 ---------- */

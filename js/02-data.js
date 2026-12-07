@@ -223,16 +223,16 @@
   EB.CATS = ['wpn', 'arm', 'mag', 'pet'];
   EB.CAT_N = { wpn: '武器', arm: '防具', mag: '魔法', pet: '寵物' };
   EB.KIND = {
-    axe:     { cat: 'wpn', name: '斧',   icon: '🪓', type: 'mel' },
-    sword:   { cat: 'wpn', name: '劍',   icon: '🗡️', type: 'mel' },
-    wand:    { cat: 'wpn', name: '杖',   icon: '🌠', type: 'rng' },
-    bow:     { cat: 'wpn', name: '弓',   icon: '🏹', type: 'rng' },
-    shield:  { cat: 'arm', name: '盾',   icon: '🛡️' },
-    pendant: { cat: 'arm', name: '墜飾', icon: '📿' },
-    armor:   { cat: 'arm', name: '甲',   icon: '🥋' },
-    boots:   { cat: 'arm', name: '靴',   icon: '👢' },
-    magic:   { cat: 'mag', name: '魔法', icon: '🔮' },
-    pet:     { cat: 'pet', name: '寵物', icon: '🐾' },
+    axe:     { cat: 'wpn', name: '斧',   icon: 'axe',     type: 'mel' },
+    sword:   { cat: 'wpn', name: '劍',   icon: 'sword',   type: 'mel' },
+    wand:    { cat: 'wpn', name: '杖',   icon: 'wand',    type: 'rng' },
+    bow:     { cat: 'wpn', name: '弓',   icon: 'bow',     type: 'rng' },
+    shield:  { cat: 'arm', name: '盾',   icon: 'shield' },
+    pendant: { cat: 'arm', name: '墜飾', icon: 'pendant' },
+    armor:   { cat: 'arm', name: '甲',   icon: 'armor' },
+    boots:   { cat: 'arm', name: '靴',   icon: 'boots' },
+    magic:   { cat: 'mag', name: '魔法', icon: 'magic' },
+    pet:     { cat: 'pet', name: '寵物', icon: 'pet' },
   };
   EB.KINDS = ['axe', 'sword', 'wand', 'bow', 'shield', 'pendant', 'armor', 'boots', 'magic'];
 
@@ -317,30 +317,30 @@
     boots:   ['accel', 'maxSpd', 'bpDn', 'accBp', 'maxSpdDn'],
   };
   EB.FXD = {
-    noMelee:   ['不能近程攻擊', [1, 1.5, 2, 2.5, 3], '🚫'],
-    noShot:    ['不可遠程攻擊', [0.5, 1, 1.5, 2, 2.5], '🚫'],
-    noSkill:   ['不可發動特殊技能', [11, 11.5, 12, 12.5, 13], '🔇'],
-    noArmor:   ['不可使用鎧甲卡片', [11, 11.5, 12, 12.5, 13], '🦺'],
-    poison:    ['毒傷害', [4, 5, 6, 7, 8], '☠️'],
-    noDash:    ['不可奔跑', [5, 5.5, 6, 6.5, 7], '🦶'],
-    defDn:     ['喪失防禦力', [0.5, 1, 1.5, 2, 2.5], '💔'],
-    reverse:   ['反轉', [1, 1.5, 2, 2.5, 3], '🔄'],
-    noTurn:    ['不可旋轉', [2, 2.5, 3, 3.5, 4], '🧭'],
-    slowAtk:   ['導致對方攻擊遲鈍', [5, 5.5, 6, 6.5, 7], '🐢'],
-    confuse:   ['混亂', [2, 3, 4, 5, 6], '💫'],
-    noHeal:    ['停止回復', [5, 5.5, 6, 6.5, 7], '❌'],
-    root:      ['禁止移動', [5, 5.5, 6, 6.5, 7], '⛓️'],
-    sealWpn:   ['封鎖武器', [11, 11.5, 12, 12.5, 13], '🔒'],
+    noMelee:   ['不能近程攻擊', [1, 1.5, 2, 2.5, 3], 'ban'],
+    noShot:    ['不可遠程攻擊', [0.5, 1, 1.5, 2, 2.5], 'ban'],
+    noSkill:   ['不可發動特殊技能', [11, 11.5, 12, 12.5, 13], 'mute'],
+    noArmor:   ['不可使用鎧甲卡片', [11, 11.5, 12, 12.5, 13], 'noarm'],
+    poison:    ['毒傷害', [4, 5, 6, 7, 8], 'poison'],
+    noDash:    ['不可奔跑', [5, 5.5, 6, 6.5, 7], 'slow'],
+    defDn:     ['喪失防禦力', [0.5, 1, 1.5, 2, 2.5], 'defdn'],
+    reverse:   ['反轉', [1, 1.5, 2, 2.5, 3], 'rev'],
+    noTurn:    ['不可旋轉', [2, 2.5, 3, 3.5, 4], 'noturn'],
+    slowAtk:   ['導致對方攻擊遲鈍', [5, 5.5, 6, 6.5, 7], 'slow'],
+    confuse:   ['混亂', [2, 3, 4, 5, 6], 'confuse'],
+    noHeal:    ['停止回復', [5, 5.5, 6, 6.5, 7], 'noheal'],
+    root:      ['禁止移動', [5, 5.5, 6, 6.5, 7], 'root'],
+    sealWpn:   ['封鎖武器', [11, 11.5, 12, 12.5, 13], 'lock'],
     ignoreDef: ['忽略對方防禦', [0]],
     knock:     ['擊退', [0]],
     reflect:   ['反彈傷害', [60, 70, 80, 90, 100]],
     triple:    ['三連射', [0]],
     ghost:     ['幽靈射擊', [0]],
-    barrier:   ['保護膜', [0.5, 1, 1.5], '💠'],
-    cloak:     ['隱身斗篷', [1, 1.5, 2, 2.5, 3], '👻'],
-    haste:     ['加速魔鞋', [2, 3, 4, 5, 6], '💨'],
-    attract:   ['吸引之盾', [1, 2, 3, 4, 5], '🧲'],
-    evilEye:   ['惡魔之眼', [6, 6.5, 7, 7.5, 8], '👁️'],
+    barrier:   ['保護膜', [0.5, 1, 1.5], 'barrier'],
+    cloak:     ['隱身斗篷', [1, 1.5, 2, 2.5, 3], 'cloak'],
+    haste:     ['加速魔鞋', [2, 3, 4, 5, 6], 'haste'],
+    attract:   ['吸引之盾', [1, 2, 3, 4, 5], 'magnet'],
+    evilEye:   ['惡魔之眼', [6, 6.5, 7, 7.5, 8], 'eye'],
   };
   EB.ATK_FX = ['noMelee', 'noShot', 'noSkill', 'noArmor', 'poison', 'noDash', 'defDn', 'reverse', 'noTurn', 'slowAtk', 'confuse', 'noHeal', 'root', 'sealWpn'];
   EB.FX_OF = {
@@ -358,106 +358,106 @@
 
   /* ---------- 16 款原創寵物卡（隨行出戰＋被動加成＋定時協助＋精靈拾取） ---------- */
   EB.PETS = [
-    { id: 'pet_fox',         name: '火靈狐',     el: 'fire',  tier: 1, icon: '🦊', price: 220, autoPickup: true,  desc: '全攻擊 +5%，自動拾取精靈，定時發射火球', pass: { dmg: 0.05 }, assist: { type: 'shot', dmg: 7, cd: 6.5, k: 'fireball' }, look: { shape: 'fox', c1: '#ff6f3c', c2: '#ffe09a' } },
-    { id: 'pet_drake',       name: '焰翼龍',     el: 'fire',  tier: 2, icon: '🐲', price: 420, autoPickup: false, desc: '全攻擊 +8% · 移速 +4%，噴射高傷火焰彈', pass: { dmg: 0.08, spd: 0.04 }, assist: { type: 'shot', dmg: 11, cd: 6.0, k: 'flame' }, look: { shape: 'drake', c1: '#e03528', c2: '#ffbe4a' } },
-    { id: 'pet_wisp_skull',  name: '幽冥小法師', el: 'fire',  tier: 2, icon: '💀', price: 480, autoPickup: true,  desc: 'MP 恢復 +12%，自動拾取精靈，耗 BP 令主人隱身 2 秒', pass: { mpReg: 0.12 }, assist: { type: 'cloak', dur: 2.0, bpCost: 10, cd: 14.5 }, look: { shape: 'skull', c1: '#8c4ad8', c2: '#e6c8ff' } },
-    { id: 'pet_lion',        name: '熔岩幼獅',   el: 'fire',  tier: 3, icon: '🦁', price: 680, autoPickup: false, desc: '近傷 +10% · 暴擊 +15%，烈焰咆哮震飛敵人', pass: { mel: 0.10, kbDeal: 0.10, critCh: 0.15 }, assist: { type: 'boom', dmg: 14, cd: 7.0 }, look: { shape: 'lion', c1: '#ff8528', c2: '#ffd34d' } },
+    { id: 'pet_fox',         name: '火靈狐',     el: 'fire',  tier: 1, icon: 'fire',    price: 220, autoPickup: true,  desc: '全攻擊 +5%，自動拾取精靈，定時發射火球', pass: { dmg: 0.05 }, assist: { type: 'shot', dmg: 7, cd: 6.5, k: 'fireball' }, look: { shape: 'fox', c1: '#ff6f3c', c2: '#ffe09a' } },
+    { id: 'pet_drake',       name: '焰翼龍',     el: 'fire',  tier: 2, icon: 'fire',    price: 420, autoPickup: false, desc: '全攻擊 +8% · 移速 +4%，噴射高傷火焰彈', pass: { dmg: 0.08, spd: 0.04 }, assist: { type: 'shot', dmg: 11, cd: 6.0, k: 'flame' }, look: { shape: 'drake', c1: '#e03528', c2: '#ffbe4a' } },
+    { id: 'pet_wisp_skull',  name: '幽冥小法師', el: 'fire',  tier: 2, icon: 'skull',   price: 480, autoPickup: true,  desc: 'MP 恢復 +12%，自動拾取精靈，耗 BP 令主人隱身 2 秒', pass: { mpReg: 0.12 }, assist: { type: 'cloak', dur: 2.0, bpCost: 10, cd: 14.5 }, look: { shape: 'skull', c1: '#8c4ad8', c2: '#e6c8ff' } },
+    { id: 'pet_lion',        name: '熔岩幼獅',   el: 'fire',  tier: 3, icon: 'crown',   price: 680, autoPickup: false, desc: '近傷 +10% · 暴擊 +15%，烈焰咆哮震飛敵人', pass: { mel: 0.10, kbDeal: 0.10, critCh: 0.15 }, assist: { type: 'boom', dmg: 14, cd: 7.0 }, look: { shape: 'lion', c1: '#ff8528', c2: '#ffd34d' } },
 
-    { id: 'pet_drop',        name: '水滴精',     el: 'water', tier: 1, icon: '💧', price: 220, autoPickup: true,  desc: '每秒回血 +1.5，自動拾取精靈並定時補血', pass: { regen: 1.5 }, assist: { type: 'heal', amt: 10, cd: 7.5 }, look: { shape: 'drop', c1: '#4aa8ff', c2: '#d4f3ff' } },
-    { id: 'pet_peng',        name: '魔法企鵝',   el: 'water', tier: 2, icon: '🐧', price: 420, autoPickup: true,  desc: '魔法卡發動率 +10% 且返還 50% MP，自動拾取精靈', pass: { mpReg: 0.15, magRate: 10, magRefund: true }, assist: { type: 'shot', dmg: 8, slow: 1.0, cd: 6.2, k: 'needle' }, look: { shape: 'peng', c1: '#3566c4', c2: '#eef8ff' } },
-    { id: 'pet_snow_spirit', name: '雪絨精',     el: 'water', tier: 2, icon: '☃️', price: 460, autoPickup: true,  desc: '任務/爬塔金幣獎勵 1.2 倍，自動拾取精靈，射緩速雪球', pass: { questMul: 1.2, regen: 1.0 }, assist: { type: 'shot', dmg: 9, slow: 1.2, cd: 6.5, k: 'snowball' }, look: { shape: 'snowman', c1: '#eef8ff', c2: '#7ad4ff' } },
-    { id: 'pet_jelly',       name: '海月水母',   el: 'water', tier: 3, icon: '🐙', price: 680, autoPickup: true,  desc: '減傷 +6% · 回血 +2/s，三維治癒補 HP/MP/BP，自動拾取精靈', pass: { takenDn: 0.06, regen: 2.0 }, assist: { type: 'tri_heal', hp: 14, mp: 14, bp: 18, cd: 6.8 }, look: { shape: 'jelly', c1: '#70c8ff', c2: '#e6b8ff' } },
+    { id: 'pet_drop',        name: '水滴精',     el: 'water', tier: 1, icon: 'water',   price: 220, autoPickup: true,  desc: '每秒回血 +1.5，自動拾取精靈並定時補血', pass: { regen: 1.5 }, assist: { type: 'heal', amt: 10, cd: 7.5 }, look: { shape: 'drop', c1: '#4aa8ff', c2: '#d4f3ff' } },
+    { id: 'pet_peng',        name: '魔法企鵝',   el: 'water', tier: 2, icon: 'water',   price: 420, autoPickup: true,  desc: '魔法卡發動率 +10% 且返還 50% MP，自動拾取精靈', pass: { mpReg: 0.15, magRate: 10, magRefund: true }, assist: { type: 'shot', dmg: 8, slow: 1.0, cd: 6.2, k: 'needle' }, look: { shape: 'peng', c1: '#3566c4', c2: '#eef8ff' } },
+    { id: 'pet_snow_spirit', name: '雪絨精',     el: 'water', tier: 2, icon: 'crystal', price: 460, autoPickup: true,  desc: '任務/爬塔金幣獎勵 1.2 倍，自動拾取精靈，射緩速雪球', pass: { questMul: 1.2, regen: 1.0 }, assist: { type: 'shot', dmg: 9, slow: 1.2, cd: 6.5, k: 'snowball' }, look: { shape: 'snowman', c1: '#eef8ff', c2: '#7ad4ff' } },
+    { id: 'pet_jelly',       name: '海月水母',   el: 'water', tier: 3, icon: 'water',   price: 680, autoPickup: true,  desc: '減傷 +6% · 回血 +2/s，三維治癒補 HP/MP/BP，自動拾取精靈', pass: { takenDn: 0.06, regen: 2.0 }, assist: { type: 'tri_heal', hp: 14, mp: 14, bp: 18, cd: 6.8 }, look: { shape: 'jelly', c1: '#70c8ff', c2: '#e6b8ff' } },
 
-    { id: 'pet_bird',        name: '風鈴雀',     el: 'wind',  tier: 1, icon: '🐦', price: 220, autoPickup: false, desc: '移動速度 +6%，射出追蹤風刃支援', pass: { spd: 0.06 }, assist: { type: 'shot', dmg: 6, cd: 6.0, k: 'blade' }, look: { shape: 'bird', c1: '#34d48e', c2: '#e0fff0' } },
-    { id: 'pet_hawk',        name: '翠羽鷹',     el: 'wind',  tier: 2, icon: '🦅', price: 420, autoPickup: false, desc: '攻速 +8% · 彈速 +10%，連射風矢支援', pass: { atkSpd: 0.08, shotSpd: 0.10 }, assist: { type: 'shot', dmg: 9, cd: 5.5, k: 'wind_bolt' }, look: { shape: 'hawk', c1: '#1ea86e', c2: '#b8ffd8' } },
-    { id: 'pet_cloud',       name: '雷雲精',     el: 'wind',  tier: 3, icon: '🌩️', price: 680, autoPickup: true,  desc: 'BP 恢復 +20% · 移速 +6%，自動拾取精靈，耗 BP 賜予 4 秒加速', pass: { bpReg: 0.20, spd: 0.06 }, assist: { type: 'haste', dur: 4.0, bpCost: 8, cd: 7.5 }, look: { shape: 'cloud', c1: '#9ce6ff', c2: '#ffe36b' } },
-    { id: 'pet_judge_owl',   name: '裁決貓頭鷹', el: 'wind',  tier: 3, icon: '🦉', price: 720, autoPickup: true,  desc: '抗控 +12% · SP +10%，自動拾取精靈，定時封印敵方必殺技', pass: { ccTakenDn: 0.12, sp: 0.10 }, assist: { type: 'silence', dur: 4.5, cd: 13.0 }, look: { shape: 'owl', c1: '#ffd34d', c2: '#fff4c8' } },
+    { id: 'pet_bird',        name: '風鈴雀',     el: 'wind',  tier: 1, icon: 'wind',    price: 220, autoPickup: false, desc: '移動速度 +6%，射出追蹤風刃支援', pass: { spd: 0.06 }, assist: { type: 'shot', dmg: 6, cd: 6.0, k: 'blade' }, look: { shape: 'bird', c1: '#34d48e', c2: '#e0fff0' } },
+    { id: 'pet_hawk',        name: '翠羽鷹',     el: 'wind',  tier: 2, icon: 'wind',    price: 420, autoPickup: false, desc: '攻速 +8% · 彈速 +10%，連射風矢支援', pass: { atkSpd: 0.08, shotSpd: 0.10 }, assist: { type: 'shot', dmg: 9, cd: 5.5, k: 'wind_bolt' }, look: { shape: 'hawk', c1: '#1ea86e', c2: '#b8ffd8' } },
+    { id: 'pet_cloud',       name: '雷雲精',     el: 'wind',  tier: 3, icon: 'bolt',    price: 680, autoPickup: true,  desc: 'BP 恢復 +20% · 移速 +6%，自動拾取精靈，耗 BP 賜予 4 秒加速', pass: { bpReg: 0.20, spd: 0.06 }, assist: { type: 'haste', dur: 4.0, bpCost: 8, cd: 7.5 }, look: { shape: 'cloud', c1: '#9ce6ff', c2: '#ffe36b' } },
+    { id: 'pet_judge_owl',   name: '裁決貓頭鷹', el: 'wind',  tier: 3, icon: 'eye',     price: 720, autoPickup: true,  desc: '抗控 +12% · SP +10%，自動拾取精靈，定時封印敵方必殺技', pass: { ccTakenDn: 0.12, sp: 0.10 }, assist: { type: 'silence', dur: 4.5, cd: 13.0 }, look: { shape: 'owl', c1: '#ffd34d', c2: '#fff4c8' } },
 
-    { id: 'pet_pebble',      name: '石頭仔',     el: 'earth', tier: 1, icon: '🗿', price: 220, autoPickup: false, desc: '最大 HP +8%，投擲飛石擊退敵人', pass: { hp: 0.08 }, assist: { type: 'shot', dmg: 8, kb: 150, cd: 6.8, k: 'rock' }, look: { shape: 'pebble', c1: '#a88352', c2: '#e8d0a6' } },
-    { id: 'pet_lucky_boar',  name: '福氣花豬',   el: 'earth', tier: 2, icon: '🐷', price: 460, autoPickup: true,  spiritMul: 2, desc: '最大 HP +8%，自動拾取場地精靈且精靈白卡獎勵 ×2！', pass: { hp: 0.08 }, assist: { type: 'heal', amt: 8, cd: 9.0 }, look: { shape: 'boar', c1: '#ff9cb8', c2: '#ffe4ee' } },
-    { id: 'pet_turtle',      name: '晶甲龜',     el: 'earth', tier: 2, icon: '🐢', price: 420, autoPickup: false, desc: '減傷 +10% · 防禦 +15%，展開短暫岩甲保護', pass: { takenDn: 0.10, guardDur: 0.15 }, assist: { type: 'shield', dur: 1.6, cd: 8.5 }, look: { shape: 'turtle', c1: '#4c9e64', c2: '#d8aa54' } },
-    { id: 'pet_bear',        name: '大地幼熊',   el: 'earth', tier: 3, icon: '🐻', price: 680, autoPickup: true,  desc: '最大 HP +12% · 抗控 +15%，自動拾取精靈，重踏震暈近敵', pass: { hp: 0.12, ccTakenDn: 0.15 }, assist: { type: 'boom', dmg: 12, stun: 0.65, cd: 7.5 }, look: { shape: 'bear', c1: '#9c6b3a', c2: '#f2d8b4' } },
+    { id: 'pet_pebble',      name: '石頭仔',     el: 'earth', tier: 1, icon: 'earth',   price: 220, autoPickup: false, desc: '最大 HP +8%，投擲飛石擊退敵人', pass: { hp: 0.08 }, assist: { type: 'shot', dmg: 8, kb: 150, cd: 6.8, k: 'rock' }, look: { shape: 'pebble', c1: '#a88352', c2: '#e8d0a6' } },
+    { id: 'pet_lucky_boar',  name: '福氣花豬',   el: 'earth', tier: 2, icon: 'clover',  price: 460, autoPickup: true,  spiritMul: 2, desc: '最大 HP +8%，自動拾取場地精靈且精靈白卡獎勵 ×2！', pass: { hp: 0.08 }, assist: { type: 'heal', amt: 8, cd: 9.0 }, look: { shape: 'boar', c1: '#ff9cb8', c2: '#ffe4ee' } },
+    { id: 'pet_turtle',      name: '晶甲龜',     el: 'earth', tier: 2, icon: 'shield',  price: 420, autoPickup: false, desc: '減傷 +10% · 防禦 +15%，展開短暫岩甲保護', pass: { takenDn: 0.10, guardDur: 0.15 }, assist: { type: 'shield', dur: 1.6, cd: 8.5 }, look: { shape: 'turtle', c1: '#4c9e64', c2: '#d8aa54' } },
+    { id: 'pet_bear',        name: '大地幼熊',   el: 'earth', tier: 3, icon: 'earth',   price: 680, autoPickup: true,  desc: '最大 HP +12% · 抗控 +15%，自動拾取精靈，重踏震暈近敵', pass: { hp: 0.12, ccTakenDn: 0.15 }, assist: { type: 'boom', dmg: 12, stun: 0.65, cd: 7.5 }, look: { shape: 'bear', c1: '#9c6b3a', c2: '#f2d8b4' } },
   ];
   EB.PETM = Object.fromEntries(EB.PETS.map(p => [p.id, p]));
 
   /* ---------- 6 款精密技能合成卡 ---------- */
   EB.SYNTH_CARDS = [
-    { id: 'free_all',      name: '免費雙技合成卡',   icon: '✨', price: 140, desc: '免費同時重新合成技能 1 與技能 2（唔耗白卡同金幣）' },
-    { id: 'free_s1',       name: '技能 1 免費合成卡', icon: '1️⃣', price: 110, desc: '免費重新合成技能 1，保留技能 2（魔法卡同時保留發動率）' },
-    { id: 'free_s2',       name: '技能 2 免費合成卡', icon: '2️⃣', price: 110, desc: '免費重新合成技能 2 及其發動率，保留技能 1' },
-    { id: 'reroll_s1_val', name: '技能 1-1 強度重抽卡', icon: '🎚️', price: 130, desc: '保留技能 1 種類，只重新抽取技能 1 數值強度' },
-    { id: 'reroll_s2_val', name: '技能 2-1 強度重抽卡', icon: '⏱️', price: 130, desc: '保留技能 2 種類，重新抽取技能 2 持續時間／強度' },
-    { id: 'reroll_s2_rate',name: '技能 2-2 發動率卡',  icon: '🎲', price: 130, desc: '保留技能 2 種類同強度，重新抽取技能 2 發動率' },
+    { id: 'free_all',      name: '免費雙技合成卡',   icon: 'sparkle', price: 140, desc: '免費同時重新合成技能 1 與技能 2（唔耗白卡同金幣）' },
+    { id: 'free_s1',       name: '技能 1 免費合成卡', icon: 'one',     price: 110, desc: '免費重新合成技能 1，保留技能 2（魔法卡同時保留發動率）' },
+    { id: 'free_s2',       name: '技能 2 免費合成卡', icon: 'two',     price: 110, desc: '免費重新合成技能 2 及其發動率，保留技能 1' },
+    { id: 'reroll_s1_val', name: '技能 1-1 強度重抽卡', icon: 'sliders', price: 130, desc: '保留技能 1 種類，只重新抽取技能 1 數值強度' },
+    { id: 'reroll_s2_val', name: '技能 2-1 強度重抽卡', icon: 'clock',   price: 130, desc: '保留技能 2 種類，重新抽取技能 2 持續時間／強度' },
+    { id: 'reroll_s2_rate',name: '技能 2-2 發動率卡',  icon: 'dice',    price: 130, desc: '保留技能 2 種類同強度，重新抽取技能 2 發動率' },
   ];
   EB.SYNTHM = Object.fromEntries(EB.SYNTH_CARDS.map(s => [s.id, s]));
 
   /* ---------- 8 種戰術卷軸（Q / W / E 快捷鍵） ---------- */
   EB.SCROLLS = [
-    { id: 'hp',      name: '生命藥水', icon: '🧪', price: 40, cd: 4, desc: '立即回復 45% 最大 HP' },
-    { id: 'mp',      name: '魔力泉水', icon: '💧', price: 35, cd: 4, desc: '立即回復 60 MP' },
-    { id: 'shield',  name: '護盾卷軸', icon: '🛡️', price: 65, cd: 6, desc: '3 秒內獲得岩盾減傷 50%' },
-    { id: 'bp',      name: '疾風卷軸', icon: '💨', price: 45, cd: 5, desc: '回滿 BP 並獲得 4 秒加速 30%' },
-    { id: 'rage',    name: '狂暴卷軸', icon: '🔥', price: 75, cd: 6, desc: '5 秒內全攻擊傷害 +35%' },
-    { id: 'cleanse', name: '淨化卷軸', icon: '✨', price: 55, cd: 4, desc: '解除冰凍/暈眩/中毒/混亂並回 20% HP' },
-    { id: 'blink',   name: '瞬移卷軸', icon: '⚡', price: 70, cd: 5, desc: '向面朝方向閃現 180 距離並短暫無敵' },
-    { id: 'bomb',    name: '震爆卷軸', icon: '💥', price: 80, cd: 6, desc: '震爆周圍敵人造成 22 傷害兼暈眩' },
+    { id: 'hp',      name: '生命藥水', icon: 'potion',  price: 40, cd: 4, desc: '立即回復 45% 最大 HP' },
+    { id: 'mp',      name: '魔力泉水', icon: 'water',   price: 35, cd: 4, desc: '立即回復 60 MP' },
+    { id: 'shield',  name: '護盾卷軸', icon: 'shield',  price: 65, cd: 6, desc: '3 秒內獲得岩盾減傷 50%' },
+    { id: 'bp',      name: '疾風卷軸', icon: 'wind',    price: 45, cd: 5, desc: '回滿 BP 並獲得 4 秒加速 30%' },
+    { id: 'rage',    name: '狂暴卷軸', icon: 'fire',    price: 75, cd: 6, desc: '5 秒內全攻擊傷害 +35%' },
+    { id: 'cleanse', name: '淨化卷軸', icon: 'sparkle', price: 55, cd: 4, desc: '解除冰凍/暈眩/中毒/混亂並回 20% HP' },
+    { id: 'blink',   name: '瞬移卷軸', icon: 'bolt',    price: 70, cd: 5, desc: '向面朝方向閃現 180 距離並短暫無敵' },
+    { id: 'bomb',    name: '震爆卷軸', icon: 'bomb',    price: 80, cd: 6, desc: '震爆周圍敵人造成 22 傷害兼暈眩' },
   ];
   EB.SCROLLM = Object.fromEntries(EB.SCROLLS.map(s => [s.id, s]));
 
   /* ---------- 銀卡 / 功能商店項目 ---------- */
   EB.SILVER = [
-    { id: 'super_silver',  name: '超銀卡（3 場 3 倍）',   icon: '🔱', price: 450, desc: '接下來 3 場對戰獲得 3 倍金幣與段位分（RP），精靈出現率大幅提升' },
-    { id: 'master_card',   name: '房主大師卡（5 場）',   icon: '👑', price: 280, desc: '接下來 5 場獲得 1.5 倍金幣與 RP，場地精靈出現速度加倍' },
-    { id: 'char_ticket',   name: '隨機角色卡',           icon: '🎫', price: 260, desc: '隨機解鎖一位未擁有嘅角色（如已全解鎖則退回 180 金幣）' },
-    { id: 'gold_charge',   name: '黃金充能卡',           icon: '🌟', price: 380, desc: '於合成工坊將一張黑卡／寵物卡充能為 15 場金卡（當前自動幫選中卡充能）' },
-    { id: 'inv_expand',    name: '倉庫擴充券',           icon: '📦', price: 250, desc: '解鎖多 21 格卡片倉庫（最高可擴充至 84 格）' },
-    { id: 'double_reward', name: '雙倍收益券',           icon: '💎', price: 200, desc: '接下來 5 場對戰獲得雙倍金幣與段位積分（RP）' },
-    { id: 'synth_protect', name: '合成保護符',           icon: '🧿', price: 180, desc: '下次等級合成失敗時保留原有技能唔會被換走（消耗 1 張）' },
+    { id: 'super_silver',  name: '超銀卡（3 場 3 倍）',   icon: 'trident', price: 450, desc: '接下來 3 場對戰獲得 3 倍金幣與段位分（RP），精靈出現率大幅提升' },
+    { id: 'master_card',   name: '房主大師卡（5 場）',   icon: 'crown',   price: 280, desc: '接下來 5 場獲得 1.5 倍金幣與 RP，場地精靈出現速度加倍' },
+    { id: 'char_ticket',   name: '隨機角色卡',           icon: 'ticket',  price: 260, desc: '隨機解鎖一位未擁有嘅角色（如已全解鎖則退回 180 金幣）' },
+    { id: 'gold_charge',   name: '黃金充能卡',           icon: 'star',    price: 380, desc: '於合成工坊將一張黑卡／寵物卡充能為 15 場金卡（當前自動幫選中卡充能）' },
+    { id: 'inv_expand',    name: '倉庫擴充券',           icon: 'box',     price: 250, desc: '解鎖多 21 格卡片倉庫（最高可擴充至 84 格）' },
+    { id: 'double_reward', name: '雙倍收益券',           icon: 'crystal', price: 200, desc: '接下來 5 場對戰獲得雙倍金幣與段位積分（RP）' },
+    { id: 'synth_protect', name: '合成保護符',           icon: 'eye',     price: 180, desc: '下次等級合成失敗時保留原有技能唔會被換走（消耗 1 張）' },
   ];
 
   /* ---------- 3 個頻道 ---------- */
   EB.CHANNELS = [
-    { id: 'beginner', name: '新手頻道', ic: '🟢', badge: '×1',  mul: 1,  diff: 'easy',   recRank: 0,  desc: '適合熱身同測試新配卡・電腦難度：易・獎勵倍率 ×1' },
-    { id: 'hero',     name: '上手頻道', ic: '🔵', badge: '×4',  mul: 4,  diff: 'normal', recRank: 4,  desc: '建議「翡翠 4」或以上・電腦難度：普通・獎勵倍率 ×4' },
-    { id: 'epic',     name: '高手頻道', ic: '🟣', badge: '×10', mul: 10, diff: 'hard',   recRank: 12, desc: '建議「蛋白石王」或以上・電腦難度：難・獎勵與段位分 ×10' },
+    { id: 'beginner', name: '新手頻道', ic: 'clover',  badge: '×1',  mul: 1,  diff: 'easy',   recRank: 0,  desc: '適合熱身同測試新配卡・電腦難度：易・獎勵倍率 ×1' },
+    { id: 'hero',     name: '上手頻道', ic: 'crystal', badge: '×4',  mul: 4,  diff: 'normal', recRank: 4,  desc: '建議「翡翠 4」或以上・電腦難度：普通・獎勵倍率 ×4' },
+    { id: 'epic',     name: '高手頻道', ic: 'crown',   badge: '×10', mul: 10, diff: 'hard',   recRank: 12, desc: '建議「蛋白石王」或以上・電腦難度：難・獎勵與段位分 ×10' },
   ];
   EB.CH_MAP = Object.fromEntries(EB.CHANNELS.map(c => [c.id, c]));
 
   /* ---------- 33 階級與經驗一覽表 ---------- */
   EB.RANKS = [
-    { idx: 0,  name: '碎石',   tier: 'stone',   sub: 0, king: false, minRp: 0,     refExp: 0,           ic: '🗿', c: '#9aa0b0' },
-    { idx: 1,  name: '翡翠 1', tier: 'emerald', sub: 1, king: false, minRp: 50,    refExp: 1,           ic: '💚', c: '#48d688' },
-    { idx: 2,  name: '翡翠 2', tier: 'emerald', sub: 2, king: false, minRp: 140,   refExp: 50,          ic: '💚', c: '#54e296' },
-    { idx: 3,  name: '翡翠 3', tier: 'emerald', sub: 3, king: false, minRp: 260,   refExp: 100,         ic: '💚', c: '#6cf0a8' },
-    { idx: 4,  name: '翡翠 4', tier: 'emerald', sub: 4, king: false, minRp: 420,   refExp: 200,         ic: '💚', c: '#8affc0' },
-    { idx: 5,  name: '黃玉 1', tier: 'topaz',   sub: 1, king: false, minRp: 620,   refExp: 400,         ic: '💛', c: '#f0b840' },
-    { idx: 6,  name: '黃玉 2', tier: 'topaz',   sub: 2, king: false, minRp: 860,   refExp: 800,         ic: '💛', c: '#f8c852' },
-    { idx: 7,  name: '黃玉 3', tier: 'topaz',   sub: 3, king: false, minRp: 1140,  refExp: 1600,        ic: '💛', c: '#ffd868' },
-    { idx: 8,  name: '黃玉 4', tier: 'topaz',   sub: 4, king: false, minRp: 1460,  refExp: 2400,        ic: '💛', c: '#ffe888' },
-    { idx: 9,  name: '蛋白石 1', tier: 'opal',  sub: 1, king: false, minRp: 1820,  refExp: 3200,        ic: '💠', c: '#80d8ff' },
-    { idx: 10, name: '蛋白石 2', tier: 'opal',  sub: 2, king: false, minRp: 2240,  refExp: 6400,        ic: '💠', c: '#9ee4ff' },
-    { idx: 11, name: '蛋白石 3', tier: 'opal',  sub: 3, king: false, minRp: 2700,  refExp: 12800,       ic: '💠', c: '#c0f0ff' },
-    { idx: 12, name: '蛋白石王', tier: 'opal',  sub: 4, king: true,  minRp: 3220,  refExp: 25600,       ic: '👑', c: '#d8f8ff' },
-    { idx: 13, name: '黃金 1', tier: 'gold',    sub: 1, king: false, minRp: 3800,  refExp: 51200,       ic: '🥇', c: '#ffd34d' },
-    { idx: 14, name: '黃金 2', tier: 'gold',    sub: 2, king: false, minRp: 4450,  refExp: 102400,      ic: '🥇', c: '#ffde6b' },
-    { idx: 15, name: '黃金 3', tier: 'gold',    sub: 3, king: false, minRp: 5180,  refExp: 204800,      ic: '🥇', c: '#ffe98a' },
-    { idx: 16, name: '黃金王', tier: 'gold',    sub: 4, king: true,  minRp: 6000,  refExp: 409600,      ic: '👑', c: '#fff2a8' },
-    { idx: 17, name: '星辰 1', tier: 'star',    sub: 1, king: false, minRp: 6900,  refExp: 819200,      ic: '⭐', c: '#6aaeff' },
-    { idx: 18, name: '星辰 2', tier: 'star',    sub: 2, king: false, minRp: 7900,  refExp: 1638400,     ic: '⭐', c: '#86c0ff' },
-    { idx: 19, name: '星辰 3', tier: 'star',    sub: 3, king: false, minRp: 9000,  refExp: 3276800,     ic: '⭐', c: '#a6d2ff' },
-    { idx: 20, name: '星辰王', tier: 'star',    sub: 4, king: true,  minRp: 10200, refExp: 6553600,     ic: '👑', c: '#cce6ff' },
-    { idx: 21, name: '明月 1', tier: 'moon',    sub: 1, king: false, minRp: 11500, refExp: 13107200,    ic: '🌙', c: '#b88cff' },
-    { idx: 22, name: '明月 2', tier: 'moon',    sub: 2, king: false, minRp: 12900, refExp: 26214400,    ic: '🌙', c: '#c9a6ff' },
-    { idx: 23, name: '明月 3', tier: 'moon',    sub: 3, king: false, minRp: 14400, refExp: 52428800,    ic: '🌙', c: '#dcc2ff' },
-    { idx: 24, name: '明月王', tier: 'moon',    sub: 4, king: true,  minRp: 16000, refExp: 104857600,   ic: '👑', c: '#eee0ff' },
-    { idx: 25, name: '太陽 1', tier: 'sun',     sub: 1, king: false, minRp: 17800, refExp: 209715200,   ic: '☀️', c: '#ff7b4a' },
-    { idx: 26, name: '太陽 2', tier: 'sun',     sub: 2, king: false, minRp: 19800, refExp: 419430400,   ic: '☀️', c: '#ff9468' },
-    { idx: 27, name: '太陽 3', tier: 'sun',     sub: 3, king: false, minRp: 22000, refExp: 838860800,   ic: '☀️', c: '#ffaf8a' },
-    { idx: 28, name: '太陽王', tier: 'sun',     sub: 4, king: true,  minRp: 24400, refExp: 1677721600,  ic: '👑', c: '#ffd0b0' },
-    { idx: 29, name: '靈魂 1', tier: 'soul',    sub: 1, king: false, minRp: 27000, refExp: 3355443200,  ic: '💎', c: '#ff6ec7' },
-    { idx: 30, name: '靈魂 2', tier: 'soul',    sub: 2, king: false, minRp: 29800, refExp: 6710886400,  ic: '💎', c: '#ff8fd6' },
-    { idx: 31, name: '靈魂 3', tier: 'soul',    sub: 3, king: false, minRp: 32800, refExp: 13421772800, ic: '💎', c: '#ffb3e6' },
-    { idx: 32, name: '靈魂王', tier: 'soul',    sub: 4, king: true,  minRp: 36000, refExp: 26843545600, ic: '👑', c: '#fff0fa' },
+    { idx: 0,  name: '碎石',   tier: 'stone',   sub: 0, king: false, minRp: 0,     refExp: 0,           ic: 'earth',   c: '#9aa0b0' },
+    { idx: 1,  name: '翡翠 1', tier: 'emerald', sub: 1, king: false, minRp: 50,    refExp: 1,           ic: 'crystal', c: '#48d688' },
+    { idx: 2,  name: '翡翠 2', tier: 'emerald', sub: 2, king: false, minRp: 140,   refExp: 50,          ic: 'crystal', c: '#54e296' },
+    { idx: 3,  name: '翡翠 3', tier: 'emerald', sub: 3, king: false, minRp: 260,   refExp: 100,         ic: 'crystal', c: '#6cf0a8' },
+    { idx: 4,  name: '翡翠 4', tier: 'emerald', sub: 4, king: false, minRp: 420,   refExp: 200,         ic: 'crystal', c: '#8affc0' },
+    { idx: 5,  name: '黃玉 1', tier: 'topaz',   sub: 1, king: false, minRp: 620,   refExp: 400,         ic: 'crystal', c: '#f0b840' },
+    { idx: 6,  name: '黃玉 2', tier: 'topaz',   sub: 2, king: false, minRp: 860,   refExp: 800,         ic: 'crystal', c: '#f8c852' },
+    { idx: 7,  name: '黃玉 3', tier: 'topaz',   sub: 3, king: false, minRp: 1140,  refExp: 1600,        ic: 'crystal', c: '#ffd868' },
+    { idx: 8,  name: '黃玉 4', tier: 'topaz',   sub: 4, king: false, minRp: 1460,  refExp: 2400,        ic: 'crystal', c: '#ffe888' },
+    { idx: 9,  name: '蛋白石 1', tier: 'opal',  sub: 1, king: false, minRp: 1820,  refExp: 3200,        ic: 'crystal', c: '#80d8ff' },
+    { idx: 10, name: '蛋白石 2', tier: 'opal',  sub: 2, king: false, minRp: 2240,  refExp: 6400,        ic: 'crystal', c: '#9ee4ff' },
+    { idx: 11, name: '蛋白石 3', tier: 'opal',  sub: 3, king: false, minRp: 2700,  refExp: 12800,       ic: 'crystal', c: '#c0f0ff' },
+    { idx: 12, name: '蛋白石王', tier: 'opal',  sub: 4, king: true,  minRp: 3220,  refExp: 25600,       ic: 'crown',   c: '#d8f8ff' },
+    { idx: 13, name: '黃金 1', tier: 'gold',    sub: 1, king: false, minRp: 3800,  refExp: 51200,       ic: 'trophy',  c: '#ffd34d' },
+    { idx: 14, name: '黃金 2', tier: 'gold',    sub: 2, king: false, minRp: 4450,  refExp: 102400,      ic: 'trophy',  c: '#ffde6b' },
+    { idx: 15, name: '黃金 3', tier: 'gold',    sub: 3, king: false, minRp: 5180,  refExp: 204800,      ic: 'trophy',  c: '#ffe98a' },
+    { idx: 16, name: '黃金王', tier: 'gold',    sub: 4, king: true,  minRp: 6000,  refExp: 409600,      ic: 'crown',   c: '#fff2a8' },
+    { idx: 17, name: '星辰 1', tier: 'star',    sub: 1, king: false, minRp: 6900,  refExp: 819200,      ic: 'star',    c: '#6aaeff' },
+    { idx: 18, name: '星辰 2', tier: 'star',    sub: 2, king: false, minRp: 7900,  refExp: 1638400,     ic: 'star',    c: '#86c0ff' },
+    { idx: 19, name: '星辰 3', tier: 'star',    sub: 3, king: false, minRp: 9000,  refExp: 3276800,     ic: 'star',    c: '#a6d2ff' },
+    { idx: 20, name: '星辰王', tier: 'star',    sub: 4, king: true,  minRp: 10200, refExp: 6553600,     ic: 'crown',   c: '#cce6ff' },
+    { idx: 21, name: '明月 1', tier: 'moon',    sub: 1, king: false, minRp: 11500, refExp: 13107200,    ic: 'sparkle', c: '#b88cff' },
+    { idx: 22, name: '明月 2', tier: 'moon',    sub: 2, king: false, minRp: 12900, refExp: 26214400,    ic: 'sparkle', c: '#c9a6ff' },
+    { idx: 23, name: '明月 3', tier: 'moon',    sub: 3, king: false, minRp: 14400, refExp: 52428800,    ic: 'sparkle', c: '#dcc2ff' },
+    { idx: 24, name: '明月王', tier: 'moon',    sub: 4, king: true,  minRp: 16000, refExp: 104857600,   ic: 'crown',   c: '#eee0ff' },
+    { idx: 25, name: '太陽 1', tier: 'sun',     sub: 1, king: false, minRp: 17800, refExp: 209715200,   ic: 'fire',    c: '#ff7b4a' },
+    { idx: 26, name: '太陽 2', tier: 'sun',     sub: 2, king: false, minRp: 19800, refExp: 419430400,   ic: 'fire',    c: '#ff9468' },
+    { idx: 27, name: '太陽 3', tier: 'sun',     sub: 3, king: false, minRp: 22000, refExp: 838860800,   ic: 'fire',    c: '#ffaf8a' },
+    { idx: 28, name: '太陽王', tier: 'sun',     sub: 4, king: true,  minRp: 24400, refExp: 1677721600,  ic: 'crown',   c: '#ffd0b0' },
+    { idx: 29, name: '靈魂 1', tier: 'soul',    sub: 1, king: false, minRp: 27000, refExp: 3355443200,  ic: 'crystal', c: '#ff6ec7' },
+    { idx: 30, name: '靈魂 2', tier: 'soul',    sub: 2, king: false, minRp: 29800, refExp: 6710886400,  ic: 'crystal', c: '#ff8fd6' },
+    { idx: 31, name: '靈魂 3', tier: 'soul',    sub: 3, king: false, minRp: 32800, refExp: 13421772800, ic: 'crystal', c: '#ffb3e6' },
+    { idx: 32, name: '靈魂王', tier: 'soul',    sub: 4, king: true,  minRp: 36000, refExp: 26843545600, ic: 'crown',   c: '#fff0fa' },
   ];
   EB.rankOf = rp => {
     let cur = EB.RANKS[0];
@@ -597,10 +597,10 @@
 
   /* ---------- 4 大模式分類 × 20 模式 ---------- */
   EB.MODE_CATS = [
-    { id: 'battle', name: '⚔️ 對戰' },
-    { id: 'quest',  name: '🗺️ 任務' },
-    { id: 'enjoy',  name: '🎪 娛樂' },
-    { id: 'train',  name: '🏔️ 訓練' },
+    { id: 'battle', ic: 'sword',    name: '對戰' },
+    { id: 'quest',  ic: 'map',      name: '任務' },
+    { id: 'enjoy',  ic: 'tent',     name: '娛樂' },
+    { id: 'train',  ic: 'mountain', name: '訓練' },
   ];
   EB.MODES = {
     ffa:          { id: 'ffa', cat: 'battle', name: '大亂鬥',     time: 180, teamMode: false, maxSlots: 6, defMap: 'arena',          pickMap: true,  desc: '6 人自由混戰 3 分鐘，KO 最多就贏' },
@@ -630,34 +630,34 @@
 
   /* ---------- 對戰快捷表情氣泡 ＋ 原創角色飾品 ---------- */
   EB.EMOTES = [
-    { id: 'go',    ic: '⚔️', txt: '衝鋒！' },
-    { id: 'def',   ic: '🛡️', txt: '集合防守！' },
-    { id: 'taunt', ic: '🔥', txt: '放馬過嚟！' },
-    { id: 'gg',    ic: '👍', txt: '好波！' },
+    { id: 'go',    ic: 'sword',    txt: '衝鋒！' },
+    { id: 'def',   ic: 'shield',   txt: '集合防守！' },
+    { id: 'taunt', ic: 'fire',     txt: '放馬過嚟！' },
+    { id: 'gg',    ic: 'thumbsup', txt: '好波！' },
   ];
 
   EB.COSMETICS = [
-    { id: 'hat_crown',  slot: 'hat',  name: '星輝皇冠', ic: '👑', price: 180, desc: '金色小皇冠造型（純外觀裝飾，展現王者氣勢）' },
-    { id: 'hat_halo',   slot: 'hat',  name: '聖光環',   ic: '😇', price: 220, desc: '懸浮頭頂嘅聖潔光圈裝飾' },
-    { id: 'hat_horns',  slot: 'hat',  name: '晶焰角',   ic: '😈', price: 240, desc: '銳利燃燒造型雙角頭飾' },
-    { id: 'hat_ears',   slot: 'hat',  name: '靈狐耳',   ic: '🦊', price: 200, desc: '俏皮靈動元素狐耳頭飾' },
-    { id: 'cape_royal', slot: 'cape', name: '王者金披', ic: '🧣', price: 200, desc: '華麗滾金邊皇家披風外觀' },
-    { id: 'cape_wings', slot: 'cape', name: '元素光翼', ic: '🦅', price: 280, desc: '背後展開飄逸半透明元素雙翼' },
-    { id: 'cape_scarf', slot: 'cape', name: '疾風長巾', ic: '🎀', price: 180, desc: '迎風飄揚嘅動感戰士長領巾' },
-    { id: 'aura_ring',  slot: 'aura', name: '元素法陣', ic: '💠', price: 260, desc: '腳下旋轉刻紋魔法陣光環' },
-    { id: 'aura_stars', slot: 'aura', name: '星塵環繞', ic: '🌟', price: 260, desc: '四顆晶亮星辰環繞角色舞動' },
-    { id: 'aura_flame', slot: 'aura', name: '熾焰光環', ic: '🔥', price: 280, desc: '腳底躍動元素光圈特效' },
+    { id: 'hat_crown',  slot: 'hat',  name: '星輝皇冠', ic: 'crown',   price: 180, desc: '金色小皇冠造型（純外觀裝飾，展現王者氣勢）' },
+    { id: 'hat_halo',   slot: 'hat',  name: '聖光環',   ic: 'sparkle', price: 220, desc: '懸浮頭頂嘅聖潔光圈裝飾' },
+    { id: 'hat_horns',  slot: 'hat',  name: '晶焰角',   ic: 'fire',    price: 240, desc: '銳利燃燒造型雙角頭飾' },
+    { id: 'hat_ears',   slot: 'hat',  name: '靈狐耳',   ic: 'pet',     price: 200, desc: '俏皮靈動元素狐耳頭飾' },
+    { id: 'cape_royal', slot: 'cape', name: '王者金披', ic: 'crown',   price: 200, desc: '華麗滾金邊皇家披風外觀' },
+    { id: 'cape_wings', slot: 'cape', name: '元素光翼', ic: 'wind',    price: 280, desc: '背後展開飄逸半透明元素雙翼' },
+    { id: 'cape_scarf', slot: 'cape', name: '疾風長巾', ic: 'wind',    price: 180, desc: '迎風飄揚嘅動感戰士長領巾' },
+    { id: 'aura_ring',  slot: 'aura', name: '元素法陣', ic: 'crystal', price: 260, desc: '腳下旋轉刻紋魔法陣光環' },
+    { id: 'aura_stars', slot: 'aura', name: '星塵環繞', ic: 'star',    price: 260, desc: '四顆晶亮星辰環繞角色舞動' },
+    { id: 'aura_flame', slot: 'aura', name: '熾焰光環', ic: 'fire',    price: 280, desc: '腳底躍動元素光圈特效' },
   ];
   EB.COSM_M = Object.fromEntries(EB.COSMETICS.map(c => [c.id, c]));
 
   /* ---------- 骷髏生存 升級 Buff ---------- */
   EB.SKEL_BUFFS = [
-    { id: 'multishot', icon: '🏹', name: '多重射擊 +1', desc: '遠攻額外增加 1 發扇形彈幕' },
-    { id: 'atkspeed',  icon: '⚡', name: '連發加速',     desc: '近戰同遠攻冷卻縮短 20%' },
-    { id: 'power',     icon: '💥', name: '火力爆發',     desc: '所有攻擊傷害提升 25%' },
-    { id: 'haste',     icon: '💨', name: '疾行步伐',     desc: '移動速度提升 15%，MP/BP 回得更快' },
-    { id: 'magnet',    icon: '🧲', name: '強力吸晶',     desc: '經驗晶石吸收範圍 +50% 兼立即回滿 30% HP' },
-    { id: 'lifesteal', icon: '🩸', name: '嗜血回復',     desc: '每擊敗 1 隻骷髏回復 5 HP，上限 HP +20' },
+    { id: 'multishot', icon: 'bow',     name: '多重射擊 +1', desc: '遠攻額外增加 1 發扇形彈幕' },
+    { id: 'atkspeed',  icon: 'bolt',    name: '連發加速',     desc: '近戰同遠攻冷卻縮短 20%' },
+    { id: 'power',     icon: 'bomb',    name: '火力爆發',     desc: '所有攻擊傷害提升 25%' },
+    { id: 'haste',     icon: 'wind',    name: '疾行步伐',     desc: '移動速度提升 15%，MP/BP 回得更快' },
+    { id: 'magnet',    icon: 'magnet',  name: '強力吸晶',     desc: '經驗晶石吸收範圍 +50% 兼立即回滿 30% HP' },
+    { id: 'lifesteal', icon: 'heart',   name: '嗜血回復',     desc: '每擊敗 1 隻骷髏回復 5 HP，上限 HP +20' },
   ];
 
   EB.DIFF = {

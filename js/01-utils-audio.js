@@ -443,6 +443,108 @@
     },
   };
 
+  /* ---------- 全域手繪向量圖示庫（取代系統 Emoji） ---------- */
+  EB.ICO = {
+    fire:    '<path fill="#ff5a26" stroke="#1b1018" stroke-width="1.4" d="M12 2c2 4 6 6 6 11a6 6 0 1 1-12 0c0-3 2-6 4-8 0 2 1 3 2 3-1-2 0-4 0-6z"/><path fill="#ffd86b" d="M12 10c1.5 2 3 3.4 3 5.5a3 3 0 1 1-6 0c0-2 1.2-3.5 3-5.5z"/>',
+    water:   '<path fill="#3da4ff" stroke="#1b1018" stroke-width="1.4" d="M12 2.5C8 8 5.5 11.5 5.5 15a6.5 6.5 0 0 0 13 0c0-3.5-2.5-7-6.5-12.5z"/><ellipse cx="10" cy="14" rx="1.6" ry="3" transform="rotate(15 10 14)" fill="#d8f5ff"/>',
+    wind:    '<path fill="none" stroke="#3ee08e" stroke-width="2.4" stroke-linecap="round" d="M3 9h12.5a2.5 2.5 0 1 0-2.5-2.5M3 13.5h15.5a2.5 2.5 0 1 1-2.5 2.5M4 17.5h8.5a2 2 0 1 1-2 2"/>',
+    earth:   '<polygon fill="#c89248" stroke="#1b1018" stroke-width="1.4" points="4,19 2,12 7,5 16,4 21,11 19,19"/><polygon fill="#ffe09a" points="7,6 15,5 18,10 8,11" opacity=".55"/>',
+    bolt:    '<polygon fill="#ffd84d" stroke="#1b1018" stroke-width="1.3" stroke-linejoin="round" points="13,2 5,13 11.5,13 10.5,22 19,11 12.5,11"/>',
+    castle:  '<path fill="#b8c8e8" stroke="#1b1018" stroke-width="1.3" d="M4 21V9h3v2h2V8h2v3h2V8h2v3h2V9h3v12H4z"/><rect fill="#ffd34d" x="9.5" y="14" width="5" height="7" rx="2.5"/><polygon fill="#3a78ff" stroke="#1b1018" stroke-width="1.1" points="12,2 15,7 9,7"/>',
+    grad:    '<polygon fill="#4e68a8" stroke="#1b1018" stroke-width="1.3" points="12,4 2,9 12,14 22,9"/><path fill="#ffd34d" stroke="#1b1018" stroke-width="1.2" d="M6 12v5c0 2 2.7 3.5 6 3.5s6-1.5 6-3.5v-5l-6 3-6-3z"/><path stroke="#ffd34d" stroke-width="1.8" d="M20 10v7"/>',
+    art:     '<path fill="#f5d8b8" stroke="#1b1018" stroke-width="1.4" d="M12 3a9 9 0 0 0 0 18c1.5 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.4 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-6.9-9-6.9z"/><circle cx="7.5" cy="11" r="1.4" fill="#ff5a36"/><circle cx="10.5" cy="7.5" r="1.4" fill="#ffd34d"/><circle cx="15" cy="8.5" r="1.4" fill="#3a8aff"/>',
+    coin:    '<circle cx="12" cy="12" r="9.5" fill="#ffd34d" stroke="#1b1018" stroke-width="1.5"/><circle cx="12" cy="12" r="6.8" fill="#ffb020"/><polygon fill="#fff3b0" points="12,7 15,12 12,17 9,12"/>',
+    whitecard:'<rect x="4" y="2.5" width="16" height="19" rx="3" fill="#f5f8ff" stroke="#1b1018" stroke-width="1.4"/><polygon fill="#8ae0ff" stroke="#2c58a8" stroke-width="1" points="12,6.5 16.5,12 12,17.5 7.5,12"/>',
+    card:    '<rect x="6" y="3" width="14" height="17" rx="2.5" fill="#3a72d8" stroke="#1b1018" stroke-width="1.3"/><rect x="3.5" y="5.5" width="14" height="16.5" rx="2.5" fill="#ffd34d" stroke="#1b1018" stroke-width="1.3"/><polygon fill="#3a72d8" points="10.5,9.5 13.5,13.5 10.5,17.5 7.5,13.5"/>',
+    sword:   '<path fill="#e8f2ff" stroke="#1b1018" stroke-width="1.3" stroke-linejoin="round" d="M19.5 3.5l1 1-9.5 10.5-2-2L19.5 3.5z"/><path fill="#ffd34d" stroke="#1b1018" stroke-width="1.2" d="M7 11l6 6-1.5 1.5-2.2-2.2-3 3.2-1.8-1.8 3.2-3L5.5 12.5z"/>',
+    shield:  '<path fill="#3880f0" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" d="M12 2.5L4.5 5.5v6c0 5 3.2 8.8 7.5 10 4.3-1.2 7.5-5 7.5-10v-6L12 2.5z"/><path fill="#ffd34d" d="M11 6h2v11h-2zM7.5 10h9v2h-9z"/>',
+    map:     '<polygon fill="#f5e2b0" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" points="3,5 9,3 15,5 21,3 21,19 15,21 9,19 3,21"/><path stroke="#b8762c" stroke-width="1.4" d="M9 3v16M15 5v16"/><path fill="none" stroke="#e23e28" stroke-width="1.6" stroke-dasharray="2 2" d="M6 12c3-2 7 3 12-2"/>',
+    scroll:  '<path fill="#ffe8b8" stroke="#1b1018" stroke-width="1.3" d="M6 4h11a3 3 0 0 1 3 3v1H8v11a2 2 0 0 1-2 2 2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path fill="#ffd34d" stroke="#1b1018" stroke-width="1.2" d="M8 8h10v10a2 2 0 0 1-2 2H6"/><path stroke="#b8762c" stroke-width="1.5" d="M10.5 11.5h5M10.5 14.5h4"/>',
+    cam:     '<rect x="3" y="6.5" width="18" height="13" rx="3" fill="#687ea8" stroke="#1b1018" stroke-width="1.4"/><polygon fill="#9eb2d8" stroke="#1b1018" stroke-width="1.2" points="8.5,6.5 10,4 14,4 15.5,6.5"/><circle cx="12" cy="13" r="3.8" fill="#5ce1ff" stroke="#1b1018" stroke-width="1.3"/>',
+    bot:     '<rect x="4.5" y="7" width="15" height="12" rx="3.5" fill="#70b4ff" stroke="#1b1018" stroke-width="1.4"/><path stroke="#1b1018" stroke-width="1.6" d="M12 3v4"/><circle cx="12" cy="3" r="1.6" fill="#ffd34d" stroke="#1b1018" stroke-width="1"/><circle cx="9" cy="12" r="1.6" fill="#fff"/><circle cx="15" cy="12" r="1.6" fill="#fff"/><path stroke="#1b1018" stroke-width="1.5" stroke-linecap="round" d="M9 15.5h6"/>',
+    gear:    '<circle cx="12" cy="12" r="7.5" fill="#9fb2d4" stroke="#1b1018" stroke-width="1.5" stroke-dasharray="3.2 1.6"/><circle cx="12" cy="12" r="4.5" fill="#dce6f7" stroke="#1b1018" stroke-width="1.3"/><circle cx="12" cy="12" r="2" fill="#465878"/>',
+    chat:    '<path fill="#ffffff" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9l-4.5 3.5V17H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="8.5" cy="11" r="1.2" fill="#2c6ed8"/><circle cx="12" cy="11" r="1.2" fill="#2c6ed8"/><circle cx="15.5" cy="11" r="1.2" fill="#2c6ed8"/>',
+    book:    '<path fill="#4a88e8" stroke="#1b1018" stroke-width="1.4" d="M4 4.5h6.5a2 2 0 0 1 1.5.7 2 2 0 0 1 1.5-.7H20v14.5h-6.5a2 2 0 0 0-1.5.8 2 2 0 0 0-1.5-.8H4V4.5z"/><path fill="#fff8e8" d="M6 6.5h4.5v10.5H6zm7.5 0H18v10.5h-4.5z"/>',
+    gamepad: '<rect x="2.5" y="7" width="19" height="10" rx="5" fill="#4c6496" stroke="#1b1018" stroke-width="1.4"/><path stroke="#ffd34d" stroke-width="2" stroke-linecap="round" d="M8 10v4M6 12h4"/><circle cx="15.5" cy="10.5" r="1.2" fill="#ff5e5e"/><circle cx="17.8" cy="12.5" r="1.2" fill="#42e098"/>',
+    chart:   '<rect x="3.5" y="12" width="4" height="8" rx="1" fill="#42e098" stroke="#1b1018" stroke-width="1.2"/><rect x="10" y="7.5" width="4" height="12.5" rx="1" fill="#ffd34d" stroke="#1b1018" stroke-width="1.2"/><rect x="16.5" y="4" width="4" height="16" rx="1" fill="#4aa8ff" stroke="#1b1018" stroke-width="1.2"/>',
+    sound:   '<polygon fill="#ffd34d" stroke="#1b1018" stroke-width="1.3" stroke-linejoin="round" points="4,9.5 8.5,9.5 13.5,5 13.5,19 8.5,14.5 4,14.5"/><path fill="none" stroke="#8be0ff" stroke-width="2" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+    mute:    '<polygon fill="#9aa8c4" stroke="#1b1018" stroke-width="1.3" points="4,9.5 8.5,9.5 13.5,5 13.5,19 8.5,14.5 4,14.5"/><path stroke="#ff5e5e" stroke-width="2.2" stroke-linecap="round" d="M16.5 9l4.5 6M21 9l-4.5 6"/>',
+    music:   '<path fill="#7be0ff" stroke="#1b1018" stroke-width="1.3" d="M9 17.5V6l10-2v11.5"/><circle cx="7" cy="17.5" r="2.8" fill="#ffd34d" stroke="#1b1018" stroke-width="1.3"/><circle cx="17" cy="15.5" r="2.8" fill="#ffd34d" stroke="#1b1018" stroke-width="1.3"/>',
+    heart:   '<path fill="#ff4d6d" stroke="#1b1018" stroke-width="1.4" d="M12 20.5S4 15 4 9.5A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 8 2.7c0 5.5-8 11-8 11z"/>',
+    refresh: '<path fill="none" stroke="#6ef0b8" stroke-width="2.4" stroke-linecap="round" d="M4.5 10a8 8 0 0 1 14-3.5M19.5 14a8 8 0 0 1-14 3.5"/><polygon fill="#6ef0b8" points="19.5,3 20.5,8.5 15,7.5"/><polygon fill="#6ef0b8" points="4.5,21 3.5,15.5 9,16.5"/>',
+    pause:   '<rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#ffe082" stroke="#1b1018" stroke-width="1.3"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#ffe082" stroke="#1b1018" stroke-width="1.3"/>',
+    play:    '<polygon fill="#ffd34d" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" points="6,4 20,12 6,20"/>',
+    skip:    '<polygon fill="#ffd34d" stroke="#1b1018" stroke-width="1.3" points="5,5 15,12 5,19"/><rect x="16" y="5" width="3.5" height="14" rx="1" fill="#ffd34d" stroke="#1b1018" stroke-width="1.3"/>',
+    prev:    '<polygon fill="currentColor" points="16,5 6,12 16,19"/>',
+    next:    '<polygon fill="currentColor" points="8,5 18,12 8,19"/>',
+    first:   '<rect x="5" y="5" width="2.8" height="14" fill="currentColor"/><polygon fill="currentColor" points="19,5 9,12 19,19"/>',
+    last:    '<polygon fill="currentColor" points="5,5 15,12 5,19"/><rect x="16.2" y="5" width="2.8" height="14" fill="currentColor"/>',
+    down:    '<polygon fill="currentColor" points="5,8 19,8 12,17"/>',
+    up:      '<polygon fill="currentColor" points="5,16 19,16 12,7"/>',
+    close:   '<path stroke="currentColor" stroke-width="2.8" stroke-linecap="round" d="M6 6l12 12M18 6l-12 12"/>',
+    lock:    '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#ffd34d" stroke="#1b1018" stroke-width="1.4"/><path fill="none" stroke="#e2ecff" stroke-width="2.4" d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    key:     '<circle cx="8" cy="12" r="4" fill="#ffd34d" stroke="#1b1018" stroke-width="1.4"/><path stroke="#ffd34d" stroke-width="2.6" stroke-linecap="round" d="M12 12h8.5M17.5 12v3M20 12v2"/>',
+    sparkle: '<path fill="#ffe86b" stroke="#1b1018" stroke-width="1.1" d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/><circle cx="18.5" cy="5.5" r="1.4" fill="#fff"/>',
+    star:    '<polygon fill="#ffd34d" stroke="#1b1018" stroke-width="1.3" stroke-linejoin="round" points="12,2.5 15,8.6 21.5,9.5 16.8,14 18,20.5 12,17.4 6,20.5 7.2,14 2.5,9.5 9,8.6"/>',
+    crown:   '<path fill="#ffd34d" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" d="M3 18L4.5 7l5 4.5L12 4.5l2.5 7L19.5 7 21 18H3z"/><circle cx="12" cy="4.5" r="1.4" fill="#ff5440"/>',
+    trophy:  '<path fill="#ffd34d" stroke="#1b1018" stroke-width="1.3" d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path fill="none" stroke="#ffd34d" stroke-width="2" d="M7 6H4v3a3 3 0 0 0 3 3M17 6h3v3a3 3 0 0 1-3 3"/><rect x="10.5" y="15" width="3" height="3.5" fill="#ffd34d"/><rect x="8" y="18.5" width="8" height="2.2" rx="1" fill="#e89420"/>',
+    gift:    '<rect x="4" y="9" width="16" height="11" rx="2" fill="#ff5a78" stroke="#1b1018" stroke-width="1.4"/><rect x="3" y="6.5" width="18" height="3.5" rx="1" fill="#ff7e96" stroke="#1b1018" stroke-width="1.3"/><rect x="10.5" y="6.5" width="3" height="13.5" fill="#ffd34d"/><circle cx="9.5" cy="5" r="2" fill="#ffd34d" stroke="#1b1018" stroke-width="1.1"/><circle cx="14.5" cy="5" r="2" fill="#ffd34d" stroke="#1b1018" stroke-width="1.1"/>',
+    target:  '<circle cx="12" cy="12" r="9" fill="#fff" stroke="#ff4838" stroke-width="2.5"/><circle cx="12" cy="12" r="5.5" fill="#fff" stroke="#ff4838" stroke-width="2.2"/><circle cx="12" cy="12" r="2.4" fill="#ff4838"/>',
+    timer:   '<circle cx="12" cy="13" r="7.5" fill="#465c8a" stroke="#1b1018" stroke-width="1.4"/><path stroke="#ffd34d" stroke-width="2" stroke-linecap="round" d="M12 13V9M12 13l3 2M9.5 3.5h5"/>',
+    check:   '<circle cx="12" cy="12" r="9.5" fill="#2cc878" stroke="#1b1018" stroke-width="1.4"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.5 12.2l3 3.2 6-6.2"/>',
+    finger:  '<polygon fill="#ffd86b" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" points="12,20 5,11 9.5,11 9.5,4 14.5,4 14.5,11 19,11"/>',
+    bag:     '<path fill="#ffd34d" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+    save:    '<path fill="#52c8ff" stroke="#1b1018" stroke-width="1.3" d="M5 4h11l3 3v13H5z"/><rect x="8" y="4" width="6" height="5" fill="#e8f4ff"/><rect x="8" y="13" width="8" height="6" fill="#ffd34d"/>',
+    question:'<circle cx="12" cy="12" r="9.5" fill="#3a6cd8" stroke="#1b1018" stroke-width="1.4"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M9.5 9.2a2.7 2.7 0 0 1 5.2.8c0 1.8-2.7 2-2.7 3.8"/><circle cx="12" cy="17.2" r="1.2" fill="#fff"/>',
+    ban:     '<circle cx="12" cy="12" r="8.5" fill="none" stroke="#ff5252" stroke-width="2.6"/><path stroke="#ff5252" stroke-width="2.6" d="M6.5 6.5l11 11"/>',
+    warn:    '<polygon fill="#ffd34d" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" points="12,3 22,20 2,20"/><path stroke="#1b1018" stroke-width="2.2" stroke-linecap="round" d="M12 9v5.5"/><circle cx="12" cy="17" r="1.2" fill="#1b1018"/>',
+    users:   '<circle cx="9" cy="8.5" r="3.2" fill="#ffd8b0" stroke="#1b1018" stroke-width="1.2"/><path fill="#4a90ff" stroke="#1b1018" stroke-width="1.2" d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="16.5" cy="9.5" r="2.6" fill="#ffd8b0" stroke="#1b1018" stroke-width="1.1"/><path fill="#ff7854" stroke="#1b1018" stroke-width="1.1" d="M14 19c0-2.4 1.6-4.2 4-4.2 1.8 0 3 1.4 3 4.2"/>',
+    room:    '<polygon fill="#6ec4ff" stroke="#1b1018" stroke-width="1.4" points="12,2.5 20.5,8 17.5,20 6.5,20 3.5,8"/><polygon fill="#ffd34d" points="12,6 16,12 12,18 8,12"/>',
+    tent:    '<polygon fill="#ff6b52" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" points="12,3 3,20 21,20"/><polygon fill="#ffd86b" points="12,4 8,20 16,20"/>',
+    mountain:'<polygon fill="#6898c8" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" points="3,20 10,6 14.5,14 17,10 21,20"/><polygon fill="#ffffff" points="10,6 7.8,10.5 12.2,10.5"/>',
+    axe:     '<path stroke="#8a4e26" stroke-width="2.6" stroke-linecap="round" d="M6 19L17 6"/><path fill="#c8d8f0" stroke="#1b1018" stroke-width="1.3" d="M12 4c4 0 7 3 6 7-3-1-5-3-6-7z"/>',
+    wand:    '<path stroke="#a8682c" stroke-width="2.6" stroke-linecap="round" d="M5 19L15 9"/><polygon fill="#d48cff" stroke="#1b1018" stroke-width="1.3" points="17,3 20.5,6.5 17,10 13.5,6.5"/>',
+    bow:     '<path fill="none" stroke="#c8822e" stroke-width="2.4" stroke-linecap="round" d="M8 4c7 3 7 13 0 16"/><path stroke="#dff8ff" stroke-width="1.2" d="M8 4l-3 8 3 8"/><path stroke="#6ee8ff" stroke-width="1.8" d="M4 12h16"/><polygon fill="#ffd34d" points="21,12 17,9.5 18,12 17,14.5"/>',
+    pendant: '<path fill="none" stroke="#ffd34d" stroke-width="1.8" d="M7 4c0 4 2.5 5 5 5s5-1 5-5"/><circle cx="12" cy="14.5" r="5" fill="#ffd34d" stroke="#1b1018" stroke-width="1.3"/><polygon fill="#5ce1ff" points="12,11 14.8,14.5 12,18 9.2,14.5"/>',
+    armor:   '<path fill="#7c96c8" stroke="#1b1018" stroke-width="1.4" d="M6 5h12l-1 13-5 3-5-3z"/><path fill="#ffd34d" stroke="#1b1018" stroke-width="1.1" d="M3 8a3 3 0 0 1 3-3v5L3 8zm18 0a3 3 0 0 0-3-3v5l3-2z"/>',
+    boots:   '<path fill="#a45c34" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" d="M7 5h6v8l5 2a2 2 0 0 1 0 4H7V5z"/><rect x="7" y="5" width="6" height="3" fill="#ffd34d"/>',
+    magic:   '<circle cx="12" cy="11" r="6.5" fill="#c870ff" stroke="#1b1018" stroke-width="1.4"/><circle cx="10" cy="9" r="2" fill="#fff" opacity=".8"/><path fill="#7a3eb8" stroke="#1b1018" stroke-width="1.2" d="M6 19h12l-1-3H7z"/>',
+    pet:     '<circle cx="12" cy="14.5" r="4.2" fill="#ff9cb8" stroke="#1b1018" stroke-width="1.3"/><circle cx="7" cy="9.5" r="2" fill="#ff9cb8" stroke="#1b1018" stroke-width="1.1"/><circle cx="11" cy="7" r="2" fill="#ff9cb8" stroke="#1b1018" stroke-width="1.1"/><circle cx="15" cy="7.5" r="2" fill="#ff9cb8" stroke="#1b1018" stroke-width="1.1"/><circle cx="17.5" cy="10.5" r="1.8" fill="#ff9cb8" stroke="#1b1018" stroke-width="1.1"/>',
+    potion:  '<rect x="9.5" y="3" width="5" height="3" rx="1" fill="#ffd34d" stroke="#1b1018" stroke-width="1.2"/><path fill="#52e898" stroke="#1b1018" stroke-width="1.4" d="M9.5 6h5v3l4 6.5A3 3 0 0 1 16 20H8a3 3 0 0 1-2.5-4.5L9.5 9V6z"/>',
+    skull:   '<circle cx="12" cy="10.5" r="6.5" fill="#f0f4ff" stroke="#1b1018" stroke-width="1.4"/><rect x="9" y="15.5" width="6" height="4" rx="1" fill="#f0f4ff" stroke="#1b1018" stroke-width="1.2"/><circle cx="9.8" cy="10.5" r="1.5" fill="#1b1018"/><circle cx="14.2" cy="10.5" r="1.5" fill="#1b1018"/>',
+    bomb:    '<circle cx="11" cy="14" r="6.5" fill="#3a4258" stroke="#1b1018" stroke-width="1.4"/><path stroke="#ff7a28" stroke-width="2" d="M15 9l3-3"/><polygon fill="#ffd34d" points="18,3 20,6 22,5 19,8 20,10 17,8"/>',
+    crystal: '<polygon fill="#5ce1ff" stroke="#1b1018" stroke-width="1.4" points="12,2.5 20,9 12,21.5 4,9"/><polygon fill="#d8f9ff" points="12,4 16,9 12,18" opacity=".6"/>',
+    clover:  '<circle cx="12" cy="7.5" r="3.5" fill="#3ee08e" stroke="#1b1018" stroke-width="1.2"/><circle cx="7.5" cy="12" r="3.5" fill="#3ee08e" stroke="#1b1018" stroke-width="1.2"/><circle cx="16.5" cy="12" r="3.5" fill="#3ee08e" stroke="#1b1018" stroke-width="1.2"/><path stroke="#1f9c64" stroke-width="2.2" d="M12 12v8"/>',
+    ball:    '<circle cx="12" cy="12" r="8.5" fill="#fff" stroke="#1b1018" stroke-width="1.4"/><polygon fill="#2c3a58" points="12,8 15,10.5 14,14 10,14 9,10.5"/>',
+    magnet:  '<path fill="none" stroke="#ff4838" stroke-width="4" stroke-linecap="round" d="M6.5 6v6a5.5 5.5 0 0 0 11 0V6"/><rect x="4.5" y="4.5" width="4" height="3" fill="#dce6f7" stroke="#1b1018" stroke-width="1"/><rect x="15.5" y="4.5" width="4" height="3" fill="#dce6f7" stroke="#1b1018" stroke-width="1"/>',
+    clock:   '<circle cx="12" cy="12" r="8.5" fill="#6aa8ff" stroke="#1b1018" stroke-width="1.4"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M12 7.5V12l3.5 2"/>',
+    dice:    '<rect x="4" y="4" width="16" height="16" rx="3.5" fill="#fff8e8" stroke="#1b1018" stroke-width="1.4"/><circle cx="8.5" cy="8.5" r="1.4" fill="#e23828"/><circle cx="12" cy="12" r="1.4" fill="#1b1018"/><circle cx="15.5" cy="15.5" r="1.4" fill="#e23828"/>',
+    sliders: '<path stroke="#a8c4f0" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.3" fill="#ffd34d" stroke="#1b1018" stroke-width="1.1"/><circle cx="15" cy="12" r="2.3" fill="#4aa8ff" stroke="#1b1018" stroke-width="1.1"/><circle cx="10" cy="17" r="2.3" fill="#3ee08e" stroke="#1b1018" stroke-width="1.1"/>',
+    ticket:  '<path fill="#ff8448" stroke="#1b1018" stroke-width="1.4" d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7z"/><polygon fill="#ffd34d" points="12,8.5 13.5,11 16,11.4 14,13 14.5,15.5 12,14.2 9.5,15.5 10,13 8,11.4 10.5,11"/>',
+    box:     '<polygon fill="#d8a25e" stroke="#1b1018" stroke-width="1.4" stroke-linejoin="round" points="12,3 21,7.5 21,16.5 12,21 3,16.5 3,7.5"/><path fill="none" stroke="#1b1018" stroke-width="1.2" d="M3 7.5L12 12l9-4.5M12 12v9"/>',
+    eye:     '<path fill="#8ce0ff" stroke="#1b1018" stroke-width="1.4" d="M2.5 12s4-6.5 9.5-6.5S21.5 12 21.5 12s-4 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3" fill="#2c4ca8"/>',
+    trident: '<path fill="none" stroke="#ffd34d" stroke-width="2.2" stroke-linecap="round" d="M12 3v18M7 5v5a5 5 0 0 0 10 0V5"/>',
+    thumbsup:'<path fill="#ffd34d" stroke="#1b1018" stroke-width="1.3" stroke-linejoin="round" d="M7 10v10H4V10h3zm2 0l3.5-6.5c.8-1 2.2-.3 2.2 1V9h4.5a2 2 0 0 1 2 2.4l-1.2 6.5a2 2 0 0 1-2 1.7H9V10z"/>',
+    dotb:    '<circle cx="12" cy="12" r="8" fill="#3a8aff" stroke="#1b1018" stroke-width="1.4"/>',
+    dotr:    '<circle cx="12" cy="12" r="8" fill="#ff4d4d" stroke="#1b1018" stroke-width="1.4"/>',
+    dotn:    '<circle cx="12" cy="12" r="8" fill="#ffd34d" stroke="#1b1018" stroke-width="1.4"/>',
+    one:     '<circle cx="12" cy="12" r="9" fill="#3a8aff" stroke="#1b1018" stroke-width="1.3"/><path stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M10.5 9l1.8-1.5v9"/>',
+    two:     '<circle cx="12" cy="12" r="9" fill="#b86bff" stroke="#1b1018" stroke-width="1.3"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2-5 4-5 6.5h5"/>',
+    avatar:  '<circle cx="12" cy="8.5" r="4" fill="#ffd8b8" stroke="#1b1018" stroke-width="1.3"/><path fill="#4a90ff" stroke="#1b1018" stroke-width="1.3" d="M5 20c0-3.8 3.2-6 7-6s7 2.2 7 6"/>',
+    user:    '<circle cx="12" cy="8.5" r="4" fill="#ffd8b8" stroke="#1b1018" stroke-width="1.3"/><path fill="#4a90ff" stroke="#1b1018" stroke-width="1.3" d="M5 20c0-3.8 3.2-6 7-6s7 2.2 7 6"/>',
+  };
+  EB.ico = (id, cls = '') => {
+    const body = EB.ICO[id] || EB.ICO.sparkle;
+    return `<svg class="eb-i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+  };
+  EB.hydrateIcons = (root = document) => {
+    root.querySelectorAll('[data-ico]').forEach(el => {
+      el.innerHTML = EB.ico(el.dataset.ico);
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => EB.hydrateIcons(document));
+  else EB.hydrateIcons(document);
+
   /* ---------- 介面提示、橫額、彈出框 ---------- */
   let toastT = 0;
   EB.toast = function toast(t, ms = 1900) {

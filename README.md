@@ -46,5 +46,5 @@
 角色動作圖、64×64 卡圖、怪物、特效、10 款音效 + 4 首 BGM、以及角色／寵物／階級顯示名稱，都可以於大廳「🎨 資源」分頁自由替換，全部僅存於本機（詳見 [art/README.md](art/README.md)）。
 
 ## 更新與存檔
-- `index.html` 頂部 `window.__EB_VER`（目前 `20261206-1`）與 `<link>/<script>` query parameter 須於每次上載前同步更新
+- `index.html` 頂部 `window.__EB_VER`（目前 `20261207-1`）與 `<link>/<script>` query parameter 須於每次上載前同步更新
 - 存檔位於 `localStorage`（`eb_save_v1`），舊版存檔會自動升級遷移；對戰重播、自訂美術及自訂音效分別儲存於 `IndexedDB`（`eb_replays`、`eb_art`、`eb_audio`）

@@ -79,7 +79,7 @@
   };
 
   EB.cardName = c => c.k === 'pet' ? (PETM[c.petId] ? EB.petName(PETM[c.petId]) : '寵物') : `${EL[c.el].name} ${KIND[c.k].name}`;
-  EB.cardIcon = c => c.k === 'pet' ? (PETM[c.petId] ? PETM[c.petId].icon : '🐾') : (KIND[c.k] ? KIND[c.k].icon : '🃏');
+  EB.cardIcon = c => EB.ico(c.k === 'pet' ? 'pet' : (KIND[c.k] ? KIND[c.k].icon : 'card'));
   EB.isPass = sk => sk && PASS[sk.id];
 
   EB.skillText = function skillText(sk, c) {

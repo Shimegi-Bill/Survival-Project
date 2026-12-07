@@ -138,7 +138,7 @@
       EB.toast('已儲存對戰截圖！');
     } else if (fn === 6) {
       EB.S.set.sfx = !EB.S.set.sfx; EB.S.set.bgm = EB.S.set.sfx; EB.save(); EB.AU.apply();
-      EB.toast(EB.S.set.sfx ? '🔊 已開啟音效與音樂' : '🔇 已靜音');
+      EB.toast(EB.S.set.sfx ? '已開啟音效與音樂' : '已靜音');
     } else if (fn === 7) { const ep = $('#emotePop'); if (ep) ep.classList.toggle('on'); }
     else if (fn === 8) { EB.toast('對戰中無法開啟我的卡片'); }
     else if (fn === 9) { if (EB.lastStart && !EB.G.replay) EB.startGame(EB.lastStart.mode, EB.lastStart.opts); }

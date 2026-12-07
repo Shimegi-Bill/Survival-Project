@@ -169,8 +169,8 @@
       const rrk = c.recRank ? rankName(RANKS[c.recRank - 1] || RANKS[0]) : '碎石起';
       const artUrl = EB.renderChannelArt ? EB.renderChannelArt(c.id) : '';
       return `<button class="eb-chan-card ${S.channel === c.id ? 'on' : ''}" data-ch="${c.id}">
-        <div class="eb-chan-banner">${c.ic} ${c.name}</div>
-        ${artUrl ? `<img class="eb-chan-art" src="${artUrl}" alt="">` : `<div class="eb-chan-ic">${c.ic}</div>`}
+        <div class="eb-chan-banner">${EB.ico(c.ic)} ${c.name}</div>
+        ${artUrl ? `<img class="eb-chan-art" src="${artUrl}" alt="">` : `<div class="eb-chan-ic">${EB.ico(c.ic)}</div>`}
         <div class="eb-chan-info"><span class="eb-chan-desc">${c.desc}</span></div>
         <div class="eb-chan-foot"><span class="eb-chan-rec">推薦：${escHTML(rrk)}+</span><span class="eb-chan-mul">POINT ${c.badge}</span></div>
       </button>`;
@@ -237,7 +237,7 @@
     if ($('#lbWhiteN b')) $('#lbWhiteN b').textContent = totalW;
 
     const sortBtn = $('#bRoomSort');
-    if (sortBtn) sortBtn.textContent = ['🍄 房間排序', '🍄 僅睇對戰', '🍄 僅睇任務', '🍄 僅睇娛樂', '🍄 按人數排'][LB.sort] || '🍄 房間排序';
+    if (sortBtn) sortBtn.innerHTML = EB.ico('room') + ' ' + (['房間排序', '僅睇對戰', '僅睇任務', '僅睇娛樂', '按人數排'][LB.sort] || '房間排序');
 
     const slots = buildLobbySlots();
     const totalPages = Math.max(1, Math.ceil(Math.max(slots.length, 12) / 12));
@@ -263,7 +263,7 @@
           </div>
           <div class="eb-ri-stage">
             ${mp ? `<img class="eb-room-thumb" src="${EB.renderMapThumb(mp)}" alt="">` : ''}
-            <span class="eb-ri-cnt">👥 ${1 + (r.bots || 0)}/${m.maxSlots}</span>
+            <span class="eb-ri-cnt">${EB.ico('users')} ${1 + (r.bots || 0)}/${m.maxSlots}</span>
           </div>
         </button>`);
       }
@@ -307,7 +307,7 @@
     if ($('#rmSubTitle')) $('#rmSubTitle').textContent = R.title || `${mdef.name} 自訂房`;
     $('#rmModeName').textContent = mdef.name + (R.mode.startsWith('quest_') ? ` Lv.${R.questLv || 1}` : '');
     $('#rmMapName').textContent = mp.name;
-    $('#rmChanBadge').textContent = `${chCfg.ic} ${chCfg.name} ${chCfg.badge}`;
+    $('#rmChanBadge').innerHTML = `${EB.ico(chCfg.ic)} ${escHTML(chCfg.name)} ${escHTML(chCfg.badge)}`;
     if ($('#rmDiffTxt')) $('#rmDiffTxt').textContent = (DIFF[R.diff || S.diff] || DIFF.normal).name;
 
     const palIdx = S.palettes[ch.id] || 0;
@@ -331,7 +331,7 @@
           return `<button class="eb-cs-tile ${sel ? 'on' : ''} ${own ? '' : 'lock'}" data-rch="${c.id}" title="${escHTML(chName(c))}">
             <canvas width="56" height="62"></canvas>
             <b>${escHTML(chName(c))}</b>
-            ${own ? '' : '<i>🔒</i>'}
+            ${own ? '' : `<i>${EB.ico('lock')}</i>`}
           </button>`;
         }).join('') + `<button class="eb-cs-tile rnd" data-rrand="1" title="隨機出戰角色"><b>???</b><small>隨機</small></button>`;
         $$('#rmCharStrip [data-rch]').forEach(b => {
@@ -452,7 +452,7 @@
       $('#crMapInfo').innerHTML = `
         <img class="eb-mk-wingimg" src="${EB.renderMapThumb(curMp)}" alt="">
         <h3>${escHTML(curMp.name)}</h3>
-        ${curMp.gimmick ? `<div style="color:#8affd4;font-weight:700">⚡ ${escHTML(curMp.gimmick)}</div>` : ''}
+        ${curMp.gimmick ? `<div style="color:#8affd4;font-weight:700">${EB.ico('bolt')} ${escHTML(curMp.gimmick)}</div>` : ''}
         <p>${escHTML(curMp.desc || '')}</p>`;
     }
 
@@ -492,23 +492,23 @@
           const ok = n <= mdef.maxSlots && (mdef.maxSlots > 2 || n === 2);
           const curN = mdef.teamMode ? ((CR.size || 3) * 2) : mdef.maxSlots;
           const act = ok && (mdef.teamMode ? curN === n : n === Math.min(mdef.maxSlots, CR.size * 2 || mdef.maxSlots));
-          return `<button class="eb-mk-ibtn ${act ? 'on' : ''}" data-crsize="${n}" ${ok ? '' : 'disabled'}>👥 ${n}</button>`;
+          return `<button class="eb-mk-ibtn ${act ? 'on' : ''}" data-crsize="${n}" ${ok ? '' : 'disabled'}>${EB.ico('users')} ${n}</button>`;
         }).join('')}</div></div>
         <div class="eb-mk-srow"><span>道具設定</span><div class="eb-mk-icons">
-          <button class="eb-mk-ibtn ${!CR.noPickups ? 'on' : ''}" data-crpick="1">🧪 道具</button>
-          <button class="eb-mk-ibtn ${CR.noPickups ? 'on' : ''}" data-crpick="0">🚫 無道具</button>
+          <button class="eb-mk-ibtn ${!CR.noPickups ? 'on' : ''}" data-crpick="1">${EB.ico('potion')} 道具</button>
+          <button class="eb-mk-ibtn ${CR.noPickups ? 'on' : ''}" data-crpick="0">${EB.ico('ban')} 無道具</button>
           <small>${CR.noPickups ? 'NO ITEM' : 'ITEM ON'}</small>
         </div></div>
         <div class="eb-mk-srow"><span>團隊模式</span><div class="eb-mk-icons">
-          <button class="eb-mk-ibtn ${mdef.teamMode || CR.mode === 'surv' || CR.mode.startsWith('quest_') ? (CR.allies ? 'on' : '') : ''}" data-crteam="1" ${mdef.teamMode || CR.mode === 'surv' || CR.mode.startsWith('quest_') ? '' : 'disabled'}>🛡️ 自動分隊</button>
-          <button class="eb-mk-ibtn ${mdef.teamMode || CR.mode === 'surv' || CR.mode.startsWith('quest_') ? (!CR.allies ? 'on' : '') : ''}" data-crteam="0" ${mdef.teamMode || CR.mode === 'surv' || CR.mode.startsWith('quest_') ? '' : 'disabled'}>⚔️ 個人</button>
+          <button class="eb-mk-ibtn ${mdef.teamMode || CR.mode === 'surv' || CR.mode.startsWith('quest_') ? (CR.allies ? 'on' : '') : ''}" data-crteam="1" ${mdef.teamMode || CR.mode === 'surv' || CR.mode.startsWith('quest_') ? '' : 'disabled'}>${EB.ico('shield')} 自動分隊</button>
+          <button class="eb-mk-ibtn ${mdef.teamMode || CR.mode === 'surv' || CR.mode.startsWith('quest_') ? (!CR.allies ? 'on' : '') : ''}" data-crteam="0" ${mdef.teamMode || CR.mode === 'surv' || CR.mode.startsWith('quest_') ? '' : 'disabled'}>${EB.ico('sword')} 個人</button>
           <small>${mdef.teamMode ? 'TEAM ON' : 'NO TEAM'}</small>
         </div></div>
-        <div class="eb-mk-srow"><span>減益效果</span><button class="eb-mk-chk ${!CR.noDebuff ? 'on' : ''}" data-crdeb="1">${!CR.noDebuff ? '✓ 開啟異常狀態' : '✕ 停用異常狀態'}</button></div>
+        <div class="eb-mk-srow"><span>減益效果</span><button class="eb-mk-chk ${!CR.noDebuff ? 'on' : ''}" data-crdeb="1">${!CR.noDebuff ? `${EB.ico('check')} 開啟異常狀態` : `${EB.ico('close')} 停用異常狀態`}</button></div>
         <div class="eb-mk-srow"><span>電腦難度</span>${segHTML('crdiff', [['easy', '易'], ['normal', '普通'], ['hard', '難']], CR.diff)}</div>
         ${CR.mode.startsWith('quest_') ? `<div class="eb-mk-srow"><span>任務等級</span>${segHTML('crqlv', [[1, 'Lv1'], [2, 'Lv2'], [3, 'Lv3'], [4, 'Lv4'], [5, 'Lv5']], CR.questLv || 1)}</div>` : ''}
         <div class="eb-mk-srow"><span>密碼</span><div class="eb-mk-icons">
-          <button class="eb-mk-ibtn ${CR.hasPass ? 'on' : ''}" id="bCrPass">🔑 鎖</button>
+          <button class="eb-mk-ibtn ${CR.hasPass ? 'on' : ''}" id="bCrPass">${EB.ico('key')} 鎖</button>
           <input id="crPassIn" class="eb-inp" type="password" maxlength="12" value="${escHTML(CR.passTxt)}" placeholder="選填" ${CR.hasPass ? '' : 'disabled'}>
         </div></div>
       </div>`;
@@ -585,7 +585,7 @@
     const S = EB.S;
     $('#scrollPickBody').innerHTML = `<div class="shop">${SCROLLS.map(sc => {
       const cnt = S.scrolls[sc.id] || 0;
-      return `<button data-picksc="${sc.id}"><i>${sc.icon}</i><b>${sc.name}（持有 ${cnt}）</b><small>${sc.desc}</small></button>`;
+      return `<button data-picksc="${sc.id}"><i>${EB.ico(sc.icon)}</i><b>${sc.name}（持有 ${cnt}）</b><small>${sc.desc}</small></button>`;
     }).join('')}</div>`;
     $$('#scrollPickBody [data-picksc]').forEach(b => b.addEventListener('click', () => {
       sfx('click'); S.scrollEquip[slotIdx] = b.dataset.picksc; EB.save();
@@ -606,7 +606,7 @@
     $$('#chFilter button').forEach(b => b.addEventListener('click', () => { sfx('click'); CS.filt = b.dataset.f; renderChars(); }));
 
     const list = CH.filter(c => CS.filt === 'all' || c.el === CS.filt);
-    $('#cGrid').innerHTML = list.map(c => `<div class="cc ${c.id === CS.sel ? 'sel' : ''} ${S.unlocked.includes(c.id) ? '' : 'lock'}" data-id="${c.id}"><span class="elb e-${c.el}">${EL[c.el].name}</span><canvas width="110" height="110"></canvas>${S.unlocked.includes(c.id) ? '' : '<div class="lk">🔒</div>'}<b>${escHTML(chName(c))}</b></div>`).join('');
+    $('#cGrid').innerHTML = list.map(c => `<div class="cc ${c.id === CS.sel ? 'sel' : ''} ${S.unlocked.includes(c.id) ? '' : 'lock'}" data-id="${c.id}"><span class="elb e-${c.el}">${EL[c.el].name}</span><canvas width="110" height="110"></canvas>${S.unlocked.includes(c.id) ? '' : `<div class="lk">${EB.ico('lock')}</div>`}<b>${escHTML(chName(c))}</b></div>`).join('');
     $$('#cGrid .cc').forEach(d => {
       const c = d.querySelector('canvas'), g = c.getContext('2d'), def = CHM[d.dataset.id];
       const f = EB.fakeFighter(def, S.palettes[def.id] || 0);
@@ -627,7 +627,7 @@
     if ($('#chSelectBtnWrap')) {
       $('#chSelectBtnWrap').innerHTML = own
         ? (S.ch === c.id ? '<button class="btn" disabled>目前主角色</button>' : '<button class="btn" id="bUse">選擇主角色</button>')
-        : `<button class="btn" id="bBuy" ${S.coins < c.price ? 'disabled' : ''}>解鎖角色 💰${c.price}</button>`;
+        : `<button class="btn" id="bBuy" ${S.coins < c.price ? 'disabled' : ''}>解鎖角色 ${EB.ico('coin')}${c.price}</button>`;
     }
 
     const beat = BEATS[c.el], beatBy = Object.keys(BEATS).find(k => BEATS[k] === c.el);
@@ -637,7 +637,7 @@
         <div class="eb-cs-bhead">${elBadge(c.el)} <b>${escHTML(chName(c))}</b> <span class="eb-role">${c.role}${c.hover ? '・浮空' : ''}</span> <small>剋 ${elBadge(beat)}(+25%) · 怕 ${elBadge(beatBy)}(+25%)</small></div>
         ${CS.showGrades ? gradesHTML(c) : `<div class="eb-cs-bdesc">${escHTML(c.bio)}<br><b>必殺技「${escHTML(c.sk.name)}」</b>：${escHTML(c.sk.desc)}</div>`}
       </div>
-      <button class="eb-cs-tgl" id="bChDetToggle" title="切換詳細能力評級 / 介紹">${CS.showGrades ? '▲' : '▼'}</button>`;
+      <button class="eb-cs-tgl" id="bChDetToggle" title="切換詳細能力評級 / 介紹">${EB.ico(CS.showGrades ? 'up' : 'down')}</button>`;
     drawRoomThumbMini($('#cvCharMini'), c, palIdx);
     $('#bChDetToggle').addEventListener('click', () => { sfx('click'); CS.showGrades = !CS.showGrades; renderChars(); });
 
@@ -667,7 +667,7 @@
     const ch = CHM[EB.S.ch], eq = EB.equipped();
     let extra = '';
     if (c.k !== 'pet') extra = `<br>技能1：${EB.skillText(c.s1, c)}<br>技能2：${EB.skillText(c.s2, c)}`;
-    return `<b>${escHTML(EB.cardName(c))} Lv${c.lv}</b>${c.gold ? '　🌟 金卡' : ''}<br>${EB.cardStats(c).join('<br>')}${extra}<br>${escHTML(chName(ch))} 發動率：<b>${EB.actRate(c, ch, eq)}%</b>`;
+    return `<b>${escHTML(EB.cardName(c))} Lv${c.lv}</b>${c.gold ? `　${EB.ico('star')} 金卡` : ''}<br>${EB.cardStats(c).join('<br>')}${extra}<br>${escHTML(chName(ch))} 發動率：<b>${EB.actRate(c, ch, eq)}%</b>`;
   }
 
   function renderMcAvatar() {
@@ -679,7 +679,7 @@
         const cur = S.cosmetics.equip[sl] && COSM_M[S.cosmetics.equip[sl]];
         const cnt = S.cosmetics.owned.filter(id => COSM_M[id] && COSM_M[id].slot === sl).length;
         return `<button class="eb-mc-cosbtn" data-cyccos="${sl}" title="點擊輪換已持有外觀 (${cnt})">
-          <i>${cur ? cur.ic : '◽'}</i><b>${COS_SLOT_N[sl]}</b><small>${cur ? cur.name : (cnt ? '點穿戴' : '未持有')}</small>
+          <i>${cur ? EB.ico(cur.ic) : EB.ico('sparkle', 'eb-i-dim')}</i><b>${COS_SLOT_N[sl]}</b><small>${cur ? cur.name : (cnt ? '點穿戴' : '未持有')}</small>
         </button>`;
       }).join('');
       $$('#mcCosSlots [data-cyccos]').forEach(b => b.addEventListener('click', () => {
@@ -718,7 +718,7 @@
           <div class="eb-mc-sttl">精靈卡片</div>
           <div class="eb-mc-sprow">
             ${['water', 'fire', 'earth', 'wind'].map(e => `<div class="eb-sp-cell el-${e}" title="${EL[e].name}精靈白卡：${S.white[e] || 0} 張"><i>${EL[e].name}</i><b>${S.white[e] || 0}</b></div>`).join('')}
-            <button class="btn b2 eb-btn-xs" data-act="fuse" title="開啟合成工坊">✨ 合成</button>
+            <button class="btn b2 eb-btn-xs" data-act="fuse" title="開啟合成工坊">${EB.ico('sparkle')} 合成</button>
           </div>
         </div>
       </div>`;
@@ -728,7 +728,7 @@
 
       // 中段 6×4 = 24 格卡片格（空位顯示華麗卡背，點擊未裝備卡直接裝備）
       if (CV.page >= S.invPages) {
-        h += `<div class="cbon" style="padding:28px 10px">呢頁擴充欄仲未解鎖（現有容量 ${EB.invCapacity()} / 84 格）<br><button class="btn" id="bUnlockPage" style="margin-top:10px" ${S.coins < 250 ? 'disabled' : ''}>解鎖多 21 格 💰250</button></div>`;
+        h += `<div class="cbon" style="padding:28px 10px">呢頁擴充欄仲未解鎖（現有容量 ${EB.invCapacity()} / 84 格）<br><button class="btn" id="bUnlockPage" style="margin-top:10px" ${S.coins < 250 ? 'disabled' : ''}>解鎖多 21 格 ${EB.ico('coin')}250</button></div>`;
       } else {
         const list = S.cards.filter(c => CV.filt === 'all' || KIND[c.k].cat === CV.filt)
           .sort((a, b) => (b.gold ? 1 : 0) - (a.gold ? 1 : 0) || b.lv - a.lv || KINDS.indexOf(a.k) - KINDS.indexOf(b.k));
@@ -758,11 +758,11 @@
 
       h += `<div class="eb-mc-foot">
         <div class="eb-mc-slotcap"><small>SLOT</small><b>${S.cards.length}/${EB.invCapacity()}</b></div>
-        <div class="eb-mc-pgtabs">${['基本', '擴充欄 1', '擴充欄 2', '擴充欄 3'].map((nm, i) => `<button data-pg="${i}" class="${CV.page === i ? 'on' : ''}">${i < S.invPages ? nm : '🔒 ' + nm}</button>`).join('')}</div>
+        <div class="eb-mc-pgtabs">${['基本', '擴充欄 1', '擴充欄 2', '擴充欄 3'].map((nm, i) => `<button data-pg="${i}" class="${CV.page === i ? 'on' : ''}">${i < S.invPages ? nm : `${EB.ico('lock')} ${nm}`}</button>`).join('')}</div>
       </div>`;
     } else if (CV.tab === 'fuse') {
       const whites = `<div class="wrow">${EL_IDS.map(e => whiteChip(e, '白卡 ' + (S.white[e] || 0))).join('')}</div>`;
-      h += `<div class="eb-mc-subhdr"><button class="btn b2 eb-btn-xs" data-act="backeq">← 返回卡片格</button><b>✨ 合成工坊</b></div>` + whites;
+      h += `<div class="eb-mc-subhdr"><button class="btn b2 eb-btn-xs" data-act="backeq">← 返回卡片格</button><b>${EB.ico('sparkle')} 合成工坊</b></div>` + whites;
       const sel = S.cards.find(c => c.id === CV.sel);
       if (!sel) {
         h += `<div class="cbon">揀一張卡進行升級、洗技能或者金卡充能</div><div class="inv">${S.cards.map(c => cardHTML(c)).join('')}</div>`;
@@ -773,23 +773,23 @@
         const prot = S.buffs.synthProtect || 0;
         h += `<div class="cdet2" id="fuseCard">${cardHTML(sel)}<div class="tx">${cardInfo(sel)}<div class="bt"><button class="btn b2 eb-btn-xs" data-act="pick">換第張卡</button></div></div></div>
         <div class="fz">
-          <div class="op"><div class="tx"><b>等級合成</b>　Lv${sel.lv} → Lv${sel.lv + 1}<br>${maxed ? '已經最高級' : `要 ${whiteChip(sel.el, '白卡 ×' + fc.white)} 💰${fc.coins} · 成功率 <b>${EB.fuseRate(sel)}%</b><br>${prot > 0 ? `<button class="btn b2 eb-btn-xs" data-act="togprot">${CV.protect ? '✅ 已開保護符' : '⬜ 用合成保護符'}</button>（剩 ${prot}）` : '失敗會隨機換走技能，材料唔退'}`}</div><button class="btn" data-act="lv" ${canL ? '' : 'disabled'}>升級</button></div>`;
+          <div class="op"><div class="tx"><b>等級合成</b>　Lv${sel.lv} → Lv${sel.lv + 1}<br>${maxed ? '已經最高級' : `要 ${whiteChip(sel.el, '白卡 ×' + fc.white)} ${EB.ico('coin')}${fc.coins} · 成功率 <b>${EB.fuseRate(sel)}%</b><br>${prot > 0 ? `<button class="btn b2 eb-btn-xs" data-act="togprot">${CV.protect ? `${EB.ico('check')} 已開保護符` : `${EB.ico('shield')} 用合成保護符`}</button>（剩 ${prot}）` : '失敗會隨機換走技能，材料唔退'}`}</div><button class="btn" data-act="lv" ${canL ? '' : 'disabled'}>升級</button></div>`;
         if (sel.k !== 'pet') {
-          h += `<div class="op"><div class="tx"><b>技能合成</b>　更換指定技能格（100% 成功）<br>要 ${whiteChip(sel.el, '白卡 ×' + SKILL_COST.white)} 💰${SKILL_COST.coins}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn eb-btn-xs" data-act="sk1" ${canS ? '' : 'disabled'}>技能1</button><button class="btn eb-btn-xs" data-act="sk2" ${canS && sel.s2 ? '' : 'disabled'}>技能2</button></div></div>`;
+          h += `<div class="op"><div class="tx"><b>技能合成</b>　更換指定技能格（100% 成功）<br>要 ${whiteChip(sel.el, '白卡 ×' + SKILL_COST.white)} ${EB.ico('coin')}${SKILL_COST.coins}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn eb-btn-xs" data-act="sk1" ${canS ? '' : 'disabled'}>技能1</button><button class="btn eb-btn-xs" data-act="sk2" ${canS && sel.s2 ? '' : 'disabled'}>技能2</button></div></div>`;
           h += `<div class="op"><div class="tx"><b>精密技能合成卡</b>（消耗持有卡免費重抽，商店可購）<div class="eb-synth-grid">${SYNTH_CARDS.map(sc => {
             const cnt = (S.synthCards && S.synthCards[sc.id]) || 0;
             const ok = cnt > 0 && (sc.id === 'free_all' || (['free_s1', 'reroll_s1_val'].includes(sc.id) && sel.s1) || (['free_s2', 'reroll_s2_val', 'reroll_s2_rate'].includes(sc.id) && sel.s2 && (sc.id !== 'reroll_s2_rate' || FXD[sel.s2.id])));
-            return `<button class="eb-synth-btn" data-usesynth="${sc.id}" ${ok ? '' : 'disabled'}><i>${sc.icon}</i><div><b>${sc.name}（×${cnt}）</b><span>${sc.desc}</span></div></button>`;
+            return `<button class="eb-synth-btn" data-usesynth="${sc.id}" ${ok ? '' : 'disabled'}><i>${EB.ico(sc.icon)}</i><div><b>${sc.name}（×${cnt}）</b><span>${sc.desc}</span></div></button>`;
           }).join('')}</div></div></div>`;
         }
-        h += `<div class="op"><div class="tx"><b>黃金充能</b>　將卡片變成 15 場金卡（發動率+10%・合成率×2）<br>需要 💰380</div><button class="btn" data-act="gold" ${sel.gold >= GOLD_GAMES || S.coins < 380 ? 'disabled' : ''}>充能</button></div></div>`;
+        h += `<div class="op"><div class="tx"><b>黃金充能</b>　將卡片變成 15 場金卡（發動率+10%・合成率×2）<br>需要 ${EB.ico('coin')}380</div><button class="btn" data-act="gold" ${sel.gold >= GOLD_GAMES || S.coins < 380 ? 'disabled' : ''}>充能</button></div></div>`;
       }
     } else {
-      h += `<div class="eb-mc-subhdr"><button class="btn b2 eb-btn-xs" data-act="backeq">← 返回卡片格</button><b>📜 戰術卷軸配置</b></div>`;
+      h += `<div class="eb-mc-subhdr"><button class="btn b2 eb-btn-xs" data-act="backeq">← 返回卡片格</button><b>${EB.ico('scroll')} 戰術卷軸配置</b></div>`;
       h += `<div class="cbon">配置對戰中按 <b>Q / W / E</b> 使用嘅三格戰術卷軸（商店可補貨）</div>`;
       h += `<div class="shop">${S.scrollEquip.map((sid, i) => {
         const sc = SCROLLM[sid];
-        return `<button data-setsc="${i}"><i>${sc ? sc.icon : '❓'}</i><b>快捷鍵 ${['Q', 'W', 'E'][i]}：${sc ? sc.name : '空'}</b><small>持有 ${S.scrolls[sid] || 0} 個 · 點更換</small></button>`;
+        return `<button data-setsc="${i}"><i>${EB.ico(sc ? sc.icon : 'question')}</i><b>快捷鍵 ${['Q', 'W', 'E'][i]}：${sc ? sc.name : '空'}</b><small>持有 ${S.scrolls[sid] || 0} 個 · 點更換</small></button>`;
       }).join('')}</div>`;
     }
 
@@ -936,11 +936,11 @@
         ...SILVER.map(sv => ({
           kind: 'silver', svId: sv.id, name: sv.name, price: sv.price, badge: '功能',
           desc: sv.id === 'inv_expand' && S.invPages >= 4 ? '倉庫已達 84 格上限' : sv.desc,
-          imgHTML: `<i>${sv.icon}</i>`, disabled: sv.id === 'inv_expand' && S.invPages >= 4,
+          imgHTML: `<i>${EB.ico(sv.icon)}</i>`, disabled: sv.id === 'inv_expand' && S.invPages >= 4,
         })),
         ...SYNTH_CARDS.map(sc => ({
           kind: 'synth', scId: sc.id, name: `${sc.name}`, price: sc.price,
-          badge: `持有 ${(S.synthCards && S.synthCards[sc.id]) || 0}`, desc: sc.desc, imgHTML: `<i>${sc.icon}</i>`,
+          badge: `持有 ${(S.synthCards && S.synthCards[sc.id]) || 0}`, desc: sc.desc, imgHTML: `<i>${EB.ico(sc.icon)}</i>`,
         })),
       ];
     }
@@ -948,9 +948,9 @@
       return [
         ...SCROLLS.map(sc => ({
           kind: 'scroll', scId: sc.id, name: sc.name, price: sc.price,
-          badge: `持有 ${S.scrolls[sc.id] || 0}`, desc: sc.desc, imgHTML: `<i>${sc.icon}</i>`,
+          badge: `持有 ${S.scrolls[sc.id] || 0}`, desc: sc.desc, imgHTML: `<i>${EB.ico(sc.icon)}</i>`,
         })),
-        { kind: 'white', el: 'any', name: '隨機白卡 ×3', price: 80, badge: '白卡 ×3', desc: '隨機抽出 3 張元素白卡（每日登入亦會送 3 張）。', imgHTML: `<i>🤍</i>` },
+        { kind: 'white', el: 'any', name: '隨機白卡 ×3', price: 80, badge: '白卡 ×3', desc: '隨機抽出 3 張元素白卡（每日登入亦會送 3 張）。', imgHTML: `<i>${EB.ico('whitecard')}</i>` },
         ...EL_IDS.map(el => ({
           kind: 'white', el, name: `${EL[el].name}白卡 ×3`, price: 90, badge: '指定白卡', desc: `指定屬性${EL[el].name}精靈合成白卡 3 張。`,
           imgHTML: `<span class="eb-sh-white el-${el}">${EL[el].name}<i>×3</i></span>`,
@@ -963,7 +963,7 @@
         return {
           kind: 'cos', cosId: c.id, slot: c.slot, name: c.name, price: c.price,
           badge: own ? (S.cosmetics.equip[c.slot] === c.id ? '已裝備' : '已擁有') : COS_SLOT_N[c.slot],
-          desc: `${COS_SLOT_N[c.slot]}外觀：${c.desc}`, imgHTML: `<i>${c.ic}</i>`,
+          desc: `${COS_SLOT_N[c.slot]}外觀：${c.desc}`, imgHTML: `<i>${EB.ico(c.ic)}</i>`,
         };
       });
     }
@@ -1045,9 +1045,9 @@
           <tr><td>價格</td><td><b>${it.price} 金幣</b></td></tr>
         </table>
       </div>
-      <div class="eb-ci-sec"><b>📖 基本特性</b><p>${escHTML(it.desc)}</p></div>
-      <div class="eb-ci-sec"><b>📊 詳細數值</b><p>${stats.map((s, i) => `${i + 1}. ${escHTML(s)}`).join('<br>')}<br>5. 技能1：${escHTML(EB.skillText(sample.s1, sample))}${sample.s2 ? '<br>6. 技能2：' + escHTML(EB.skillText(sample.s2, sample)) : ''}</p></div>
-      <div class="eb-ci-sec"><b>✨ 合成條件（下一級）</b><p>升級：${fc.white} 個${EL[it.el].name}精靈，${fc.coins} 金幣<br>技能升級：${SKILL_COST.white} 個${EL[it.el].name}精靈，${SKILL_COST.coins} 金幣</p></div>`;
+      <div class="eb-ci-sec"><b>${EB.ico('book')} 基本特性</b><p>${escHTML(it.desc)}</p></div>
+      <div class="eb-ci-sec"><b>${EB.ico('chart')} 詳細數值</b><p>${stats.map((s, i) => `${i + 1}. ${escHTML(s)}`).join('<br>')}<br>5. 技能1：${escHTML(EB.skillText(sample.s1, sample))}${sample.s2 ? '<br>6. 技能2：' + escHTML(EB.skillText(sample.s2, sample)) : ''}</p></div>
+      <div class="eb-ci-sec"><b>${EB.ico('sparkle')} 合成條件（下一級）</b><p>升級：${fc.white} 個${EL[it.el].name}精靈，${fc.coins} 金幣<br>技能升級：${SKILL_COST.white} 個${EL[it.el].name}精靈，${SKILL_COST.coins} 金幣</p></div>`;
     } else {
       body += `<div class="eb-ci-main">
         <div class="eb-ci-pv">${it.imgHTML}<span>${escHTML(it.badge)}</span></div>
@@ -1057,7 +1057,7 @@
           <tr><td>價格</td><td><b>${it.kind === 'cos' && S.cosmetics.owned.includes(it.cosId) ? '已擁有（點穿戴／卸下）' : it.price + ' 金幣'}</b></td></tr>
         </table>
       </div>
-      <div class="eb-ci-sec"><b>📖 商品說明</b><p>${escHTML(it.desc)}</p></div>`;
+      <div class="eb-ci-sec"><b>${EB.ico('book')} 商品說明</b><p>${escHTML(it.desc)}</p></div>`;
     }
     $('#ciBody').innerHTML = body;
     const buyBtn = $('#bCiBuy');
@@ -1099,10 +1099,10 @@
     if (SH.tab === 'guide') {
       body.classList.remove('is-stage');
       body.innerHTML = `<div class="eb-guide-grid">
-        <div class="eb-guide-card"><b>🃏 黑卡 vs 🌟 金卡</b>黑卡永久可用並可升級至 Lv9；金卡有效 15 場對戰，內建雙被動技能及 +10% 發動率，到期安全退回黑卡。</div>
-        <div class="eb-guide-card"><b>✨ 合成工坊與保護符</b>消耗對應屬性元素白卡可提升卡片等級，配合「合成保護符」保證失敗唔降級；「精密合成卡」可重抽指定技能。</div>
-        <div class="eb-guide-card"><b>🧚 場地精靈與白卡</b>對戰期間地圖會出現元素精靈，觸碰或派寵物自動拾取可補 MP/BP 並於完場送白卡。</div>
-        <div class="eb-guide-card"><b>👑 形象飾品（純外觀）</b>分為「頭飾」「披風」「光環」三個部位，金幣購買一次永久持有並喺戰鬥內實時顯示。</div>
+        <div class="eb-guide-card"><b>${EB.ico('card')} 黑卡 vs ${EB.ico('star')} 金卡</b>黑卡永久可用並可升級至 Lv9；金卡有效 15 場對戰，內建雙被動技能及 +10% 發動率，到期安全退回黑卡。</div>
+        <div class="eb-guide-card"><b>${EB.ico('sparkle')} 合成工坊與保護符</b>消耗對應屬性元素白卡可提升卡片等級，配合「合成保護符」保證失敗唔降級；「精密合成卡」可重抽指定技能。</div>
+        <div class="eb-guide-card"><b>${EB.ico('crystal')} 場地精靈與白卡</b>對戰期間地圖會出現元素精靈，觸碰或派寵物自動拾取可補 MP/BP 並於完場送白卡。</div>
+        <div class="eb-guide-card"><b>${EB.ico('crown')} 形象飾品（純外觀）</b>分為「頭飾」「披風」「光環」三個部位，金幣購買一次永久持有並喺戰鬥內實時顯示。</div>
       </div>`;
       return;
     }
@@ -1139,13 +1139,13 @@
   const renderReplays = EB.renderReplays = async function renderReplays() {
     $('#repList').innerHTML = '<div style="text-align:center;padding:18px;color:var(--ink2)">載入中…</div>';
     const list = await EB.REPLAY_DB.list();
-    const tb = `<div class="eb-rep-toolbar"><span style="font-size:13px;color:var(--ink2)">最多自動保存最近 10 場 · 支援 JSON 分享備份</span><button class="btn b2 eb-btn-xs" id="bRepImp">📥 匯入 JSON</button></div>`;
+    const tb = `<div class="eb-rep-toolbar"><span style="font-size:13px;color:var(--ink2)">最多自動保存最近 10 場 · 支援 JSON 分享備份</span><button class="btn b2 eb-btn-xs" id="bRepImp">${EB.ico('save')} 匯入 JSON</button></div>`;
     if (!list.length) $('#repList').innerHTML = tb + '<div style="text-align:center;padding:24px;color:var(--ink2)">暫未有對戰重播。打完任何對戰後會自動保存喺本機。</div>';
     else {
       $('#repList').innerHTML = tb + list.map(r => {
         const dt = new Date(r.at), tstr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-        return `<div class="eb-reprow"><div class="eb-rep-meta"><b>${escHTML(r.title)} ${r.win ? '🏆' : ''}</b><small>${tstr} · 時長 ${r.dur} 秒</small></div>
-          <button class="btn eb-btn-xs" data-watch="${r.id}">▶ 觀看</button><button class="btn b2 eb-btn-xs" data-rex="${r.id}">📤 匯出</button><button class="btn b3 eb-btn-xs" data-rdel="${r.id}">刪</button></div>`;
+        return `<div class="eb-reprow"><div class="eb-rep-meta"><b>${escHTML(r.title)} ${r.win ? EB.ico('trophy') : ''}</b><small>${tstr} · 時長 ${r.dur} 秒</small></div>
+          <button class="btn eb-btn-xs" data-watch="${r.id}">${EB.ico('play')} 觀看</button><button class="btn b2 eb-btn-xs" data-rex="${r.id}">${EB.ico('save')} 匯出</button><button class="btn b3 eb-btn-xs" data-rdel="${r.id}">刪</button></div>`;
       }).join('');
       $$('#repList [data-watch]').forEach(b => b.addEventListener('click', () => watchReplay(+b.dataset.watch)));
       $$('#repList [data-rex]').forEach(b => b.addEventListener('click', async () => {
@@ -1171,14 +1171,14 @@
     const st = EB.S.set, sv = st.sfxVol ?? 80, bv = st.bgmVol ?? 70;
     const kb = EB.keyBindings ? EB.keyBindings() : st.customKeys;
     $('#setBody').innerHTML = `
-      <div class="row"><span>🔊 音效</span><button class="tg ${st.sfx ? 'on' : ''}" data-set="sfx"></button></div>
-      <div class="eb-vol-row"><span>🔉 音效音量</span><input type="range" id="slSfxVol" min="0" max="100" value="${sv}"><b id="vSfxVol">${sv}%</b></div>
-      <div class="row"><span>🎵 背景音樂</span><button class="tg ${st.bgm ? 'on' : ''}" data-set="bgm"></button></div>
-      <div class="eb-vol-row"><span>🎶 音樂音量</span><input type="range" id="slBgmVol" min="0" max="100" value="${bv}"><b id="vBgmVol">${bv}%</b></div>
-      <div class="row"><span>🎯 瞄準輔助</span><button class="tg ${st.assist ? 'on' : ''}" data-set="assist"></button></div>
-      <div class="row"><span>🔁 按住攻擊連續出招</span><button class="tg ${st.autoAtk ? 'on' : ''}" data-set="autoAtk"></button></div>
-      <div class="row"><span>📊 顯示對戰 FPS</span><button class="tg ${st.showFps ? 'on' : ''}" data-set="showFps"></button></div>
-      <div class="row"><span>⚡ 流暢模式（舊機用）</span><button class="tg ${st.lite ? 'on' : ''}" data-set="lite"></button></div>
+      <div class="row"><span>${EB.ico('sound')} 音效</span><button class="tg ${st.sfx ? 'on' : ''}" data-set="sfx"></button></div>
+      <div class="eb-vol-row"><span>${EB.ico('sound')} 音效音量</span><input type="range" id="slSfxVol" min="0" max="100" value="${sv}"><b id="vSfxVol">${sv}%</b></div>
+      <div class="row"><span>${EB.ico('music')} 背景音樂</span><button class="tg ${st.bgm ? 'on' : ''}" data-set="bgm"></button></div>
+      <div class="eb-vol-row"><span>${EB.ico('music')} 音樂音量</span><input type="range" id="slBgmVol" min="0" max="100" value="${bv}"><b id="vBgmVol">${bv}%</b></div>
+      <div class="row"><span>${EB.ico('target')} 瞄準輔助</span><button class="tg ${st.assist ? 'on' : ''}" data-set="assist"></button></div>
+      <div class="row"><span>${EB.ico('refresh')} 按住攻擊連續出招</span><button class="tg ${st.autoAtk ? 'on' : ''}" data-set="autoAtk"></button></div>
+      <div class="row"><span>${EB.ico('chart')} 顯示對戰 FPS</span><button class="tg ${st.showFps ? 'on' : ''}" data-set="showFps"></button></div>
+      <div class="row"><span>${EB.ico('bolt')} 流暢模式（舊機用）</span><button class="tg ${st.lite ? 'on' : ''}" data-set="lite"></button></div>
       <div style="margin:10px 0 4px;font-size:14px;color:#ffd77a;font-weight:700">操控方式</div>
       ${segHTML('ctrlMode', [['type2', '型別 2：經典轉身前進'], ['type1', '型別 1：八方向直接移動']], st.ctrlMode || 'type2')}
       <div style="margin:10px 0 4px;font-size:14px;color:#ffd77a;font-weight:700">鍵盤按鍵配置</div>
@@ -1226,10 +1226,10 @@
   EB.renderRanks = function renderRanks() {
     const S = EB.S, cur = rankOf(S.rp), nxt = nextRankOf(S.rp);
     const strip = `<div class="eb-rank-strip">${RANKS.map(r => `<button class="eb-rank-pick ${r.idx === cur.idx ? 'cur' : ''}" data-rjump="${r.idx}" title="${escHTML(rankName(r))}"><img src="${EB.renderRankIcon(r.idx)}" alt=""><span>${escHTML(rankName(r))}</span></button>`).join('')}</div>`;
-    const gapTxt = nxt ? `距離 <b>${escHTML(rankName(nxt))}</b> 還差 <b>${Math.max(0, nxt.minRp - (S.rp || 0))} RP</b>` : '👑 已達最高階級！';
+    const gapTxt = nxt ? `距離 <b>${escHTML(rankName(nxt))}</b> 還差 <b>${Math.max(0, nxt.minRp - (S.rp || 0))} RP</b>` : `${EB.ico('crown')} 已達最高階級！`;
     const head = `<div class="eb-rank-head"><img class="eb-rk-img" style="width:36px;height:36px" src="${EB.renderRankIcon(cur.idx)}" alt=""><div><div style="font-size:17px;font-weight:700;color:#ffd34d">${escHTML(rankName(cur))}　<span style="color:#fff">${S.rp || 0} RP</span></div><div style="font-size:13px;color:var(--ink2)">${gapTxt}</div></div></div>`;
     const rows = RANKS.map(r => `<tr class="${r.idx === cur.idx ? 'cur' : ''}" data-rrow="${r.idx}">
-      <td>${r.idx}</td><td><img class="eb-rk-img" src="${EB.renderRankIcon(r.idx)}" alt=""> ${escHTML(rankName(r))}${r.king ? ' 👑' : ''}</td>
+      <td>${r.idx}</td><td><img class="eb-rk-img" src="${EB.renderRankIcon(r.idx)}" alt=""> ${escHTML(rankName(r))}${r.king ? ` ${EB.ico('crown')}` : ''}</td>
       <td>${r.minRp.toLocaleString()} RP</td><td style="color:var(--ink2)">${r.refExp.toLocaleString()}</td></tr>`).join('');
     $('#ranksBody').innerHTML = `${head}${strip}<table class="eb-rank-tbl"><thead><tr><th>#</th><th>階級名稱</th><th>本機段位需求</th><th>參考累積經驗</th></tr></thead><tbody>${rows}</tbody></table>`;
     $$('#ranksBody [data-rjump]').forEach(b => b.addEventListener('click', () => { sfx('click'); const tr = $(`#ranksBody [data-rrow="${b.dataset.rjump}"]`); if (tr) tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
@@ -1254,9 +1254,14 @@
     $$('#artTabs button').forEach(b => b.classList.toggle('on', b.dataset.at === RES.tab));
     const S = EB.S;
     if (RES.tab === 'art') {
+      const extUrl = localStorage.getItem('eb_ext_art_url') || '';
       const filtSeg = `<div class="seg eb-seg-sm" id="artFilt" style="flex:1;min-width:220px">${[['char', '角色(12)'], ['pet', '寵物(16)'], ['card', '卡片(36)'], ['rank', '階級(33)'], ['mon', '怪物(12)'], ['fx', '特效']].map(([k, n]) => `<button data-af="${k}" class="${RES.filt === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-      const toolbar = `<div class="eb-res-toolbar">${filtSeg}<button class="btn eb-btn-sm" id="bArtBulk">📂 批量匯入多張圖</button><button class="btn b3 eb-btn-sm" id="bArtResetAll">還原全部</button></div>`;
-      const help = `<div class="arthelp">全部只儲存於你本機瀏覽器（IndexedDB）。支援單圖或批量匯入（例：<code>blaze.png</code>、<code>fire_sword.png</code>、<code>pet_fox.png</code>、<code>rank_12.png</code>）。</div>`;
+      const toolbar = `<div class="eb-res-toolbar">${filtSeg}<button class="btn eb-btn-sm" id="bArtBulk">${EB.ico('bag')} 批量匯入多張圖</button><button class="btn b2 eb-btn-sm" id="bArtDir">${EB.ico('bag')} 匯入整個資料夾</button><button class="btn b3 eb-btn-sm" id="bArtResetAll">還原全部</button></div>`;
+      const help = `<div class="arthelp">全部只儲存於你本機瀏覽器（IndexedDB）。支援單圖、多張或成個資料夾自動配對（例：<code>blaze.png</code>、<code>fire_sword.png</code>、<code>pet_fox.png</code>、<code>rank_12.png</code>）。</div>
+        <div class="eb-res-ext"><b>${EB.ico('sliders')} 外部圖包根網址（僅存於本機選填）</b>
+          <div class="eb-res-extrow"><input id="inExtArtUrl" class="eb-inp" type="url" placeholder="https://your-cors-host.example/art/" value="${escHTML(extUrl)}"><button class="btn b2 eb-btn-xs" id="bExtArtSave">套用</button>${extUrl ? '<button class="btn b3 eb-btn-xs" id="bExtArtClr">清除</button>' : ''}</div>
+          <small>提示：Google Drive 一般分享連結因瀏覽器跨網域（CORS）安全限制無法直接畫入 Canvas，自訂或商用圖包建議下載至本機後用上方「匯入整個資料夾」。</small>
+        </div>`;
       let rows = '';
       if (RES.filt === 'char' || RES.filt === 'mon' || RES.filt === 'fx') {
         rows = EB.ART_SLOTS().filter(sl => sl.kind === RES.filt).map(sl => {
@@ -1275,6 +1280,19 @@
       $('#artB').innerHTML = `${help}${toolbar}${rows}`;
       $$('#artFilt button').forEach(b => b.addEventListener('click', () => { sfx('click'); RES.filt = b.dataset.af; renderArt(); }));
       $('#bArtBulk').addEventListener('click', () => { sfx('click'); $('#artBulkFile').value = ''; $('#artBulkFile').click(); });
+      if ($('#bArtDir')) $('#bArtDir').addEventListener('click', () => { sfx('click'); $('#artDirFile').value = ''; $('#artDirFile').click(); });
+      if ($('#bExtArtSave')) $('#bExtArtSave').addEventListener('click', () => {
+        sfx('click'); let u = ($('#inExtArtUrl').value || '').trim();
+        if (u && !/\/$/.test(u)) u += '/';
+        if (u) localStorage.setItem('eb_ext_art_url', u); else localStorage.removeItem('eb_ext_art_url');
+        if (EB.BUILTIN && EB.BUILTIN.reload) EB.BUILTIN.reload();
+        refreshVisibleScreens(); renderArt(); toast(u ? '已套用本機外部圖包網址' : '已清除外部圖包網址');
+      });
+      if ($('#bExtArtClr')) $('#bExtArtClr').addEventListener('click', () => {
+        sfx('click'); localStorage.removeItem('eb_ext_art_url');
+        if (EB.BUILTIN && EB.BUILTIN.reload) EB.BUILTIN.reload();
+        refreshVisibleScreens(); renderArt(); toast('已還原內置圖包來源');
+      });
       $('#bArtResetAll').addEventListener('click', async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '再撳確認全部還原'; setTimeout(() => { delete b.dataset.sure; b.textContent = '還原全部'; }, 3000); return; } await EB.artClearAll(); renderArt(); toast('已還原全部原創美術'); });
       $$('#artB [data-ex]').forEach(b => b.addEventListener('click', () => artExport(b.dataset.ex)));
       $$('#artB [data-im]').forEach(b => b.addEventListener('click', () => { artTarget = b.dataset.im; $('#artFile').value = ''; $('#artFile').click(); }));
@@ -1284,7 +1302,7 @@
       const toolbar = `<div class="eb-res-toolbar"><span class="arthelp" style="margin:0;flex:1">支援 MP3 / WAV / OGG / M4A 等瀏覽器音訊檔，匯入後會取代對應合成音效／BGM。</span><button class="btn b3 eb-btn-sm" id="bAudioResetAll">還原全部音效</button></div>`;
       $('#artB').innerHTML = toolbar + EB.AUDIO_SLOTS.map(sl => {
         const cn = EB.AUDIO_PACK.names[sl.id];
-        return `<div class="artrow"><span class="nm"><b>${sl.cat === 'bgm' ? '🎵 BGM' : '🔔 SFX'}</b> ${sl.name}</span>${cn ? `<span class="st local">自訂：${escHTML(cn)}</span>` : '<span class="st">內置合成</span>'}<button class="btn b2" data-atest="${sl.id}">▶ 試聽</button><button class="btn" data-aim="${sl.id}">匯入音檔</button>${cn ? `<button class="btn b3" data-arm="${sl.id}">還原</button>` : ''}</div>`;
+        return `<div class="artrow"><span class="nm"><b>${sl.cat === 'bgm' ? `${EB.ico('music')} BGM` : `${EB.ico('sound')} SFX`}</b> ${sl.name}</span>${cn ? `<span class="st local">自訂：${escHTML(cn)}</span>` : '<span class="st">內置合成</span>'}<button class="btn b2" data-atest="${sl.id}">${EB.ico('play')} 試聽</button><button class="btn" data-aim="${sl.id}">匯入音檔</button>${cn ? `<button class="btn b3" data-arm="${sl.id}">還原</button>` : ''}</div>`;
       }).join('');
       $('#bAudioResetAll').addEventListener('click', async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '再撳確認還原'; setTimeout(() => { delete b.dataset.sure; b.textContent = '還原全部音效'; }, 3000); return; } await EB.audioLocalClear(); renderArt(); toast('已還原全部合成音效與音樂'); });
       $$('#artB [data-atest]').forEach(b => b.addEventListener('click', () => EB.testAudioSlot(b.dataset.atest)));
@@ -1293,7 +1311,7 @@
     } else {
       const cn = S.customNames || { ch: {}, pet: {}, rank: {} };
       const mkGrid = (title, items, kind) => `<div class="eb-sec-hdr" style="margin:8px 0 6px">${title}</div><div class="eb-name-grid">${items.map(([id, defNm]) => `<label class="eb-name-item"><span>${escHTML(defNm)}</span><input type="text" maxlength="20" placeholder="${escHTML(defNm)}" value="${escHTML((cn[kind] && cn[kind][id]) || '')}" data-nmtype="${kind}" data-nmid="${id}"></label>`).join('')}</div>`;
-      $('#artB').innerHTML = `<div class="arthelp">留空即使用原創名稱；輸入後即實時儲存於本機瀏覽器。</div><div class="eb-res-toolbar"><button class="btn b2 eb-btn-sm" id="bNameExp">📤 匯出名稱 JSON</button><button class="btn eb-btn-sm" id="bNameImp">📥 匯入名稱 JSON</button><button class="btn b3 eb-btn-sm" id="bNameResetAll">還原原創名稱</button></div>`
+      $('#artB').innerHTML = `<div class="arthelp">留空即使用原創名稱；輸入後即實時儲存於本機瀏覽器。</div><div class="eb-res-toolbar"><button class="btn b2 eb-btn-sm" id="bNameExp">${EB.ico('save')} 匯出名稱 JSON</button><button class="btn eb-btn-sm" id="bNameImp">${EB.ico('bag')} 匯入名稱 JSON</button><button class="btn b3 eb-btn-sm" id="bNameResetAll">還原原創名稱</button></div>`
         + mkGrid('12 位角色名稱', CH.map(c => [c.id, c.name]), 'ch') + mkGrid('16 款寵物名稱', PETS.map(p => [p.id, p.name]), 'pet') + mkGrid('33 個階級名稱', RANKS.map(r => [String(r.idx), r.name]), 'rank');
       $$('#artB [data-nmtype]').forEach(inp => inp.addEventListener('input', () => {
         const tp = inp.dataset.nmtype, id = inp.dataset.nmid, v = inp.value.trim();
@@ -1321,13 +1339,24 @@
     await EB.loadArt(); renderArt(); sfx('win'); toast('換咗新美術 Sheet！');
   });
   $('#artImgFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f || !artImgTarget) return; try { await EB.artImagePut(artImgTarget, f, f.name); renderArt(); sfx('win'); toast('圖片已在本機替換！'); } catch (er) { toast('匯入圖片失敗'); } });
-  $('#artBulkFile').addEventListener('change', async e => { const fs = Array.from(e.target.files || []); if (!fs.length) return; let ok = 0, skip = 0; for (const f of fs) { const k = EB.matchArtFilename(f.name); if (k) { try { await EB.artImagePut(k, f, f.name); ok++; } catch (er) { skip++; } } else skip++; } renderArt(); sfx(ok ? 'win' : 'lose'); toast(`批量匯入完成：成功 ${ok} 張` + (skip ? `（未配對 ${skip} 張）` : '')); });
+  async function importBulkFiles(fs) {
+    if (!fs.length) return;
+    let ok = 0, skip = 0;
+    for (const f of fs) {
+      if (!f.type.startsWith('image/') && !/\.(png|jpe?g|webp|gif)$/i.test(f.name)) continue;
+      const k = EB.matchArtFilename(f.name);
+      if (k) { try { await EB.artImagePut(k, f, f.name); ok++; } catch (er) { skip++; } } else skip++;
+    }
+    renderArt(); sfx(ok ? 'win' : 'lose'); toast(`批量匯入完成：成功 ${ok} 張` + (skip ? `（未配對 ${skip} 張）` : ''));
+  }
+  $('#artBulkFile').addEventListener('change', e => importBulkFiles(Array.from(e.target.files || [])));
+  if ($('#artDirFile')) $('#artDirFile').addEventListener('change', e => importBulkFiles(Array.from(e.target.files || [])));
   $('#audioFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f || !audioTarget) return; try { await EB.audioLocalPut(audioTarget, f, f.name); renderArt(); sfx('win'); toast('已替換音效/音樂（本機）！'); } catch (er) { toast('匯入音檔失敗'); } });
   $('#nameJsonFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); EB.S.customNames = { ch: Object.assign({}, d.ch || {}), pet: Object.assign({}, d.pet || {}), rank: Object.assign({}, d.rank || {}) }; EB.save(); renderArt(); sfx('win'); toast('已匯入自訂名稱！'); } catch (er) { toast('名稱 JSON 格式錯誤'); } });
 
   EB.openSkelUp = function openSkelUp() {
     const opts = EB.shuffle(SKEL_BUFFS).slice(0, 3);
-    $('#skelOpts').innerHTML = opts.map(b => `<button class="eb-skel-card" data-sb="${b.id}"><i>${b.icon}</i><b>${b.name}</b><span>${b.desc}</span></button>`).join('');
+    $('#skelOpts').innerHTML = opts.map(b => `<button class="eb-skel-card" data-sb="${b.id}"><i>${EB.ico(b.icon)}</i><b>${b.name}</b><span>${b.desc}</span></button>`).join('');
     $$('#skelOpts [data-sb]').forEach(b => b.addEventListener('click', () => { sfx('coin'); closeOl('#olSkelUp'); EB.applySkelBuff(b.dataset.sb); }));
     openOl('#olSkelUp');
   };
@@ -1394,13 +1423,13 @@
       if ($('#hudBar')) { $('#hudBar').style.display = hideCtrl ? 'none' : 'flex'; $('#hudBar').classList.remove('folded'); }
       if ($('#emotePop')) {
         $('#emotePop').classList.remove('on');
-        $('#emotePop').innerHTML = (EMOTES || []).map((em, i) => `<button data-em="${i}"><span>${em.ic}</span><span>${em.txt}</span><small>F${i + 1}</small></button>`).join('');
+        $('#emotePop').innerHTML = (EMOTES || []).map((em, i) => `<button data-em="${i}"><span>${EB.ico(em.ic)}</span><span>${em.txt}</span><small>F${i + 1}</small></button>`).join('');
         $$('#emotePop button').forEach(b => b.addEventListener('click', () => { EB.sayEmote(+b.dataset.em); $('#emotePop').classList.remove('on'); }));
       }
       if ($('#tabBoard')) $('#tabBoard').classList.remove('on');
       if ($('#hBossBar')) $('#hBossBar').classList.remove('on');
       if ($('#hFps')) $('#hFps').classList.toggle('on', !!(EB.S && EB.S.set && EB.S.set.showFps));
-      const bSkip = $('#bSkip'); bSkip.classList.toggle('on', m === 'tut'); bSkip.classList.remove('sure'); delete bSkip.dataset.sure; bSkip.textContent = '⏭';
+      const bSkip = $('#bSkip'); bSkip.classList.toggle('on', m === 'tut'); bSkip.classList.remove('sure'); delete bSkip.dataset.sure; bSkip.innerHTML = EB.ico('skip');
       $('#replayBar').classList.toggle('on', !!G.replay);
       this.lastSec = -1; this.lastScore = ''; this.lastSub = ''; this.feedDirty = false; this.lastLives = -1;
       this.updateScrollBar();
@@ -1412,7 +1441,7 @@
         const sid = S.scrollEquip[i], sc = SCROLLM[sid], cnt = S.scrolls[sid] || 0;
         btn.classList.toggle('empty', cnt <= 0);
         btn.querySelector('.eb-sck').textContent = formatKey((EB.keyBindings ? EB.keyBindings() : S.set.customKeys)['sc' + (i + 1)] || ['q', 'w', 'e'][i]);
-        btn.querySelector('.eb-sci').textContent = sc ? sc.icon : '❓';
+        btn.querySelector('.eb-sci').innerHTML = EB.ico(sc ? sc.icon : 'question');
         btn.querySelector('.eb-scc').textContent = cnt;
         const cdPct = p && sc && p.scrollCd ? clamp(p.scrollCd[i] / sc.cd, 0, 1) : 0;
         btn.querySelector('.eb-sccd').style.transform = `scaleY(${cdPct})`;
@@ -1452,28 +1481,28 @@
       }
 
       let sub = '';
-      if (m === 'skel_surv') sub = `💀 Lv${G.skelLv} (${G.skelXp}/${G.skelNext} EXP) · 擊殺 ${G.monKills}`;
-      else if (m === 'symbol') sub = `佔點進度：${G.symbols.map(s => s.owner === 0 ? '🔵' : s.owner === 1 ? '🔴' : '🟡').join(' ')}`;
-      else if (m === 'crystal') sub = `💎 先奪 30 水晶 · 藍 ${Math.round(G.score[0])} : 紅 ${Math.round(G.score[1])}`;
-      else if (m === 'lucky3') sub = `🍀 極速搶殺 · 先 3 KO 勝`;
-      else if (m === 'dodgeball') sub = `🏐 免 MP 躲避球 · 近戰可彈返！`;
-      else if (m.startsWith('quest_')) sub = `⚔️ 任務 Lv.${G.questLv || 1} · 第 ${G.stage}/3 階段`;
+      if (m === 'skel_surv') sub = `${EB.ico('skull')} Lv${G.skelLv} (${G.skelXp}/${G.skelNext} EXP) · 擊殺 ${G.monKills}`;
+      else if (m === 'symbol') sub = `佔點進度：${G.symbols.map(s => EB.ico(s.owner === 0 ? 'dotb' : s.owner === 1 ? 'dotr' : 'dotn')).join(' ')}`;
+      else if (m === 'crystal') sub = `${EB.ico('crystal')} 先奪 30 水晶 · 藍 ${Math.round(G.score[0])} : 紅 ${Math.round(G.score[1])}`;
+      else if (m === 'lucky3') sub = `${EB.ico('clover')} 極速搶殺 · 先 3 KO 勝`;
+      else if (m === 'dodgeball') sub = `${EB.ico('ball')} 免 MP 躲避球 · 近戰可彈返！`;
+      else if (m.startsWith('quest_')) sub = `${EB.ico('sword')} 任務 Lv.${G.questLv || 1} · 第 ${G.stage}/3 階段`;
       else if (m === 'king') sub = `先擊倒敵方王者 3 次勝利`;
       else if (m === 'duel') sub = `第 ${G.roundNo} 回合（三戰兩勝）`;
-      if (sub !== this.lastSub) { this.lastSub = sub; const hs = $('#hSub'); hs.textContent = sub; hs.classList.toggle('on', !!sub); }
+      if (sub !== this.lastSub) { this.lastSub = sub; const hs = $('#hSub'); hs.innerHTML = sub; hs.classList.toggle('on', !!sub); }
 
       const boss = G.fighters.find(f => !f.dead && (f.def.boss || (m === 'king' && f.isKing && (!p || f.team !== p.team))));
       const bb = $('#hBossBar');
-      if (bb) { bb.classList.toggle('on', !!boss); if (boss) { $('#hBossNm').textContent = (boss.isKing ? '👑 敵方王者：' : '⚠️ ') + boss.name; $('#hBossFill').style.transform = `scaleX(${clamp(boss.hp / boss.maxHp, 0, 1)})`; } }
+      if (bb) { bb.classList.toggle('on', !!boss); if (boss) { $('#hBossNm').innerHTML = (boss.isKing ? `${EB.ico('crown')} 敵方王者：` : `${EB.ico('warn')} `) + escHTML(boss.name); $('#hBossFill').style.transform = `scaleX(${clamp(boss.hp / boss.maxHp, 0, 1)})`; } }
       if ($('#tabBoard') && $('#tabBoard').classList.contains('on')) renderTabBoard();
-      if (p && (m === 'surv' || m.startsWith('quest_'))) { if (p.lives !== this.lastLives) { this.lastLives = p.lives; $('#hLives').textContent = '❤️'.repeat(Math.max(0, p.lives)); } }
-      else if (this.lastLives !== 0) { this.lastLives = 0; $('#hLives').textContent = ''; }
+      if (p && (m === 'surv' || m.startsWith('quest_'))) { if (p.lives !== this.lastLives) { this.lastLives = p.lives; $('#hLives').innerHTML = EB.ico('heart').repeat(Math.max(0, p.lives)); } }
+      else if (this.lastLives !== 0) { this.lastLives = 0; $('#hLives').innerHTML = ''; }
       if (this.feedDirty) { this.feedDirty = false; $('#hFeed').innerHTML = G.feed.map(f => `<div style="${f.me ? 'color:#ffe38a' : ''}">${escHTML(f.n)}</div>`).join(''); }
     },
     updateReplayUI() {
       const PL = EB.PLAY; if (!PL.rec) return;
       const tot = Math.max(1, PL.rec.frames.length - 1);
-      $('#rpPlay').textContent = PL.paused ? '▶' : '⏸';
+      $('#rpPlay').innerHTML = EB.ico(PL.paused ? 'play' : 'pause');
       $('#rpSpd').textContent = PL.spd + 'x';
       $('#rpFill').style.width = `${Math.round(PL.idx / tot * 100)}%`;
       const s = Math.floor(EB.G.t || 0); $('#rpTime').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -1518,10 +1547,10 @@
     const mParts = [];
     if (R.chMul > 1) mParts.push(`頻道 ×${R.chMul}`); if (R.superS > 1) mParts.push(`超銀 ×${R.superS}`); else if (R.masterC > 1) mParts.push(`大師 ×${R.masterC}`);
     if (R.dbl > 1) mParts.push('雙倍券 ×2'); if (R.qMul > 1) mParts.push(`寵物 ×${R.qMul}`); if (R.spiritCount > 0) mParts.push(`精靈 +${R.spiritCount}`);
-    const rkUp = R.rankUp ? `<div style="text-align:center;color:#ffd34d;font-weight:700;margin-bottom:6px">🎊 晉升段位：${rkBadgeHTML(R.rankUp)}！</div>` : '';
+    const rkUp = R.rankUp ? `<div style="text-align:center;color:#ffd34d;font-weight:700;margin-bottom:6px">${EB.ico('trophy')} 晉升段位：${rkBadgeHTML(R.rankUp)}！</div>` : '';
     $('#resB').innerHTML = `<div class="rhead"><div><div class="rtitle ${cls}">${title}</div>${score}</div>
-      <div class="rew"><div><div class="gold">💰 +${R.coins}　⭐ +${R.rp} RP</div>${mParts.length ? `<div style="font-size:12px;color:#ffd77a">${mParts.join(' · ')}</div>` : ''}</div><div class="wl">${R.white.map(e => whiteChip(e, '+1')).join('')}</div>${R.card ? `<div class="flip">${cardHTML(R.card)}</div>` : ''}</div></div>
-      ${rkUp}${R.expired && R.expired.length ? `<div style="text-align:center;margin-bottom:6px">⏳ ${R.expired.map(c => EB.cardName(c)).join('、')} 金卡到期，變返黑卡</div>` : ''}<table class="rt">${rows}</table>`;
+      <div class="rew"><div><div class="gold">${EB.ico('coin')} +${R.coins}　${EB.ico('star')} +${R.rp} RP</div>${mParts.length ? `<div style="font-size:12px;color:#ffd77a">${mParts.join(' · ')}</div>` : ''}</div><div class="wl">${R.white.map(e => whiteChip(e, '+1')).join('')}</div>${R.card ? `<div class="flip">${cardHTML(R.card)}</div>` : ''}</div></div>
+      ${rkUp}${R.expired && R.expired.length ? `<div style="text-align:center;margin-bottom:6px">${EB.ico('timer')} ${R.expired.map(c => EB.cardName(c)).join('、')} 金卡到期，變返黑卡</div>` : ''}<table class="rt">${rows}</table>`;
     $('#bWatchRep').style.display = EB.lastReplayId ? 'inline-flex' : 'none';
     openOl('#result'); sfx('coin');
   };
@@ -1530,7 +1559,7 @@
     const S = EB.S, k = todayKey(); if (S.daily === k) return;
     S.daily = k; const got = [pick(EL_IDS), pick(EL_IDS), pick(EL_IDS)];
     got.forEach(e => EB.addWhite(e, 1)); EB.save();
-    setTimeout(() => toast('🎁 每日登入：白卡 ×3（' + got.map(e => EL[e].name).join('、') + '）', 2600), 400);
+    setTimeout(() => toast('每日登入：白卡 ×3（' + got.map(e => EL[e].name).join('、') + '）', 2600), 400);
   }
 
   function openOnboard() {
@@ -1540,7 +1569,7 @@
           ${segHTML('obKey', [['classic', '經典鍵位（方向鍵 + A/S/D/R/F）'], ['wasd', 'WASD（WASD + J/K/L/U/I）']], st.keyPreset === 'wasd' ? 'wasd' : 'classic')}</div>
         <div class="eb-ob-opt"><b style="color:#ffd77a">2. 移動操控型別</b>
           ${segHTML('obCtrl', [['type2', '型別 2：經典轉身前進'], ['type1', '型別 1：八方向直接移動']], st.ctrlMode === 'type1' ? 'type1' : 'type2')}</div>
-        <div class="sk">🎮 對戰中可按 <b>F1–F4</b> 發送表情氣泡、<b>Tab</b> 查看戰況表、<b>Esc</b> 切換操控。</div>`;
+        <div class="sk">${EB.ico('gamepad')} 對戰中可按 <b>F1–F4</b> 發送表情氣泡、<b>Tab</b> 查看戰況表、<b>Esc</b> 切換操控。</div>`;
       $$('#obBody .seg button').forEach(b => b.addEventListener('click', () => {
         sfx('click'); const k = b.parentNode.dataset.seg;
         if (k === 'obKey') { st.keyPreset = b.dataset.v; st.customKeys = Object.assign({}, KEY_PRESETS[st.keyPreset]); }
@@ -1670,8 +1699,8 @@
 
   $('#bSkip').addEventListener('click', e => {
     sfx('click'); const b = e.currentTarget;
-    if (!b.dataset.sure) { b.dataset.sure = '1'; b.classList.add('sure'); b.textContent = '再撳略過'; clearTimeout(b._tm); b._tm = setTimeout(() => { delete b.dataset.sure; b.classList.remove('sure'); b.textContent = '⏭'; }, 3000); return; }
-    delete b.dataset.sure; b.classList.remove('sure'); b.textContent = '⏭'; if (EB.G && EB.G.mode === 'tut') EB.tutFinish();
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.classList.add('sure'); b.textContent = '再撳略過'; clearTimeout(b._tm); b._tm = setTimeout(() => { delete b.dataset.sure; b.classList.remove('sure'); b.innerHTML = EB.ico('skip'); }, 3000); return; }
+    delete b.dataset.sure; b.classList.remove('sure'); b.innerHTML = EB.ico('skip'); if (EB.G && EB.G.mode === 'tut') EB.tutFinish();
   });
 
   // HUD 底部快捷按鈕列
@@ -1681,7 +1710,7 @@
   if ($('#bHudFold')) $('#bHudFold').addEventListener('click', () => {
     sfx('click'); const hb = $('#hudBar'); if (!hb) return;
     hb.classList.toggle('folded');
-    $('#bHudFold').textContent = hb.classList.contains('folded') ? '▲' : '▼';
+    $('#bHudFold').innerHTML = EB.ico(hb.classList.contains('folded') ? 'up' : 'down');
   });
   $$('#hFnBar [data-hf]').forEach(b => b.addEventListener('click', () => {
     const fn = +b.dataset.hf;
